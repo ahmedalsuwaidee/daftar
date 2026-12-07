@@ -19,15 +19,8 @@ import '../data/expense_repository.dart';
 
 /// Opens the add/edit sheet. In add mode, tapping a category saves at once,
 /// so an expense takes: [+] → amount chip → category.
-Future<ExpenseRow?> showAddExpenseSheet(
-  BuildContext context, {
-  ExpenseRow? existing,
-  num? presetAmount,
-}) =>
-    showAppSheet<ExpenseRow>(
-      context,
-      AddExpenseSheet(existing: existing, presetAmount: presetAmount),
-    );
+Future<ExpenseRow?> showAddExpenseSheet(BuildContext context, {ExpenseRow? existing, num? presetAmount}) =>
+    showAppSheet<ExpenseRow>(context, AddExpenseSheet(existing: existing, presetAmount: presetAmount));
 
 class AddExpenseSheet extends ConsumerStatefulWidget {
   const AddExpenseSheet({super.key, this.existing, this.presetAmount});
@@ -73,9 +66,11 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
 
   int? _validAmount() {
     final v = parseAmount(_amount.text, _currency);
-    setState(() => _amountError = v == null
-        ? (_amount.text.trim().isEmpty ? context.l10n.enterAmountFirst : context.l10n.invalidAmount)
-        : null);
+    setState(
+      () => _amountError = v == null
+          ? (_amount.text.trim().isEmpty ? context.l10n.enterAmountFirst : context.l10n.invalidAmount)
+          : null,
+    );
     return v;
   }
 
@@ -250,7 +245,9 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? color.withValues(alpha: 0.18) : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      color: selected
+          ? color.withValues(alpha: 0.18)
+          : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: selected ? color : Colors.transparent, width: 2),

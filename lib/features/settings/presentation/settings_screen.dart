@@ -27,10 +27,12 @@ class SettingsScreen extends ConsumerWidget {
             child: RadioGroup<String>(
               groupValue: s.languageCode,
               onChanged: (v) => ctrl.setLanguage(v!),
-              child: Column(children: [
-                RadioListTile(value: 'ar', title: Text(l10n.arabic)),
-                RadioListTile(value: 'en', title: Text(l10n.english)),
-              ]),
+              child: Column(
+                children: [
+                  RadioListTile(value: 'ar', title: Text(l10n.arabic)),
+                  RadioListTile(value: 'en', title: Text(l10n.english)),
+                ],
+              ),
             ),
           ),
           SectionHeader(l10n.defaultCurrency),
@@ -38,22 +40,29 @@ class SettingsScreen extends ConsumerWidget {
             child: RadioGroup<AppCurrency>(
               groupValue: s.defaultCurrency,
               onChanged: (v) => ctrl.setDefaultCurrency(v!),
-              child: Column(children: [
-                for (final c in AppCurrency.values)
-                  RadioListTile(
-                    value: c,
-                    title: Text(currencyName(c, l10n)),
-                    secondary: Text(currencySymbol(c, l10n), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-              ]),
+              child: Column(
+                children: [
+                  for (final c in AppCurrency.values)
+                    RadioListTile(
+                      value: c,
+                      title: Text(currencyName(c, l10n)),
+                      secondary: Text(currencySymbol(c, l10n), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                ],
+              ),
             ),
           ),
           SectionHeader(l10n.theme),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem), icon: const Icon(Icons.brightness_auto)),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  label: Text(l10n.themeSystem),
+                  icon: const Icon(Icons.brightness_auto),
+                ),
                 ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight), icon: const Icon(Icons.light_mode)),
                 ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark), icon: const Icon(Icons.dark_mode)),
               ],
@@ -63,28 +72,29 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Card(
-            child: Column(children: [
-              ListTile(
-                leading: const Icon(Icons.category_outlined),
-                title: Text(l10n.manageCategories),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const CategoriesScreen()),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.category_outlined),
+                  title: Text(l10n.manageCategories),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CategoriesScreen())),
                 ),
-              ),
-              ListTile(
-                enabled: false,
-                leading: const Icon(Icons.fingerprint),
-                title: Text(l10n.fingerprintLock),
-                trailing: Text(l10n.comingSoon),
-              ),
-              ListTile(
-                enabled: false,
-                leading: const Icon(Icons.cloud_sync_outlined),
-                title: Text(l10n.cloudSync),
-                trailing: Text(l10n.comingSoon),
-              ),
-            ]),
+                ListTile(
+                  enabled: false,
+                  leading: const Icon(Icons.fingerprint),
+                  title: Text(l10n.fingerprintLock),
+                  trailing: Text(l10n.comingSoon),
+                ),
+                ListTile(
+                  enabled: false,
+                  leading: const Icon(Icons.cloud_sync_outlined),
+                  title: Text(l10n.cloudSync),
+                  trailing: Text(l10n.comingSoon),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Card(

@@ -20,7 +20,14 @@ void main() {
   test('seeds the 8 built-in categories', () async {
     final cats = await CategoryRepository(db).watchAll().first;
     expect(cats.map((c) => c.builtInKey), [
-      'food', 'fuel', 'generator', 'internet', 'topup', 'bills', 'installments', 'other',
+      'food',
+      'fuel',
+      'generator',
+      'internet',
+      'topup',
+      'bills',
+      'installments',
+      'other',
     ]);
   });
 

@@ -3,11 +3,7 @@ import '../models/currency.dart';
 /// Totals per currency. Dinar and dollar amounts are never mixed.
 typedef CurrencyTotals = Map<AppCurrency, int>;
 
-CurrencyTotals sumByCurrency<T>(
-  Iterable<T> items,
-  AppCurrency Function(T) currencyOf,
-  int Function(T) amountOf,
-) {
+CurrencyTotals sumByCurrency<T>(Iterable<T> items, AppCurrency Function(T) currencyOf, int Function(T) amountOf) {
   final out = <AppCurrency, int>{};
   for (final i in items) {
     final c = currencyOf(i);

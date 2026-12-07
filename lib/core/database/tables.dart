@@ -89,8 +89,7 @@ enum DebtType {
 
 @DataClassName('DebtRow')
 class DebtEntries extends Table with SyncColumns {
-  TextColumn get personId =>
-      text().references(People, #id, onDelete: KeyAction.cascade)();
+  TextColumn get personId => text().references(People, #id, onDelete: KeyAction.cascade)();
   TextColumn get type => textEnum<DebtType>()();
   IntColumn get amount => integer()();
   TextColumn get currency => textEnum<AppCurrency>()();
@@ -100,8 +99,7 @@ class DebtEntries extends Table with SyncColumns {
 
 @DataClassName('PurchaseRow')
 class Purchases extends Table with SyncColumns {
-  TextColumn get personId =>
-      text().references(People, #id, onDelete: KeyAction.cascade)();
+  TextColumn get personId => text().references(People, #id, onDelete: KeyAction.cascade)();
   TextColumn get item => text().withLength(min: 1, max: 80)();
   IntColumn get amount => integer()();
   TextColumn get currency => textEnum<AppCurrency>()();

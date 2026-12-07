@@ -22,23 +22,25 @@ class IncomeRepository {
     required AppCurrency currency,
     required DateTime receivedAt,
     String? note,
-  }) =>
-      _db.into(_db.incomes).insert(IncomesCompanion.insert(
-            title: title.trim(),
-            amount: amount,
-            currency: currency,
-            receivedAt: receivedAt,
-            note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
-          ));
+  }) => _db
+      .into(_db.incomes)
+      .insert(
+        IncomesCompanion.insert(
+          title: title.trim(),
+          amount: amount,
+          currency: currency,
+          receivedAt: receivedAt,
+          note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
+        ),
+      );
 
-  Future<void> update(IncomeRow r) => (_db.update(_db.incomes)..where((t) => t.id.equals(r.id)))
-      .write(r.copyWith(updatedAt: DateTime.now()).toCompanion(false));
+  Future<void> update(IncomeRow r) => (_db.update(
+    _db.incomes,
+  )..where((t) => t.id.equals(r.id))).write(r.copyWith(updatedAt: DateTime.now()).toCompanion(false));
 
   Future<void> delete(String id) => (_db.delete(_db.incomes)..where((t) => t.id.equals(id))).go();
 
-  Future<void> restore(IncomeRow r) =>
-      _db.into(_db.incomes).insert(r, mode: InsertMode.insertOrReplace);
+  Future<void> restore(IncomeRow r) => _db.into(_db.incomes).insert(r, mode: InsertMode.insertOrReplace);
 }
 
-final incomeRepositoryProvider =
-    Provider<IncomeRepository>((ref) => IncomeRepository(ref.watch(databaseProvider)));
+final incomeRepositoryProvider = Provider<IncomeRepository>((ref) => IncomeRepository(ref.watch(databaseProvider)));

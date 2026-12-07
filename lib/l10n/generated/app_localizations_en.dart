@@ -148,8 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get color => 'Color';
 
   @override
-  String get deleteCategoryConfirm =>
-      'Delete this category? Old expenses are kept.';
+  String get deleteCategoryConfirm => 'Delete this category? Old expenses are kept.';
 
   @override
   String get catFood => 'Food';
@@ -254,6 +253,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get history => 'History';
 
   @override
+  String get fromSalary => 'From salary';
+
+  @override
+  String get toSalary => 'To salary';
+
+  @override
+  String get netBalance => 'Net';
+
+  @override
+  String get people => 'People';
+
+  @override
+  String get totalPurchases => 'Total purchases';
+
+  @override
+  String get call => 'Call';
+
+  @override
   String get owedToMe => 'Owed to me';
 
   @override
@@ -308,8 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePerson => 'Delete person';
 
   @override
-  String get deletePersonConfirm =>
-      'This deletes the person and all their records. Continue?';
+  String get deletePersonConfirm => 'This deletes the person and all their records. Continue?';
 
   @override
   String get noEntries => 'No records yet';

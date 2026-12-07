@@ -23,16 +23,11 @@ class AppSettings {
 
   Locale get locale => Locale(languageCode);
 
-  AppSettings copyWith({
-    String? languageCode,
-    AppCurrency? defaultCurrency,
-    ThemeMode? themeMode,
-  }) =>
-      AppSettings(
-        languageCode: languageCode ?? this.languageCode,
-        defaultCurrency: defaultCurrency ?? this.defaultCurrency,
-        themeMode: themeMode ?? this.themeMode,
-      );
+  AppSettings copyWith({String? languageCode, AppCurrency? defaultCurrency, ThemeMode? themeMode}) => AppSettings(
+    languageCode: languageCode ?? this.languageCode,
+    defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+    themeMode: themeMode ?? this.themeMode,
+  );
 }
 
 class SettingsController extends Notifier<AppSettings> {
@@ -48,10 +43,7 @@ class SettingsController extends Notifier<AppSettings> {
     return AppSettings(
       languageCode: p.getString(_kLang) ?? 'ar',
       defaultCurrency: AppCurrency.fromCode(p.getString(_kCurrency)),
-      themeMode: ThemeMode.values.firstWhere(
-        (m) => m.name == p.getString(_kTheme),
-        orElse: () => ThemeMode.system,
-      ),
+      themeMode: ThemeMode.values.firstWhere((m) => m.name == p.getString(_kTheme), orElse: () => ThemeMode.system),
     );
   }
 
@@ -71,5 +63,4 @@ class SettingsController extends Notifier<AppSettings> {
   }
 }
 
-final settingsProvider =
-    NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);

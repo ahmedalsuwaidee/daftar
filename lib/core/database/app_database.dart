@@ -10,41 +10,30 @@ export 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(
-  tables: [
-    Categories,
-    Expenses,
-    Incomes,
-    SavingsEntries,
-    People,
-    DebtEntries,
-    Purchases,
-  ],
-)
+@DriftDatabase(tables: [Categories, Expenses, Incomes, SavingsEntries, People, DebtEntries, Purchases])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? _openConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   static QueryExecutor _openConnection() => driftDatabase(
-        name: 'daftar',
-        // App-private storage (not visible in the user's Documents/Files).
-        native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
-      );
+    name: 'daftar',
+    // App-private storage (not visible in the user's Documents/Files).
+    native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+  );
 
   @override
   int get schemaVersion => 1;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await _seedDefaultCategories();
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-        // Future schema changes go here (onUpgrade with stepByStep).
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      await _seedDefaultCategories();
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+    // Future schema changes go here (onUpgrade with stepByStep).
+  );
 
   Future<void> _seedDefaultCategories() async {
     await batch((b) {

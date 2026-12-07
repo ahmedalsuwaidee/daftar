@@ -1,0 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/models/currency.dart';
+import '../../../core/models/year_month.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/amount_input.dart';
+import '../../../core/widgets/common.dart';
+import '../../../core/widgets/currency_selector.dart';
+import '../../../core/widgets/date_chip.dart';
+import '../../settings/data/settings_repository.dart';
+import '../data/income_repository.dart';
+
+Future<void> showIncomeSheet(BuildContext context, {IncomeRow? existing, required YearMonth month}) =>
+    showAppSheet<void>(context, AddIncomeSheet(existing: existing, month: month));
+
+class AddIncomeSheet extends ConsumerStatefulWidget {
+  const AddIncomeSheet({super.key, this.existing, required this.month});
+  final IncomeRow? existing;
+  final YearMonth month;
+
+  @override
+  ConsumerState<AddIncomeSheet> createState() => _AddIncomeSheetState();
+}
+
+class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
+  final _title = TextEditingController();
+  final _amount = TextEditingController();
+  late AppCurrency _currency;
+  late DateTime _date;
+  String? _titleError;
+  String? _amountError;
+
+  static const _suggestionsAr = ['راتب الوظيفة', 'راتب ثاني', 'عمل حر', 'إيجار'];
+  static const _suggestionsEn = ['Main job', 'Second job', 'Freelance', 'Rent'];
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _currency = e?.currency ?? ref.read(settingsProvider).defaultCurrency;
+    final now = DateTime.now();
+    _date = e?.receivedAt ?? (widget.month.contains(now) ? now : widget.month.start);
+    if (e != null) {
+      _title.text = e.title;
+      _amount.text = formatAmountNumber(e.amount, e.currency);
+    }
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final amount = parseAmount(_amount.text, _currency);
+    setState(() {
+      _titleError = _title.text.trim().isEmpty ? l10n.required : null;
+      _amountError = amount == null ? l10n.invalidAmount : null;
+    });
+    if (_titleError != null || amount == null) return;
+    final repo = ref.read(incomeRepositoryProvider);
+    final e = widget.existing;
+    if (e == null) {
+      await repo.add(title: _title.text, amount: amount, currency: _currency, receivedAt: _date);
+    } else {
+      await repo.update(e.copyWith(title: _title.text.trim(), amount: amount, currency: _currency, receivedAt: _date));
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final suggestions = context.isArabic ? _suggestionsAr : _suggestionsEn;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.existing == null ? l10n.addSalary : l10n.editSalary,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('incomeTitle'),
+            controller: _title,
+            maxLength: 60,
+            decoration: InputDecoration(labelText: l10n.salaryTitle, errorText: _titleError, counterText: ''),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final s in suggestions) ActionChip(label: Text(s), onPressed: () => setState(() => _title.text = s)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
+          ),
+          const SizedBox(height: 12),
+          AmountInput(controller: _amount, currency: _currency, showQuickAmounts: false, errorText: _amountError),
+          const SizedBox(height: 20),
+          FilledButton(
+            key: const Key('saveIncome'),
+            onPressed: _save,
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+}

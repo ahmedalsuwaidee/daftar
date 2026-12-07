@@ -39,10 +39,11 @@ class AllExpensesScreen extends ConsumerWidget {
             SectionHeader(
               relativeDayLabel(context, entry.key),
               trailing: Text(
-                sumByCurrency<ExpenseWithCategory>(entry.value, (e) => e.expense.currency, (e) => e.expense.amount)
-                    .entries
-                    .map((t) => formatMoney(t.value, t.key, l10n))
-                    .join(' + '),
+                sumByCurrency<ExpenseWithCategory>(
+                  entry.value,
+                  (e) => e.expense.currency,
+                  (e) => e.expense.amount,
+                ).entries.map((t) => formatMoney(t.value, t.key, l10n)).join(' + '),
                 style: TextStyle(color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w600),
               ),
             ),

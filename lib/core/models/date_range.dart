@@ -16,8 +16,7 @@ class DayRange {
   final DateTime end;
 
   @override
-  bool operator ==(Object other) =>
-      other is DayRange && other.start == start && other.end == end;
+  bool operator ==(Object other) => other is DayRange && other.start == start && other.end == end;
 
   @override
   int get hashCode => Object.hash(start, end);

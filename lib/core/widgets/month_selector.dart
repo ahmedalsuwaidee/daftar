@@ -16,6 +16,7 @@ class MonthSelector extends ConsumerWidget {
     final ctrl = ref.read(selectedMonthProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
     final isCurrent = month == YearMonth.now();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Container(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
@@ -25,8 +26,8 @@ class MonthSelector extends ConsumerWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: '-1',
-            icon: const Icon(Icons.chevron_left),
+            key: const Key('prevMonth'),
+            icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
             onPressed: ctrl.previous,
           ),
           Expanded(
@@ -35,21 +36,17 @@ class MonthSelector extends ConsumerWidget {
               onTap: isCurrent ? null : () => ctrl.set(YearMonth.now()),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Column(
-                  children: [
-                    Text(
-                      formatYearMonth(month, context.langCode),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                    ),
-                  ],
+                child: Text(
+                  formatYearMonth(month, context.langCode),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
               ),
             ),
           ),
           IconButton(
-            tooltip: '+1',
-            icon: const Icon(Icons.chevron_right),
+            key: const Key('nextMonth'),
+            icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
             onPressed: ctrl.next,
           ),
         ],

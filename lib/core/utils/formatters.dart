@@ -35,8 +35,7 @@ const _enMonths = [
   'December',
 ];
 
-String monthName(int month, String lang) =>
-    (lang == 'ar' ? _arMonths : _enMonths)[month - 1];
+String monthName(int month, String lang) => (lang == 'ar' ? _arMonths : _enMonths)[month - 1];
 
 /// Month shown both as number and name, e.g. "12 - كانون الأول 2026".
 String formatYearMonth(YearMonth ym, String lang, {bool withYear = true}) {
@@ -46,24 +45,22 @@ String formatYearMonth(YearMonth ym, String lang, {bool withYear = true}) {
 }
 
 /// e.g. "7 كانون الأول" / "7 December".
-String formatDayMonth(DateTime d, String lang) =>
-    '${d.day} ${monthName(d.month, lang)}';
+String formatDayMonth(DateTime d, String lang) => '${d.day} ${monthName(d.month, lang)}';
 
 /// Full date with month number and name: "7/12 - كانون الأول 2026".
-String formatFullDate(DateTime d, String lang) =>
-    '${d.day}/${d.month} - ${monthName(d.month, lang)} ${d.year}';
+String formatFullDate(DateTime d, String lang) => '${d.day}/${d.month} - ${monthName(d.month, lang)} ${d.year}';
 
 String formatTime(DateTime d) => DateFormat('HH:mm').format(d);
 
 String currencySymbol(AppCurrency c, AppLocalizations l10n) => switch (c) {
-      AppCurrency.iqd => l10n.currencyIqdSymbol,
-      AppCurrency.usd => l10n.currencyUsdSymbol,
-    };
+  AppCurrency.iqd => l10n.currencyIqdSymbol,
+  AppCurrency.usd => l10n.currencyUsdSymbol,
+};
 
 String currencyName(AppCurrency c, AppLocalizations l10n) => switch (c) {
-      AppCurrency.iqd => l10n.currencyIqd,
-      AppCurrency.usd => l10n.currencyUsd,
-    };
+  AppCurrency.iqd => l10n.currencyIqd,
+  AppCurrency.usd => l10n.currencyUsd,
+};
 
 final _intFmt = NumberFormat('#,##0', 'en');
 final _decFmt = NumberFormat('#,##0.##', 'en');
@@ -74,8 +71,25 @@ String formatAmountNumber(int minor, AppCurrency c) {
   return c.decimals == 0 ? _intFmt.format(major) : _decFmt.format(major);
 }
 
-String formatMajor(num major) =>
-    major == major.roundToDouble() ? _intFmt.format(major) : _decFmt.format(major);
+/// Rounds a chart step to 1, 2 or 5 × 10^n.
+double niceStep(double raw) {
+  if (raw <= 0) return 1;
+  var mag = 1.0;
+  while (mag * 10 <= raw) {
+    mag *= 10;
+  }
+  final f = raw / mag;
+  return (f <= 1
+          ? 1
+          : f <= 2
+          ? 2
+          : f <= 5
+          ? 5
+          : 10) *
+      mag;
+}
+
+String formatMajor(num major) => major == major.roundToDouble() ? _intFmt.format(major) : _decFmt.format(major);
 
 /// Compact form for chips/axes: 25000 -> 25K / 25 ألف.
 String formatCompact(num major, String lang) {
@@ -90,10 +104,18 @@ String formatCompact(num major, String lang) {
   return formatMajor(major);
 }
 
-/// "25,000 د.ع" or "$12.5".
-String formatMoney(int minor, AppCurrency c, AppLocalizations l10n) {
-  final n = formatAmountNumber(minor, c);
-  return c == AppCurrency.usd ? '\$$n' : '$n ${l10n.currencyIqdSymbol}';
+const _lri = '\u2066'; // left-to-right isolate
+const _pdi = '\u2069'; // pop directional isolate
+
+/// "25,000 د.ع" or "$12.5". [sign] is '+', '-' or ''.
+///
+/// The number is wrapped in a directional isolate so signs and separators
+/// stay in place inside Arabic (RTL) text.
+String formatMoney(int minor, AppCurrency c, AppLocalizations l10n, {String sign = ''}) {
+  final negative = minor < 0;
+  final n = formatAmountNumber(minor.abs(), c);
+  final s = negative ? '-' : sign;
+  return c == AppCurrency.usd ? '$_lri$s\$$n$_pdi' : '$_lri$s$n$_pdi ${l10n.currencyIqdSymbol}';
 }
 
 /// Parses user input such as "25,000" or "١٢٫٥" into minor units.

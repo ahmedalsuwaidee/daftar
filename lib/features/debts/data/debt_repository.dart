@@ -12,10 +12,11 @@ class DebtRepository {
   Stream<List<DebtRow>> watchAll() =>
       (_db.select(_db.debtEntries)..orderBy([(t) => OrderingTerm.desc(t.date)])).watch();
 
-  Stream<List<DebtRow>> watchForPerson(String personId) => (_db.select(_db.debtEntries)
-        ..where((t) => t.personId.equals(personId))
-        ..orderBy([(t) => OrderingTerm.desc(t.date)]))
-      .watch();
+  Stream<List<DebtRow>> watchForPerson(String personId) =>
+      (_db.select(_db.debtEntries)
+            ..where((t) => t.personId.equals(personId))
+            ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+          .watch();
 
   Future<void> add({
     required String personId,
@@ -24,22 +25,22 @@ class DebtRepository {
     required AppCurrency currency,
     DateTime? date,
     String? note,
-  }) =>
-      _db.into(_db.debtEntries).insert(DebtEntriesCompanion.insert(
-            personId: personId,
-            type: type,
-            amount: amount,
-            currency: currency,
-            date: date ?? DateTime.now(),
-            note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
-          ));
+  }) => _db
+      .into(_db.debtEntries)
+      .insert(
+        DebtEntriesCompanion.insert(
+          personId: personId,
+          type: type,
+          amount: amount,
+          currency: currency,
+          date: date ?? DateTime.now(),
+          note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
+        ),
+      );
 
-  Future<void> delete(String id) =>
-      (_db.delete(_db.debtEntries)..where((t) => t.id.equals(id))).go();
+  Future<void> delete(String id) => (_db.delete(_db.debtEntries)..where((t) => t.id.equals(id))).go();
 
-  Future<void> restore(DebtRow r) =>
-      _db.into(_db.debtEntries).insert(r, mode: InsertMode.insertOrReplace);
+  Future<void> restore(DebtRow r) => _db.into(_db.debtEntries).insert(r, mode: InsertMode.insertOrReplace);
 }
 
-final debtRepositoryProvider =
-    Provider<DebtRepository>((ref) => DebtRepository(ref.watch(databaseProvider)));
+final debtRepositoryProvider = Provider<DebtRepository>((ref) => DebtRepository(ref.watch(databaseProvider)));

@@ -5,16 +5,16 @@ import '../../../l10n/generated/app_localizations.dart';
 
 /// Display name: translated for untouched built-in categories.
 String categoryName(CategoryRow c, AppLocalizations l10n) => switch (c.builtInKey) {
-      'food' => l10n.catFood,
-      'fuel' => l10n.catFuel,
-      'generator' => l10n.catGenerator,
-      'internet' => l10n.catInternet,
-      'topup' => l10n.catTopup,
-      'bills' => l10n.catBills,
-      'installments' => l10n.catInstallments,
-      'other' => l10n.catOther,
-      _ => c.name,
-    };
+  'food' => l10n.catFood,
+  'fuel' => l10n.catFuel,
+  'generator' => l10n.catGenerator,
+  'internet' => l10n.catInternet,
+  'topup' => l10n.catTopup,
+  'bills' => l10n.catBills,
+  'installments' => l10n.catInstallments,
+  'other' => l10n.catOther,
+  _ => c.name,
+};
 
 extension CategoryRowX on CategoryRow {
   Color get colorValue => Color(color);
@@ -36,7 +36,40 @@ const categoryColors = <int>[
 ];
 
 const suggestedEmojis = <String>[
-  '🍔', '🍕', '☕', '🛒', '⛽', '🚕', '🚌', '⚡', '🌐', '📱', '🧾', '💳',
-  '🏠', '💊', '🏥', '👕', '👟', '🎁', '🎓', '📚', '🎮', '🎬', '✈️', '🧒',
-  '🐱', '💇', '🧴', '🔧', '🚗', '💡', '💧', '🍰', '🥩', '🍎', '🕌', '📦',
+  '🍔',
+  '🍕',
+  '☕',
+  '🛒',
+  '⛽',
+  '🚕',
+  '🚌',
+  '⚡',
+  '🌐',
+  '📱',
+  '🧾',
+  '💳',
+  '🏠',
+  '💊',
+  '🏥',
+  '👕',
+  '👟',
+  '🎁',
+  '🎓',
+  '📚',
+  '🎮',
+  '🎬',
+  '✈️',
+  '🧒',
+  '🐱',
+  '💇',
+  '🧴',
+  '🔧',
+  '🚗',
+  '💡',
+  '💧',
+  '🍰',
+  '🥩',
+  '🍎',
+  '🕌',
+  '📦',
 ];

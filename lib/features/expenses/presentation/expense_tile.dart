@@ -46,13 +46,9 @@ class ExpenseTile extends ConsumerWidget {
           contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 4, 16, 4),
           leading: EmojiAvatar(emoji: c.emoji, color: c.colorValue),
           title: Text(categoryName(c, l10n), style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(
-            e.note == null ? when : '${e.note} · $when',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          subtitle: Text(e.note == null ? when : '${e.note} · $when', maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Text(
-            '-${formatMoney(e.amount, e.currency, l10n)}',
+            formatMoney(e.amount, e.currency, l10n, sign: '-'),
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.expense, fontSize: 15),
           ),
           onTap: () => showAddExpenseSheet(context, existing: e),

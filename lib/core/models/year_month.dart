@@ -26,12 +26,10 @@ class YearMonth implements Comparable<YearMonth> {
   bool contains(DateTime d) => !d.isBefore(start) && d.isBefore(end);
 
   @override
-  int compareTo(YearMonth other) =>
-      year != other.year ? year.compareTo(other.year) : month.compareTo(other.month);
+  int compareTo(YearMonth other) => year != other.year ? year.compareTo(other.year) : month.compareTo(other.month);
 
   @override
-  bool operator ==(Object other) =>
-      other is YearMonth && other.year == year && other.month == month;
+  bool operator ==(Object other) => other is YearMonth && other.year == year && other.month == month;
 
   @override
   int get hashCode => Object.hash(year, month);

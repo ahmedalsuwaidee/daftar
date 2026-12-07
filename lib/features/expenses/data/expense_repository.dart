@@ -15,9 +15,8 @@ class ExpenseRepository {
   ExpenseRepository(this._db);
   final AppDatabase _db;
 
-  JoinedSelectStatement<HasResultSet, dynamic> _joined() => _db.select(_db.expenses).join([
-        innerJoin(_db.categories, _db.categories.id.equalsExp(_db.expenses.categoryId)),
-      ]);
+  JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
+      _db.select(_db.expenses).join([innerJoin(_db.categories, _db.categories.id.equalsExp(_db.expenses.categoryId))]);
 
   ExpenseWithCategory _map(TypedResult r) =>
       ExpenseWithCategory(r.readTable(_db.expenses), r.readTable(_db.categories));
@@ -25,8 +24,7 @@ class ExpenseRepository {
   /// Expenses in [start, end), newest first.
   Stream<List<ExpenseWithCategory>> watchBetween(DateTime start, DateTime end) {
     final q = _joined()
-      ..where(_db.expenses.spentAt.isBiggerOrEqualValue(start) &
-          _db.expenses.spentAt.isSmallerThanValue(end))
+      ..where(_db.expenses.spentAt.isBiggerOrEqualValue(start) & _db.expenses.spentAt.isSmallerThanValue(end))
       ..orderBy([OrderingTerm.desc(_db.expenses.spentAt)]);
     return q.watch().map((rows) => rows.map(_map).toList());
   }
@@ -45,7 +43,9 @@ class ExpenseRepository {
     String? note,
     DateTime? spentAt,
   }) {
-    return _db.into(_db.expenses).insertReturning(
+    return _db
+        .into(_db.expenses)
+        .insertReturning(
           ExpensesCompanion.insert(
             amount: amount,
             currency: currency,
@@ -56,18 +56,16 @@ class ExpenseRepository {
         );
   }
 
-  Future<void> update(ExpenseRow e) => (_db.update(_db.expenses)..where((t) => t.id.equals(e.id)))
-      .write(e.copyWith(note: Value(_clean(e.note)), updatedAt: DateTime.now()).toCompanion(false));
+  Future<void> update(ExpenseRow e) => (_db.update(_db.expenses)..where((t) => t.id.equals(e.id))).write(
+    e.copyWith(note: Value(_clean(e.note)), updatedAt: DateTime.now()).toCompanion(false),
+  );
 
-  Future<void> delete(String id) =>
-      (_db.delete(_db.expenses)..where((t) => t.id.equals(id))).go();
+  Future<void> delete(String id) => (_db.delete(_db.expenses)..where((t) => t.id.equals(id))).go();
 
   /// Re-inserts a deleted row (undo).
-  Future<void> restore(ExpenseRow e) =>
-      _db.into(_db.expenses).insert(e, mode: InsertMode.insertOrReplace);
+  Future<void> restore(ExpenseRow e) => _db.into(_db.expenses).insert(e, mode: InsertMode.insertOrReplace);
 
   static String? _clean(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 }
 
-final expenseRepositoryProvider =
-    Provider<ExpenseRepository>((ref) => ExpenseRepository(ref.watch(databaseProvider)));
+final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) => ExpenseRepository(ref.watch(databaseProvider)));

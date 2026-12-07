@@ -31,8 +31,7 @@ class MonthBalance {
   double get usedRatio => income == 0 ? 0 : (expenses + toSavings) / income;
 }
 
-final monthBalanceProvider =
-    Provider.family<AsyncValue<Map<AppCurrency, MonthBalance>>, YearMonth>((ref, m) {
+final monthBalanceProvider = Provider.family<AsyncValue<Map<AppCurrency, MonthBalance>>, YearMonth>((ref, m) {
   final incomes = ref.watch(monthIncomesProvider(m));
   final expenses = ref.watch(monthExpensesProvider(m));
   final savings = ref.watch(monthSavingsProvider(m));

@@ -4,5 +4,8 @@ import 'package:drift/native.dart';
 
 AppDatabase memoryDb() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  return AppDatabase(NativeDatabase.memory());
+  return AppDatabase(
+    // Closing streams synchronously avoids pending timers in widget tests.
+    DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+  );
 }

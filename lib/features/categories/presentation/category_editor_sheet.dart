@@ -62,11 +62,7 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
     if (c == null) {
       id = await repo.add(name: _name.text, emoji: _emojiValue, color: _color);
     } else {
-      await repo.update(c,
-          name: _name.text,
-          emoji: _emojiValue,
-          color: _color,
-          displayedName: categoryName(c, l10n));
+      await repo.update(c, name: _name.text, emoji: _emojiValue, color: _color, displayedName: categoryName(c, l10n));
       id = c.id;
     }
     if (mounted) Navigator.pop(context, id);
@@ -98,11 +94,7 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
                   controller: _name,
                   autofocus: widget.category == null,
                   maxLength: 40,
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryName,
-                    errorText: _nameError,
-                    counterText: '',
-                  ),
+                  decoration: InputDecoration(labelText: l10n.categoryName, errorText: _nameError, counterText: ''),
                   onChanged: (_) => setState(() => _nameError = null),
                 ),
               ),
@@ -161,10 +153,7 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
                     decoration: BoxDecoration(
                       color: Color(col),
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        width: _color == col ? 3 : 0,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                      border: Border.all(width: _color == col ? 3 : 0, color: Theme.of(context).colorScheme.onSurface),
                     ),
                     child: _color == col ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
                   ),

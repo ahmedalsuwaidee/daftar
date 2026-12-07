@@ -40,19 +40,16 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            ?trailing,
-          ],
+    padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ),
-      );
+        ?trailing,
+      ],
+    ),
+  );
 }
 
 /// Small rounded square with an emoji on a tinted background.
@@ -64,15 +61,12 @@ class EmojiAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(size * 0.3),
-        ),
-        child: Text(emoji, style: TextStyle(fontSize: size * 0.5)),
-      );
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(size * 0.3)),
+    child: Text(emoji, style: TextStyle(fontSize: size * 0.5)),
+  );
 }
 
 /// Circle with the person's initial.
@@ -98,7 +92,10 @@ class InitialAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: color.withValues(alpha: 0.15),
-      child: Text(initial, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: size * 0.4)),
+      child: Text(
+        initial,
+        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: size * 0.4),
+      ),
     );
   }
 }
@@ -125,30 +122,30 @@ Future<bool> confirmDialog(BuildContext context, {required String message, Strin
 void showUndoSnack(BuildContext context, String message, VoidCallback onUndo) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(SnackBar(
-    content: Text(message),
-    behavior: SnackBarBehavior.floating,
-    action: SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
-  ));
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      action: SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
+    ),
+  );
 }
 
 void showInfoSnack(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(SnackBar(
-    content: Text(message),
-    behavior: SnackBarBehavior.floating,
-    duration: const Duration(seconds: 2),
-  ));
+  messenger.showSnackBar(
+    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)),
+  );
 }
 
 /// Opens a bottom sheet that resizes with the keyboard.
 Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: child,
-      ),
-    );
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (ctx) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+    child: child,
+  ),
+);

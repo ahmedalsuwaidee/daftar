@@ -5,12 +5,7 @@ import '../utils/formatters.dart';
 import '../utils/l10n_ext.dart';
 
 class CurrencySelector extends StatelessWidget {
-  const CurrencySelector({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.dense = false,
-  });
+  const CurrencySelector({super.key, required this.value, required this.onChanged, this.dense = false});
 
   final AppCurrency value;
   final ValueChanged<AppCurrency> onChanged;
@@ -24,10 +19,7 @@ class CurrencySelector extends StatelessWidget {
       style: dense ? const ButtonStyle(visualDensity: VisualDensity.compact) : null,
       segments: [
         for (final c in AppCurrency.values)
-          ButtonSegment(
-            value: c,
-            label: Text(dense ? currencySymbol(c, l10n) : currencyName(c, l10n)),
-          ),
+          ButtonSegment(value: c, label: Text(dense ? currencySymbol(c, l10n) : currencyName(c, l10n))),
       ],
       selected: {value},
       onSelectionChanged: (s) => onChanged(s.first),

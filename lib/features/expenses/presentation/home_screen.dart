@@ -47,9 +47,8 @@ class HomeScreen extends ConsumerWidget {
             key: const Key('settingsButton'),
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.settings,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
           ),
         ],
       ),
@@ -76,20 +75,18 @@ class HomeScreen extends ConsumerWidget {
           SectionHeader(
             l10n.recentExpenses,
             trailing: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AllExpensesScreen()),
-              ),
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllExpensesScreen())),
               child: Text(l10n.seeAll),
             ),
           ),
           ...switch (recent) {
             AsyncData(:final value) when value.isEmpty => [
-                EmptyState(emoji: '🧾', title: l10n.noExpensesYet, subtitle: l10n.noExpensesHint),
-              ],
+              EmptyState(emoji: '🧾', title: l10n.noExpensesYet, subtitle: l10n.noExpensesHint),
+            ],
             AsyncData(:final value) => [
-                for (final e in value)
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: ExpenseTile(e)),
-              ],
+              for (final e in value) Padding(padding: const EdgeInsets.only(bottom: 8), child: ExpenseTile(e)),
+            ],
             AsyncError(:final error) => [Text('$error')],
             _ => [const Center(child: CircularProgressIndicator())],
           },
@@ -135,7 +132,21 @@ class _SummaryCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.todaySpending, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(l10n.todaySpending, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
+                child: Text(
+                  formatYearMonth(month, context.langCode),
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 4),
           _AnimatedMoney(
             key: const Key('todayTotal'),
@@ -144,8 +155,10 @@ class _SummaryCard extends ConsumerWidget {
             style: const TextStyle(color: onCard, fontSize: 34, fontWeight: FontWeight.w800),
           ),
           if (todayT.of(other) != 0)
-            Text('+ ${formatMoney(todayT.of(other), other, l10n)}',
-                style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+            Text(
+              '+ ${formatMoney(todayT.of(other), other, l10n)}',
+              style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+            ),
           const SizedBox(height: 16),
           Container(height: 1, color: Colors.white24),
           const SizedBox(height: 14),
@@ -154,7 +167,7 @@ class _SummaryCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _Stat(
-                  label: '${l10n.monthSpending} · ${formatYearMonth(month, context.langCode, withYear: false)}',
+                  label: l10n.monthSpending,
                   value: formatMoney(monthT.of(currency), currency, l10n),
                   extra: monthT.of(other) != 0 ? '+ ${formatMoney(monthT.of(other), other, l10n)}' : null,
                 ),
@@ -188,35 +201,42 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(value,
-                style: TextStyle(
-                  color: warn ? const Color(0xFFFFCDD2) : Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                )),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(color: Colors.white70, fontSize: 12),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      const SizedBox(height: 2),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          value,
+          style: TextStyle(
+            color: warn ? const Color(0xFFFFCDD2) : Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
           ),
-          if (extra != null) Text(extra!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          if (progress != null) ...[
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: Colors.white24,
-                color: warn || progress! > 0.85 ? const Color(0xFFFFAB91) : Colors.white,
-              ),
-            ),
-          ],
-        ],
-      );
+        ),
+      ),
+      if (extra != null) Text(extra!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      if (progress != null) ...[
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: Colors.white24,
+            color: warn || progress! > 0.85 ? const Color(0xFFFFAB91) : Colors.white,
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 /// Counts up/down smoothly when the total changes.
@@ -228,15 +248,15 @@ class _AnimatedMoney extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(end: minor.toDouble()),
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeOutCubic,
-        builder: (context, v, _) => FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(formatMoney(v.round(), currency, context.l10n), style: style),
-        ),
-      );
+    tween: Tween(end: minor.toDouble()),
+    duration: const Duration(milliseconds: 500),
+    curve: Curves.easeOutCubic,
+    builder: (context, v, _) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(formatMoney(v.round(), currency, context.l10n), style: style),
+    ),
+  );
 }
 
 /// Tap an amount → choose a category → saved (2 taps).

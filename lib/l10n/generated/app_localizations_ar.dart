@@ -148,8 +148,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get color => 'اللون';
 
   @override
-  String get deleteCategoryConfirm =>
-      'تريد تحذف هذا الصنف؟ المصاريف القديمة تبقى محفوظة.';
+  String get deleteCategoryConfirm => 'تريد تحذف هذا الصنف؟ المصاريف القديمة تبقى محفوظة.';
 
   @override
   String get catFood => 'أكل';
@@ -252,6 +251,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get history => 'السجل';
+
+  @override
+  String get fromSalary => 'من الراتب';
+
+  @override
+  String get toSalary => 'للراتب';
+
+  @override
+  String get netBalance => 'الصافي';
+
+  @override
+  String get people => 'الأشخاص';
+
+  @override
+  String get totalPurchases => 'مجموع المشتريات';
+
+  @override
+  String get call => 'اتصال';
 
   @override
   String get owedToMe => 'إلي عند الناس';
