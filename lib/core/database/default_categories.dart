@@ -10,8 +10,8 @@ class DefaultCategory {
 
 const defaultCategories = <DefaultCategory>[
   DefaultCategory('food', 'أكل', '🍔', 0xFFEF6C00),
-  DefaultCategory('fuel', 'بانزين', '⛽', 0xFFD32F2F),
-  DefaultCategory('generator', 'مولدة', '⚡', 0xFFF9A825),
+  DefaultCategory('fuel', 'بانزين', '⛽️', 0xFFD32F2F),
+  DefaultCategory('generator', 'مولدة', '⚡️', 0xFFF9A825),
   DefaultCategory('internet', 'إنترنت', '🌐', 0xFF1976D2),
   DefaultCategory('topup', 'كارت', '📱', 0xFF7B1FA2),
   DefaultCategory('bills', 'فواتير', '🧾', 0xFF00897B),
