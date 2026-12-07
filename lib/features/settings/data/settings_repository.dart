@@ -1,0 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/models/currency.dart';
+
+/// Must be overridden in main() with a loaded instance.
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
+);
+
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.languageCode = 'ar',
+    this.defaultCurrency = AppCurrency.iqd,
+    this.themeMode = ThemeMode.system,
+  });
+
+  final String languageCode;
+  final AppCurrency defaultCurrency;
+  final ThemeMode themeMode;
+
+  Locale get locale => Locale(languageCode);
+
+  AppSettings copyWith({
+    String? languageCode,
+    AppCurrency? defaultCurrency,
+    ThemeMode? themeMode,
+  }) =>
+      AppSettings(
+        languageCode: languageCode ?? this.languageCode,
+        defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+        themeMode: themeMode ?? this.themeMode,
+      );
+}
+
+class SettingsController extends Notifier<AppSettings> {
+  static const _kLang = 'language';
+  static const _kCurrency = 'default_currency';
+  static const _kTheme = 'theme_mode';
+
+  SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+
+  @override
+  AppSettings build() {
+    final p = ref.watch(sharedPreferencesProvider);
+    return AppSettings(
+      languageCode: p.getString(_kLang) ?? 'ar',
+      defaultCurrency: AppCurrency.fromCode(p.getString(_kCurrency)),
+      themeMode: ThemeMode.values.firstWhere(
+        (m) => m.name == p.getString(_kTheme),
+        orElse: () => ThemeMode.system,
+      ),
+    );
+  }
+
+  Future<void> setLanguage(String code) async {
+    state = state.copyWith(languageCode: code);
+    await _prefs.setString(_kLang, code);
+  }
+
+  Future<void> setDefaultCurrency(AppCurrency c) async {
+    state = state.copyWith(defaultCurrency: c);
+    await _prefs.setString(_kCurrency, c.code);
+  }
+
+  Future<void> setThemeMode(ThemeMode m) async {
+    state = state.copyWith(themeMode: m);
+    await _prefs.setString(_kTheme, m.name);
+  }
+}
+
+final settingsProvider =
+    NotifierProvider<SettingsController, AppSettings>(SettingsController.new);

@@ -1,0 +1,118 @@
+import 'package:intl/intl.dart';
+
+import '../../l10n/generated/app_localizations.dart';
+import '../models/currency.dart';
+import '../models/year_month.dart';
+
+/// Iraqi (Levantine) month names, as used in Iraq.
+const _arMonths = [
+  'كانون الثاني',
+  'شباط',
+  'آذار',
+  'نيسان',
+  'أيار',
+  'حزيران',
+  'تموز',
+  'آب',
+  'أيلول',
+  'تشرين الأول',
+  'تشرين الثاني',
+  'كانون الأول',
+];
+
+const _enMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String monthName(int month, String lang) =>
+    (lang == 'ar' ? _arMonths : _enMonths)[month - 1];
+
+/// Month shown both as number and name, e.g. "12 - كانون الأول 2026".
+String formatYearMonth(YearMonth ym, String lang, {bool withYear = true}) {
+  final name = monthName(ym.month, lang);
+  final base = '${ym.month} - $name';
+  return withYear ? '$base ${ym.year}' : base;
+}
+
+/// e.g. "7 كانون الأول" / "7 December".
+String formatDayMonth(DateTime d, String lang) =>
+    '${d.day} ${monthName(d.month, lang)}';
+
+/// Full date with month number and name: "7/12 - كانون الأول 2026".
+String formatFullDate(DateTime d, String lang) =>
+    '${d.day}/${d.month} - ${monthName(d.month, lang)} ${d.year}';
+
+String formatTime(DateTime d) => DateFormat('HH:mm').format(d);
+
+String currencySymbol(AppCurrency c, AppLocalizations l10n) => switch (c) {
+      AppCurrency.iqd => l10n.currencyIqdSymbol,
+      AppCurrency.usd => l10n.currencyUsdSymbol,
+    };
+
+String currencyName(AppCurrency c, AppLocalizations l10n) => switch (c) {
+      AppCurrency.iqd => l10n.currencyIqd,
+      AppCurrency.usd => l10n.currencyUsd,
+    };
+
+final _intFmt = NumberFormat('#,##0', 'en');
+final _decFmt = NumberFormat('#,##0.##', 'en');
+
+/// Number only, using western digits and thousands separators.
+String formatAmountNumber(int minor, AppCurrency c) {
+  final major = c.toMajor(minor);
+  return c.decimals == 0 ? _intFmt.format(major) : _decFmt.format(major);
+}
+
+String formatMajor(num major) =>
+    major == major.roundToDouble() ? _intFmt.format(major) : _decFmt.format(major);
+
+/// Compact form for chips/axes: 25000 -> 25K / 25 ألف.
+String formatCompact(num major, String lang) {
+  if (major >= 1000000) {
+    final v = formatMajor(major / 1000000);
+    return lang == 'ar' ? '$v مليون' : '${v}M';
+  }
+  if (major >= 1000) {
+    final v = formatMajor(major / 1000);
+    return lang == 'ar' ? '$v ألف' : '${v}K';
+  }
+  return formatMajor(major);
+}
+
+/// "25,000 د.ع" or "$12.5".
+String formatMoney(int minor, AppCurrency c, AppLocalizations l10n) {
+  final n = formatAmountNumber(minor, c);
+  return c == AppCurrency.usd ? '\$$n' : '$n ${l10n.currencyIqdSymbol}';
+}
+
+/// Parses user input such as "25,000" or "١٢٫٥" into minor units.
+int? parseAmount(String input, AppCurrency c) {
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  final buf = StringBuffer();
+  for (final ch in input.trim().split('')) {
+    final i = arabicDigits.indexOf(ch);
+    if (i >= 0) {
+      buf.write(i);
+    } else if (ch == '٫' || ch == '.') {
+      buf.write('.');
+    } else if (ch == ',' || ch == '٬' || ch == ' ') {
+      continue;
+    } else {
+      buf.write(ch);
+    }
+  }
+  final v = double.tryParse(buf.toString());
+  if (v == null || v <= 0 || v.isNaN || v.isInfinite) return null;
+  return c.toMinor(v);
+}
