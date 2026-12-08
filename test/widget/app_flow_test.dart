@@ -28,6 +28,11 @@ Future<AppDatabase> pumpApp(WidgetTester tester, {Map<String, Object> prefs = co
   return db;
 }
 
+Future<void> confirmExpense(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('confirmExpense')));
+  await tester.pumpAndSettle();
+}
+
 Future<void> disposeApp(WidgetTester tester, AppDatabase db) async {
   await tester.pumpWidget(const SizedBox());
   await tester.runAsync(db.close);
@@ -35,25 +40,37 @@ Future<void> disposeApp(WidgetTester tester, AppDatabase db) async {
 }
 
 void main() {
-  testWidgets('Arabic RTL by default, add expense in 2 taps from home', (tester) async {
+  testWidgets('Arabic RTL by default, add expense from home with a confirm step', (tester) async {
     final db = await pumpApp(tester);
 
-    expect(find.text('دفتر'), findsWidgets);
+    expect(find.text('حصّالة'), findsWidgets);
     final dir = tester.widget<Directionality>(
       find.descendant(of: find.byType(MaterialApp), matching: find.byType(Directionality)).first,
     );
     expect(dir.textDirection, TextDirection.rtl);
 
-    // Tap 1: quick amount on home. Tap 2: category → saved.
+    // Quick amount on home → category → nothing saved until confirmed.
     await tester.tap(find.byKey(const Key('homeQuick_5000')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cat_food')));
     await tester.pumpAndSettle();
+    expect((await tester.runAsync(() => db.select(db.expenses).get()))!, isEmpty);
+    expect(
+      find.descendant(of: find.byKey(const Key('confirmExpense')), matching: find.textContaining('5,000')),
+      findsOneWidget,
+    );
+    await confirmExpense(tester);
 
     final rows = (await tester.runAsync(() => db.select(db.expenses).get()))!;
     expect(rows, hasLength(1));
     expect(rows.single.amount, 5000);
     expect(find.textContaining('5,000'), findsWidgets);
+
+    // The undo bar goes away by itself after 5 seconds.
+    expect(find.text('تراجع'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('تراجع'), findsNothing);
 
     await disposeApp(tester, db);
   });
@@ -63,16 +80,17 @@ void main() {
     await tester.tap(find.byKey(const Key('addExpenseFab')));
     await tester.pumpAndSettle();
 
-    // No amount yet → category tap shows an error and does not save.
+    // No amount yet → the confirm button stays disabled.
     await tester.tap(find.byKey(const Key('cat_fuel')));
     await tester.pumpAndSettle();
-    expect(find.text('أدخل المبلغ أولاً'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('confirmExpense'))).onPressed, isNull);
     expect((await tester.runAsync(() => db.select(db.expenses).get()))!, isEmpty);
 
     await tester.tap(find.byKey(const Key('quick_25000')));
     await tester.enterText(find.byKey(const Key('noteField')), 'محطة');
     await tester.tap(find.byKey(const Key('cat_fuel')));
     await tester.pumpAndSettle();
+    await confirmExpense(tester);
     final row = ((await tester.runAsync(() => db.select(db.expenses).get()))!).single;
     expect(row.amount, 25000);
     expect(row.note, 'محطة');
@@ -100,6 +118,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('cat_bills')));
     await tester.pumpAndSettle();
+    await confirmExpense(tester);
     final row = ((await tester.runAsync(() => db.select(db.expenses).get()))!).single;
     expect(row.amount, 150000);
     await disposeApp(tester, db);
@@ -112,6 +131,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('cat_food')));
       await tester.pumpAndSettle();
+      await confirmExpense(tester);
     }
     Future<List<ExpenseRow>> rows() async => (await tester.runAsync(() => db.select(db.expenses).get()))!;
     expect(await rows(), hasLength(2));
@@ -150,7 +170,7 @@ void main() {
 
   testWidgets('all tabs render without errors in English', (tester) async {
     final db = await pumpApp(tester, prefs: {'language': 'en'});
-    for (final label in ['Reports', 'Salary', 'Debts', 'Purchases', 'Home']) {
+    for (final label in ['Reports', 'Wallet', 'Debts', 'Purchases', 'Home']) {
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -161,7 +181,7 @@ void main() {
 
   testWidgets('salary, savings deposit and remaining balance', (tester) async {
     final db = await pumpApp(tester);
-    await tester.tap(find.text('الراتب').last);
+    await tester.tap(find.text('المحفظة').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('addSalaryFab')));

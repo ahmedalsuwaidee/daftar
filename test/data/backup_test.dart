@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:daftar/core/database/app_database.dart';
 import 'package:daftar/core/models/currency.dart';
 import 'package:daftar/features/backup/backup_service.dart';
 import 'package:daftar/features/categories/data/category_repository.dart';

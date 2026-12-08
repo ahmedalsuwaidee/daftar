@@ -7,8 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 TextEditingValue _type(AmountInputFormatter f, String old, String typed) {
   final raw = old + typed;
   return f.formatEditUpdate(
-    TextEditingValue(text: old, selection: TextSelection.collapsed(offset: old.length)),
-    TextEditingValue(text: raw, selection: TextSelection.collapsed(offset: raw.length)),
+    TextEditingValue(
+      text: old,
+      selection: TextSelection.collapsed(offset: old.length),
+    ),
+    TextEditingValue(
+      text: raw,
+      selection: TextSelection.collapsed(offset: raw.length),
+    ),
   );
 }
 
