@@ -149,12 +149,12 @@ Future<void> seedDemoData(AppDatabase db) async {
   String typeOf(String key) => types.firstWhere((t) => t.builtInKey == key).id;
   await inv.add(
     typeId: typeOf('gold'),
-    amount: 950000,
+    amount: 450000,
     currency: AppCurrency.iqd,
     source: FundSource.vault,
-    quantity: 10,
+    quantity: 5,
     date: now.subtract(const Duration(days: 20)),
-    note: 'سبيكة ١٠ غرام',
+    note: 'سبيكة 5 غرام',
   );
   await inv.add(
     typeId: typeOf('silver'),
