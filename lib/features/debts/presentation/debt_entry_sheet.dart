@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,23 +14,30 @@ import '../../settings/data/settings_repository.dart';
 import '../data/debt_repository.dart';
 import 'debt_ui.dart';
 
-Future<void> showDebtEntrySheet(BuildContext context, {required PersonRow person, required DebtType type}) =>
-    showAppSheet<void>(context, DebtEntrySheet(person: person, type: type));
+Future<void> showDebtEntrySheet(
+  BuildContext context, {
+  required PersonRow person,
+  required DebtType type,
+  DebtRow? existing,
+}) => showAppSheet<void>(context, DebtEntrySheet(person: person, type: type, existing: existing));
 
 class DebtEntrySheet extends ConsumerStatefulWidget {
-  const DebtEntrySheet({super.key, required this.person, required this.type});
+  const DebtEntrySheet({super.key, required this.person, required this.type, this.existing});
   final PersonRow person;
   final DebtType type;
+  final DebtRow? existing;
 
   @override
   ConsumerState<DebtEntrySheet> createState() => _DebtEntrySheetState();
 }
 
 class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
-  final _amount = TextEditingController();
-  final _note = TextEditingController();
-  late AppCurrency _currency = ref.read(settingsProvider).defaultCurrency;
-  DateTime _date = DateTime.now();
+  late final _amount = TextEditingController(
+    text: widget.existing == null ? '' : formatAmountNumber(widget.existing!.amount, widget.existing!.currency),
+  );
+  late final _note = TextEditingController(text: widget.existing?.note);
+  late AppCurrency _currency = widget.existing?.currency ?? ref.read(settingsProvider).defaultCurrency;
+  late DateTime _date = widget.existing?.date ?? DateTime.now();
   String? _error;
 
   @override
@@ -45,16 +53,21 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
       setState(() => _error = context.l10n.invalidAmount);
       return;
     }
-    await ref
-        .read(debtRepositoryProvider)
-        .add(
-          personId: widget.person.id,
-          type: widget.type,
-          amount: amount,
-          currency: _currency,
-          date: _date,
-          note: _note.text,
-        );
+    final repo = ref.read(debtRepositoryProvider);
+    final e = widget.existing;
+    if (e != null) {
+      await repo.update(e.copyWith(amount: amount, currency: _currency, date: _date, note: Value(_note.text)));
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+    await repo.add(
+      personId: widget.person.id,
+      type: widget.type,
+      amount: amount,
+      currency: _currency,
+      date: _date,
+      note: _note.text,
+    );
     if (mounted) Navigator.pop(context);
   }
 
@@ -62,7 +75,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -72,7 +85,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
               Expanded(
                 child: Text(
                   '${debtTypeLabel(widget.type, l10n)} · ${widget.person.name}',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.headlineSmall,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -80,9 +93,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
             ],
           ),
           const SizedBox(height: 12),
-          Center(
-            child: CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
-          ),
+          CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
           const SizedBox(height: 12),
           AmountInput(
             controller: _amount,
@@ -95,7 +106,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _note,
-            decoration: InputDecoration(labelText: l10n.noteOptional, prefixIcon: const Icon(Icons.edit_note)),
+            decoration: InputDecoration(hintText: l10n.noteOptional),
           ),
           const SizedBox(height: 20),
           FilledButton(

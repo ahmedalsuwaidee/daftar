@@ -12,6 +12,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
         showCupertinoDialog,
         showCupertinoModalPopup;
 import 'package:flutter/services.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -119,7 +120,7 @@ class InsetSection extends StatelessWidget {
       if (i != children.length - 1) {
         rows.add(
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 60),
+            padding: const EdgeInsetsDirectional.only(start: 62),
             child: Container(height: 0.5, color: p.separator),
           ),
         );
@@ -536,4 +537,214 @@ class Frosted extends StatelessWidget {
       child: ColoredBox(color: color, child: child),
     ),
   );
+}
+
+/// A list row with iOS swipe actions (edit / delete), tap and long-press.
+/// Put several inside an [InsetSection].
+class SwipeRow extends StatelessWidget {
+  const SwipeRow({
+    super.key,
+    required this.id,
+    required this.child,
+    this.onTap,
+    this.onEdit,
+    this.onDelete,
+    this.onLongPress,
+  });
+
+  final String id;
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final actions = <Widget>[
+      if (onEdit != null)
+        SlidableAction(
+          key: Key('edit_$id'),
+          onPressed: (_) => onEdit!(),
+          backgroundColor: const Color(0xFF8E8E93),
+          foregroundColor: Colors.white,
+          icon: Icons.edit_outlined,
+          label: l10n.edit,
+        ),
+      if (onDelete != null)
+        SlidableAction(
+          key: Key('delete_$id'),
+          onPressed: (_) {
+            HapticFeedback.mediumImpact();
+            onDelete!();
+          },
+          backgroundColor: AppColors.expense,
+          foregroundColor: Colors.white,
+          icon: Icons.delete_outline,
+          label: l10n.delete,
+        ),
+    ];
+    return Slidable(
+      key: ValueKey(id),
+      endActionPane: actions.isEmpty
+          ? null
+          : ActionPane(
+              motion: const BehindMotion(),
+              extentRatio: 0.25 * actions.length,
+              dismissible: onDelete == null ? null : DismissiblePane(onDismissed: onDelete!),
+              children: actions,
+            ),
+      child: Builder(
+        builder: (context) => RowSurface(onTap: onTap, onLongPress: onLongPress, child: child),
+      ),
+    );
+  }
+}
+
+/// Card-colored row that highlights while pressed; a tap on a row whose
+/// swipe actions are open just closes them (like Mail).
+class RowSurface extends StatefulWidget {
+  const RowSurface({super.key, required this.child, this.onTap, this.onLongPress});
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  State<RowSurface> createState() => _RowSurfaceState();
+}
+
+class _RowSurfaceState extends State<RowSurface> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final enabled = widget.onTap != null || widget.onLongPress != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: enabled ? (_) => _set(true) : null,
+      onTapUp: enabled ? (_) => _set(false) : null,
+      onTapCancel: enabled ? () => _set(false) : null,
+      onTap: () {
+        final slidable = Slidable.of(context);
+        if (slidable != null && slidable.ratio != 0) {
+          slidable.close();
+          return;
+        }
+        if (widget.onTap == null) return;
+        HapticFeedback.selectionClick();
+        widget.onTap!();
+      },
+      onLongPress: widget.onLongPress == null
+          ? null
+          : () {
+              _set(false);
+              HapticFeedback.mediumImpact();
+              widget.onLongPress!();
+            },
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: _down ? 0 : 250),
+        color: _down ? Color.alphaBlend(p.fill, p.card) : p.card,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Standard content of a list row: leading avatar, title/subtitle, trailing.
+class RowContent extends StatelessWidget {
+  const RowContent({super.key, required this.leading, required this.title, this.subtitle, this.trailing});
+  final Widget leading;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 16, 10),
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.bodySmall?.copyWith(color: p.secondaryLabel),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
+/// Trailing money text in a row.
+class MoneyText extends StatelessWidget {
+  const MoneyText(this.text, {super.key, this.color});
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(fontWeight: FontWeight.w600, color: color, fontFeatures: const [FontFeature.tabularFigures()]),
+  );
+}
+
+/// Floating pill button (primary action of a screen).
+class FloatingPill extends StatelessWidget {
+  const FloatingPill({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Pressable(
+      onTap: onTap,
+      scale: 0.92,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        decoration: BoxDecoration(
+          color: p.accent,
+          borderRadius: BorderRadius.circular(27),
+          boxShadow: [BoxShadow(color: p.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 22),
+            const SizedBox(width: 8),
+            Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white)),
+          ],
+        ),
+      ),
+    );
+  }
 }

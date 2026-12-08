@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/savings_providers.dart';
 import '../data/savings_repository.dart';
@@ -23,8 +25,8 @@ class SavingsTab extends ConsumerWidget {
     final rows = ref.watch(allSavingsProvider).value ?? const <SavingsRow>[];
     final preferred = ref.watch(settingsProvider).defaultCurrency;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
@@ -42,79 +44,97 @@ class SavingsTab extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
+              child: _ActionButton(
                 key: const Key('depositButton'),
-                onPressed: () => showSavingsSheet(context, SavingsType.deposit),
-                icon: const Icon(Icons.south),
-                label: Text(l10n.deposit),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                icon: CupertinoIcons.arrow_down_circle_fill,
+                label: l10n.deposit,
+                color: AppColors.savings,
+                onTap: () => showSavingsSheet(context, SavingsType.deposit),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: FilledButton.tonalIcon(
-                onPressed: () => showSavingsSheet(context, SavingsType.withdraw),
-                icon: const Icon(Icons.north),
-                label: Text(l10n.withdraw),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              child: _ActionButton(
+                key: const Key('withdrawButton'),
+                icon: CupertinoIcons.arrow_up_circle_fill,
+                label: l10n.withdraw,
+                color: AppColors.warning,
+                onTap: () => showSavingsSheet(context, SavingsType.withdraw),
               ),
             ),
           ],
         ),
         if (rows.where((r) => r.currency == preferred).length >= 2) ...[
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-              child: _GrowthChart(rows: rows.where((r) => r.currency == preferred).toList()),
-            ),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+            child: _GrowthChart(rows: rows.where((r) => r.currency == preferred).toList()),
           ),
         ],
         SectionHeader(l10n.history),
-        if (rows.isEmpty) EmptyState(emoji: '🏦', title: l10n.noSavingsYet),
-        for (final r in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Dismissible(
-              key: ValueKey(r.id),
-              direction: DismissDirection.endToStart,
-              onDismissed: (_) {
-                final repo = ref.read(savingsRepositoryProvider);
-                repo.delete(r.id);
-                showUndoSnack(context, l10n.deleted, () => repo.restore(r));
-              },
-              child: Card(
-                child: ListTile(
-                  leading: EmojiAvatar(
-                    emoji: r.type == SavingsType.deposit ? '📥' : '📤',
-                    color: r.type == SavingsType.deposit ? AppColors.savings : AppColors.warning,
-                  ),
-                  title: Text(
-                    r.type == SavingsType.deposit ? l10n.deposit : l10n.withdraw,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    [
+        if (rows.isEmpty)
+          AppCard(
+            child: EmptyState(emoji: '🏦', title: l10n.noSavingsYet),
+          )
+        else
+          InsetSection(
+            children: [
+              for (final r in rows)
+                SwipeRow(
+                  id: r.id,
+                  onDelete: () {
+                    final repo = ref.read(savingsRepositoryProvider);
+                    repo.delete(r.id);
+                    showUndoSnack(context, l10n.deleted, () => repo.restore(r));
+                  },
+                  child: RowContent(
+                    leading: EmojiAvatar(
+                      emoji: r.type == SavingsType.deposit ? '📥' : '📤',
+                      color: r.type == SavingsType.deposit ? AppColors.savings : AppColors.warning,
+                      size: 38,
+                    ),
+                    title: r.type == SavingsType.deposit ? l10n.deposit : l10n.withdraw,
+                    subtitle: [
                       formatFullDate(r.date, context.langCode),
                       if (r.affectsSalary) (r.type == SavingsType.deposit ? l10n.fromSalary : l10n.toSalary),
                       ?r.note,
                     ].join(' · '),
-                  ),
-                  trailing: Text(
-                    formatMoney(r.amount, r.currency, l10n, sign: r.type == SavingsType.deposit ? '+' : '-'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                    trailing: MoneyText(
+                      formatMoney(r.amount, r.currency, l10n, sign: r.type == SavingsType.deposit ? '+' : '-'),
                       color: r.type == SavingsType.deposit ? AppColors.savings : AppColors.warning,
                     ),
                   ),
                 ),
-              ),
-            ),
+            ],
           ),
       ],
     );
   }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({super.key, required this.icon, required this.label, required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    onTap: onTap,
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: color),
+        ),
+      ],
+    ),
+  );
 }
 
 class _VaultCard extends StatelessWidget {
@@ -126,13 +146,19 @@ class _VaultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final fg = highlighted ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    final fg = highlighted ? Colors.white : context.palette.label;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: highlighted ? null : Theme.of(context).cardTheme.color,
-        gradient: highlighted ? const LinearGradient(colors: [Color(0xFF1565C0), Color(0xFF0D47A1)]) : null,
+        borderRadius: BorderRadius.circular(16),
+        color: highlighted ? null : context.palette.card,
+        gradient: highlighted
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF6E6CF0), Color(0xFF4442B8)],
+              )
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +170,7 @@ class _VaultCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               formatMoney(balance, currency, l10n),
-              style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w800),
+              style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w700),
             ),
           ),
         ],

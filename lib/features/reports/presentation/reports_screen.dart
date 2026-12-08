@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
+import '../../../core/widgets/ios.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
@@ -32,28 +34,32 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final month = ref.watch(selectedMonthProvider);
     final report = ref.watch(monthReportProvider((month: month, currency: currency)));
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.navReports)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
-          const MonthSelector(),
-          const SizedBox(height: 12),
-          Center(
-            child: CurrencySelector(value: currency, onChanged: (c) => setState(() => _currency = c)),
-          ),
-          const SizedBox(height: 8),
-          switch (report) {
-            AsyncData(:final value) when value.total == 0 => EmptyState(emoji: '📊', title: l10n.noDataForMonth),
-            AsyncData(:final value) => _ReportBody(report: value, currency: currency, month: month),
-            AsyncError(:final error) => Text('$error'),
-            _ => const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          },
-        ],
-      ),
+    return LargeTitlePage(
+      title: l10n.navReports,
+      slivers: [
+        PageBody(
+          children: [
+            const MonthSelector(),
+            const SizedBox(height: 12),
+            CurrencySelector(value: currency, onChanged: (c) => setState(() => _currency = c)),
+            const SizedBox(height: 4),
+            switch (report) {
+              AsyncData(:final value) when value.total == 0 => Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: AppCard(
+                  child: EmptyState(emoji: '📊', title: l10n.noDataForMonth),
+                ),
+              ),
+              AsyncData(:final value) => _ReportBody(report: value, currency: currency, month: month),
+              AsyncError(:final error) => Text('$error'),
+              _ => const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            },
+          ],
+        ),
+      ],
     );
   }
 }
@@ -107,18 +113,13 @@ class _ReportBody extends StatelessWidget {
           ],
         ),
         SectionHeader(l10n.byCategory),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: _CategoryPie(report: report, currency: currency),
-          ),
+        AppCard(
+          child: _CategoryPie(report: report, currency: currency),
         ),
         SectionHeader(l10n.dailySpending),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 20, 16, 8),
-            child: _DailyBars(report: report, currency: currency, month: month),
-          ),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(8, 20, 16, 8),
+          child: _DailyBars(report: report, currency: currency, month: month),
         ),
       ],
     );
@@ -132,18 +133,19 @@ class _KpiCard extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.all(14),
+    child: SizedBox(
+      width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.secondaryLabel)),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            child: Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           ),
           if (footer != null) ...[const SizedBox(height: 6), footer!],
         ],
@@ -163,7 +165,7 @@ class _ChangeBadge extends StatelessWidget {
     final color = ratio > 0 ? AppColors.expense : AppColors.income;
     return Row(
       children: [
-        Icon(ratio > 0 ? Icons.trending_up : Icons.trending_down, size: 16, color: color),
+        Icon(ratio > 0 ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_right, size: 14, color: color),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
@@ -208,8 +210,8 @@ class _CategoryPieState extends State<_CategoryPie> {
             children: [
               PieChart(
                 PieChartData(
-                  sectionsSpace: 2,
-                  centerSpaceRadius: 62,
+                  sectionsSpace: 3,
+                  centerSpaceRadius: 64,
                   startDegreeOffset: -90,
                   pieTouchData: PieTouchData(
                     touchCallback: (event, response) {
@@ -242,7 +244,7 @@ class _CategoryPieState extends State<_CategoryPie> {
                       selected == null
                           ? l10n.total
                           : '${selected.category.emoji} ${categoryName(selected.category, l10n)}',
-                      style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 12),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.secondaryLabel),
                     ),
                     const SizedBox(height: 2),
                     SizedBox(
@@ -250,7 +252,7 @@ class _CategoryPieState extends State<_CategoryPie> {
                       child: FittedBox(
                         child: Text(
                           formatMoney(selected?.amount ?? total, widget.currency, l10n),
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -267,8 +269,8 @@ class _CategoryPieState extends State<_CategoryPie> {
         ),
         const SizedBox(height: 16),
         for (var i = 0; i < slices.length; i++)
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
+          Pressable(
+            scale: 0.98,
             onTap: () => setState(() => _touched = _touched == i ? -1 : i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -346,7 +348,7 @@ class _DailyBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = context.langCode;
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     final daily = report.daily;
     final maxV = daily.fold<int>(0, (a, b) => a > b ? a : b);
     final interval = niceStep(maxV / 3);
@@ -366,7 +368,7 @@ class _DailyBars extends StatelessWidget {
                 meta: meta,
                 child: Text(
                   formatCompact(currency.toMajor(v.round()), lang),
-                  style: TextStyle(fontSize: 9, color: scheme.outline),
+                  style: TextStyle(fontSize: 9, color: p.secondaryLabel),
                 ),
               ),
       ),
@@ -380,8 +382,7 @@ class _DailyBars extends StatelessWidget {
           gridData: FlGridData(
             drawVerticalLine: false,
             horizontalInterval: interval,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: scheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -397,7 +398,7 @@ class _DailyBars extends StatelessWidget {
                   if (day != 1 && day % 5 != 0) return const SizedBox.shrink();
                   return SideTitleWidget(
                     meta: meta,
-                    child: Text('$day', style: TextStyle(fontSize: 10, color: scheme.outline)),
+                    child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
                   );
                 },
               ),
@@ -405,10 +406,11 @@ class _DailyBars extends StatelessWidget {
           ),
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => scheme.inverseSurface,
+              getTooltipColor: (_) => const Color(0xF21C1C1E),
+              tooltipBorderRadius: BorderRadius.circular(10),
               getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                 '${group.x + 1} ${monthName(month.month, lang)}\n${formatMoney(daily[group.x], currency, l10n)}',
-                TextStyle(color: scheme.onInverseSurface, fontSize: 11, fontWeight: FontWeight.w600),
+                const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -421,9 +423,7 @@ class _DailyBars extends StatelessWidget {
                     toY: daily[i].toDouble(),
                     width: 6,
                     borderRadius: BorderRadius.circular(3),
-                    color: month == YearMonth.fromDate(today) && i == today.day - 1
-                        ? AppColors.warning
-                        : scheme.primary,
+                    color: month == YearMonth.fromDate(today) && i == today.day - 1 ? AppColors.warning : p.accent,
                   ),
                 ],
               ),

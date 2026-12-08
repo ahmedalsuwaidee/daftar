@@ -15,25 +15,32 @@ class AppSettings {
     this.languageCode = 'ar',
     this.defaultCurrency = AppCurrency.iqd,
     this.themeMode = ThemeMode.system,
+    this.lockEnabled = false,
   });
 
   final String languageCode;
   final AppCurrency defaultCurrency;
   final ThemeMode themeMode;
 
+  /// Ask for Face ID / fingerprint when the app opens.
+  final bool lockEnabled;
+
   Locale get locale => Locale(languageCode);
 
-  AppSettings copyWith({String? languageCode, AppCurrency? defaultCurrency, ThemeMode? themeMode}) => AppSettings(
-    languageCode: languageCode ?? this.languageCode,
-    defaultCurrency: defaultCurrency ?? this.defaultCurrency,
-    themeMode: themeMode ?? this.themeMode,
-  );
+  AppSettings copyWith({String? languageCode, AppCurrency? defaultCurrency, ThemeMode? themeMode, bool? lockEnabled}) =>
+      AppSettings(
+        languageCode: languageCode ?? this.languageCode,
+        defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+        themeMode: themeMode ?? this.themeMode,
+        lockEnabled: lockEnabled ?? this.lockEnabled,
+      );
 }
 
 class SettingsController extends Notifier<AppSettings> {
   static const _kLang = 'language';
   static const _kCurrency = 'default_currency';
   static const _kTheme = 'theme_mode';
+  static const _kLock = 'lock_enabled';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -44,6 +51,7 @@ class SettingsController extends Notifier<AppSettings> {
       languageCode: p.getString(_kLang) ?? 'ar',
       defaultCurrency: AppCurrency.fromCode(p.getString(_kCurrency)),
       themeMode: ThemeMode.values.firstWhere((m) => m.name == p.getString(_kTheme), orElse: () => ThemeMode.system),
+      lockEnabled: p.getBool(_kLock) ?? false,
     );
   }
 
@@ -55,6 +63,11 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDefaultCurrency(AppCurrency c) async {
     state = state.copyWith(defaultCurrency: c);
     await _prefs.setString(_kCurrency, c.code);
+  }
+
+  Future<void> setLockEnabled(bool v) async {
+    state = state.copyWith(lockEnabled: v);
+    await _prefs.setBool(_kLock, v);
   }
 
   Future<void> setThemeMode(ThemeMode m) async {

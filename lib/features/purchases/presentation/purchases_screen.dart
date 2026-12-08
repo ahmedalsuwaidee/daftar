@@ -1,11 +1,14 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
 import '../application/purchase_providers.dart';
@@ -24,56 +27,52 @@ class PurchasesScreen extends ConsumerWidget {
     for (final s in summary.values) {
       s.totals.forEach((c, v) => grand[c] = (grand[c] ?? 0) + v);
     }
-    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.navPurchases)),
-      floatingActionButton: FloatingActionButton.extended(
+    Future<void> addPerson() async {
+      final p = await showPersonSheet(context, group: PersonGroup.purchase);
+      if (p != null && context.mounted) {
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PurchasePersonScreen(personId: p.id)));
+      }
+    }
+
+    return LargeTitlePage(
+      title: l10n.navPurchases,
+      trailing: NavIconButton(icon: CupertinoIcons.person_add, onTap: addPerson, tooltip: l10n.addPerson),
+      bottomPadding: 96,
+      floatingActionButton: FloatingPill(
         key: const Key('addPurchasePerson'),
-        heroTag: 'addPurchasePerson',
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l10n.addPerson),
-        onPressed: () async {
-          final p = await showPersonSheet(context, group: PersonGroup.purchase);
-          if (p != null && context.mounted) {
-            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PurchasePersonScreen(personId: p.id)));
-          }
-        },
+        icon: CupertinoIcons.person_add,
+        label: l10n.addPerson,
+        onTap: addPerson,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-        children: [
-          if (people.isNotEmpty)
-            Card(
-              color: scheme.tertiaryContainer,
-              child: Padding(
+      slivers: [
+        PageBody(
+          children: [
+            if (people.isNotEmpty)
+              AppCard(
                 padding: const EdgeInsets.all(18),
                 child: Row(
                   children: [
-                    const Text('🛍️', style: TextStyle(fontSize: 34)),
+                    const IconBadge(CupertinoIcons.bag_fill, color: AppColors.pink, size: 44),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n.totalPurchases, style: TextStyle(color: scheme.onTertiaryContainer)),
+                          Text(
+                            l10n.totalPurchases,
+                            style: t.bodyMedium?.copyWith(color: context.palette.secondaryLabel),
+                          ),
                           if (grand.isEmpty)
                             Text(
                               formatMoney(0, AppCurrency.iqd, l10n),
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: scheme.onTertiaryContainer,
-                              ),
+                              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                             ),
                           for (final e in grand.entries)
                             Text(
                               formatMoney(e.value, e.key, l10n),
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: scheme.onTertiaryContainer,
-                              ),
+                              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                             ),
                         ],
                       ),
@@ -81,37 +80,48 @@ class PurchasesScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
-          if (people.isNotEmpty) SectionHeader(l10n.people),
-          if (people.isEmpty) EmptyState(emoji: '🛍️', title: l10n.noPeopleYet, subtitle: l10n.noPurchasesHint),
-          for (final p in people)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 6, 16, 6),
-                  leading: InitialAvatar(p.name),
-                  title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(l10n.purchasesCount(summary[p.id]?.count ?? 0)),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (final e in (summary[p.id]?.totals ?? const <AppCurrency, int>{}).entries)
-                        Text(
-                          formatMoney(e.value, e.key, l10n),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            if (people.isNotEmpty) SectionHeader(l10n.people),
+            if (people.isEmpty)
+              AppCard(
+                child: EmptyState(emoji: '🛍️', title: l10n.noPeopleYet, subtitle: l10n.noPurchasesHint),
+              )
+            else
+              InsetSection(
+                children: [
+                  for (final p in people)
+                    SwipeRow(
+                      id: p.id,
+                      onTap: () =>
+                          Navigator.of(context)
+                              .push(MaterialPageRoute<void>(builder: (_) => PurchasePersonScreen(personId: p.id))),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: RowContent(
+                                leading: InitialAvatar(p.name, size: 38),
+                                title: p.name,
+                                subtitle: l10n.purchasesCount(summary[p.id]?.count ?? 0),
+                                trailing: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    for (final e in (summary[p.id]?.totals ?? const <AppCurrency, int>{}).entries)
+                                      MoneyText(formatMoney(e.value, e.key, l10n)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const Chevron(),
+                          ],
                         ),
-                    ],
-                  ),
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => PurchasePersonScreen(personId: p.id))),
-                ),
+                      ),
+                    ),
+                ],
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

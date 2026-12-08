@@ -1,12 +1,15 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
 import '../../settings/data/settings_repository.dart';
@@ -70,7 +73,7 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
     final l10n = context.l10n;
     final balance = ref.watch(savingsBalanceProvider)[_currency] ?? 0;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -80,16 +83,14 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
               Expanded(
                 child: Text(
                   _isDeposit ? l10n.deposit : l10n.withdraw,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
               DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
             ],
           ),
           const SizedBox(height: 12),
-          Center(
-            child: CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
-          ),
+          CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
           const SizedBox(height: 8),
           Text(
             '${l10n.vaultBalance}: ${formatMoney(balance, _currency, l10n)}',
@@ -106,12 +107,20 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
             },
           ),
           const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _affectsSalary,
-            onChanged: (v) => setState(() => _affectsSalary = v),
-            title: Text(_isDeposit ? l10n.deductFromSalary : l10n.returnToSalary),
+          InsetSection(
+            children: [
+              SectionRow(
+                title: _isDeposit ? l10n.deductFromSalary : l10n.returnToSalary,
+                trailing: CupertinoSwitch(
+                  key: const Key('affectsSalary'),
+                  value: _affectsSalary,
+                  activeTrackColor: AppColors.income,
+                  onChanged: (v) => setState(() => _affectsSalary = v),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 12),
           TextField(
             controller: _note,
             decoration: InputDecoration(labelText: l10n.noteOptional, prefixIcon: const Icon(Icons.edit_note)),

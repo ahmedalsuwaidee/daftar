@@ -1,11 +1,14 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/utils/money_math.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
 import '../application/purchase_providers.dart';
@@ -24,39 +27,48 @@ class PurchasePersonScreen extends ConsumerWidget {
     if (person == null) return const Scaffold();
     final totals = sumByCurrency<PurchaseRow>(items, (r) => r.currency, (r) => r.amount);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(person.name),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.edit,
-            onPressed: () => showPersonSheet(context, group: PersonGroup.purchase, existing: person),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.deletePerson,
-            onPressed: () async {
-              if (await confirmDialog(context, message: l10n.deletePersonConfirm)) {
-                await ref.read(peopleRepositoryProvider).delete(personId);
-                if (context.mounted) Navigator.pop(context);
-              }
-            },
-          ),
-        ],
+    final t = Theme.of(context).textTheme;
+
+    return LargeTitlePage(
+      title: person.name,
+      trailing: NavIconButton(
+        key: const Key('personMenu'),
+        icon: CupertinoIcons.ellipsis,
+        tooltip: l10n.more,
+        onTap: () => showActionSheet(
+          context,
+          title: person.name,
+          actions: [
+            SheetAction(
+              l10n.editPerson,
+              () => showPersonSheet(context, group: PersonGroup.purchase, existing: person),
+              icon: CupertinoIcons.pencil,
+            ),
+            SheetAction(
+              l10n.deletePerson,
+              () async {
+                if (await confirmAlert(context, message: l10n.deletePersonConfirm)) {
+                  await ref.read(peopleRepositoryProvider).delete(personId);
+                  if (context.mounted) Navigator.pop(context);
+                }
+              },
+              icon: CupertinoIcons.trash,
+              destructive: true,
+            ),
+          ],
+        ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      bottomPadding: 96,
+      floatingActionButton: FloatingPill(
         key: const Key('addPurchase'),
-        heroTag: 'addPurchase',
-        icon: const Icon(Icons.add_shopping_cart),
-        label: Text(l10n.addPurchase),
-        onPressed: () => showPurchaseSheet(context, personId: personId),
+        icon: CupertinoIcons.cart_badge_plus,
+        label: l10n.addPurchase,
+        onTap: () => showPurchaseSheet(context, personId: personId),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-        children: [
-          Card(
-            child: Padding(
+      slivers: [
+        PageBody(
+          children: [
+            AppCard(
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
@@ -68,49 +80,45 @@ class PurchasePersonScreen extends ConsumerWidget {
                       children: [
                         Text(
                           l10n.purchasesCount(items.length),
-                          style: TextStyle(color: Theme.of(context).colorScheme.outline),
+                          style: t.bodyMedium?.copyWith(color: context.palette.secondaryLabel),
                         ),
-                        for (final e in totals.entries)
-                          Text(
-                            formatMoney(e.value, e.key, l10n),
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                          ),
+                        for (final e in totals.entries) Text(formatMoney(e.value, e.key, l10n), style: t.headlineSmall),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          SectionHeader(l10n.history),
-          if (items.isEmpty) EmptyState(emoji: '🛒', title: l10n.noEntries),
-          for (final r in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Dismissible(
-                key: ValueKey(r.id),
-                direction: DismissDirection.endToStart,
-                onDismissed: (_) {
-                  final repo = ref.read(purchaseRepositoryProvider);
-                  repo.delete(r.id);
-                  showUndoSnack(context, l10n.deleted, () => repo.restore(r));
-                },
-                child: Card(
-                  child: ListTile(
-                    leading: const EmojiAvatar(emoji: '🛍️', color: Colors.purple),
-                    title: Text(r.item, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text([formatFullDate(r.date, context.langCode), ?r.note].join(' · ')),
-                    trailing: Text(
-                      formatMoney(r.amount, r.currency, l10n),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            SectionHeader(l10n.history),
+            if (items.isEmpty)
+              AppCard(
+                child: EmptyState(emoji: '🛒', title: l10n.noEntries),
+              )
+            else
+              InsetSection(
+                children: [
+                  for (final r in items)
+                    SwipeRow(
+                      id: r.id,
+                      onTap: () => showPurchaseSheet(context, personId: personId, existing: r),
+                      onEdit: () => showPurchaseSheet(context, personId: personId, existing: r),
+                      onDelete: () {
+                        final repo = ref.read(purchaseRepositoryProvider);
+                        repo.delete(r.id);
+                        showUndoSnack(context, l10n.deleted, () => repo.restore(r));
+                      },
+                      child: RowContent(
+                        leading: const EmojiAvatar(emoji: '🛍️', color: AppColors.pink, size: 38),
+                        title: r.item,
+                        subtitle: [formatFullDate(r.date, context.langCode), ?r.note].join(' · '),
+                        trailing: MoneyText(formatMoney(r.amount, r.currency, l10n)),
+                      ),
                     ),
-                    onTap: () => showPurchaseSheet(context, personId: personId, existing: r),
-                  ),
-                ),
+                ],
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -38,6 +38,15 @@ class DebtRepository {
         ),
       );
 
+  Future<void> update(DebtRow r) => (_db.update(_db.debtEntries)..where((t) => t.id.equals(r.id))).write(
+    r
+        .copyWith(
+          note: Value(r.note == null || r.note!.trim().isEmpty ? null : r.note!.trim()),
+          updatedAt: DateTime.now(),
+        )
+        .toCompanion(false),
+  );
+
   Future<void> delete(String id) => (_db.delete(_db.debtEntries)..where((t) => t.id.equals(id))).go();
 
   Future<void> restore(DebtRow r) => _db.into(_db.debtEntries).insert(r, mode: InsertMode.insertOrReplace);

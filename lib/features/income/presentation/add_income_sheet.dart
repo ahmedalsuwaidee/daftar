@@ -79,7 +79,7 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
     final l10n = context.l10n;
     final suggestions = context.isArabic ? _suggestionsAr : _suggestionsEn;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -88,7 +88,7 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
               Expanded(
                 child: Text(
                   widget.existing == null ? l10n.addSalary : l10n.editSalary,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
               DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
@@ -109,9 +109,7 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          Center(
-            child: CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
-          ),
+          CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
           const SizedBox(height: 12),
           AmountInput(
             controller: _amount,

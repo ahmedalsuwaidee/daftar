@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/month_balance.dart';
@@ -31,74 +32,60 @@ class SalariesTab extends ConsumerWidget {
       ...AppCurrency.values.where((c) => c != preferred && !(balances[c]?.isEmpty ?? true)),
     ];
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('addSalaryFab'),
-        heroTag: 'addSalary',
-        onPressed: () => showIncomeSheet(context, month: month),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addSalary),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-        children: [
-          const MonthSelector(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const MonthSelector(),
+        const SizedBox(height: 12),
+        for (final c in currencies) ...[
+          _BalanceCard(currency: c, balance: balances[c] ?? const MonthBalance()),
           const SizedBox(height: 12),
-          for (final c in currencies) ...[
-            _BalanceCard(currency: c, balance: balances[c] ?? const MonthBalance()),
-            const SizedBox(height: 12),
-          ],
-          SectionHeader(l10n.salaries),
-          if (incomes.isEmpty) EmptyState(emoji: '💵', title: l10n.noSalaries),
-          // Salaries sorted and grouped by currency.
-          for (final c in AppCurrency.values)
-            if (incomes.any((i) => i.currency == c)) ...[
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6, top: 4),
-                child: Text(
-                  c == AppCurrency.iqd ? l10n.inDinar : l10n.inDollar,
-                  style: TextStyle(color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w600),
-                ),
-              ),
-              for (final i in incomes.where((i) => i.currency == c))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _IncomeTile(income: i),
-                ),
-            ],
         ],
-      ),
+        SectionHeader(l10n.salaries),
+        if (incomes.isEmpty)
+          AppCard(
+            child: EmptyState(emoji: '💵', title: l10n.noSalaries),
+          ),
+        // Salaries sorted and grouped by currency.
+        for (final c in AppCurrency.values)
+          if (incomes.any((i) => i.currency == c)) ...[
+            InsetSection(
+              header: c == AppCurrency.iqd ? l10n.inDinar : l10n.inDollar,
+              children: [for (final i in incomes.where((i) => i.currency == c)) _IncomeRow(income: i)],
+            ),
+            const SizedBox(height: 16),
+          ],
+      ],
     );
   }
 }
 
-class _IncomeTile extends ConsumerWidget {
-  const _IncomeTile({required this.income});
+class _IncomeRow extends ConsumerWidget {
+  const _IncomeRow({required this.income});
   final IncomeRow income;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return Dismissible(
-      key: ValueKey(income.id),
-      direction: DismissDirection.endToStart,
-      background: const SizedBox.shrink(),
-      onDismissed: (_) {
+    void edit() => showIncomeSheet(context, existing: income, month: ref.read(selectedMonthProvider));
+    return SwipeRow(
+      id: income.id,
+      onTap: edit,
+      onEdit: edit,
+      onDelete: () {
         final repo = ref.read(incomeRepositoryProvider);
         repo.delete(income.id);
         showUndoSnack(context, l10n.deleted, () => repo.restore(income));
       },
-      child: Card(
-        child: ListTile(
-          leading: EmojiAvatar(emoji: income.currency == AppCurrency.usd ? '💵' : '💰', color: AppColors.income),
-          title: Text(income.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(formatFullDate(income.receivedAt, context.langCode)),
-          trailing: Text(
-            formatMoney(income.amount, income.currency, l10n, sign: '+'),
-            style: const TextStyle(color: AppColors.income, fontWeight: FontWeight.w700, fontSize: 15),
-          ),
-          onTap: () => showIncomeSheet(context, existing: income, month: ref.read(selectedMonthProvider)),
+      child: RowContent(
+        leading: EmojiAvatar(
+          emoji: income.currency == AppCurrency.usd ? '💵' : '💰',
+          color: AppColors.income,
+          size: 38,
         ),
+        title: income.title,
+        subtitle: [formatFullDate(income.receivedAt, context.langCode), ?income.note].join(' · '),
+        trailing: MoneyText(formatMoney(income.amount, income.currency, l10n, sign: '+'), color: AppColors.income),
       ),
     );
   }
@@ -114,7 +101,7 @@ class _BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final b = balance;
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     final total = b.income == 0 ? (b.expenses + b.toSavings.clamp(0, 1 << 62)) : b.income;
 
     Widget row(String label, int value, Color color, {bool bold = false, String sign = ''}) => Padding(
@@ -128,51 +115,55 @@ class _BalanceCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(label, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500)),
+            child: Text(
+              label,
+              style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, fontSize: bold ? 17 : 15),
+            ),
           ),
           Text(
             formatMoney(value, currency, l10n, sign: sign),
-            style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, fontSize: bold ? 17 : 14),
+            style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, fontSize: bold ? 18 : 15),
           ),
         ],
       ),
     );
 
-    final remainingColor = b.remaining < 0 ? AppColors.expense : scheme.primary;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              currency == AppCurrency.iqd ? l10n.inDinar : l10n.inDollar,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(color: scheme.outline),
-            ),
-            const SizedBox(height: 10),
-            if (total > 0)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  height: 14,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _flex(b.expenses, total, AppColors.expense),
-                      _flex(b.toSavings, total, AppColors.savings),
-                      _flex(b.remaining, total, remainingColor.withValues(alpha: 0.35)),
-                    ],
-                  ),
+    final remainingColor = b.remaining < 0 ? AppColors.expense : p.accent;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            currency == AppCurrency.iqd ? l10n.inDinar : l10n.inDollar,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.secondaryLabel, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          if (total > 0)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                height: 12,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _flex(b.expenses, total, AppColors.expense),
+                    _flex(b.toSavings, total, AppColors.savings),
+                    _flex(b.remaining, total, remainingColor.withValues(alpha: 0.35)),
+                  ],
                 ),
               ),
-            const SizedBox(height: 12),
-            row(l10n.income, b.income, AppColors.income, sign: b.income > 0 ? '+' : ''),
-            row(l10n.expenses, b.expenses, AppColors.expense, sign: b.expenses > 0 ? '-' : ''),
-            row(l10n.savedToVault, b.toSavings, AppColors.savings, sign: b.toSavings > 0 ? '-' : ''),
-            const Divider(height: 18),
-            row(l10n.remaining, b.remaining, remainingColor, bold: true),
-          ],
-        ),
+            ),
+          const SizedBox(height: 12),
+          row(l10n.income, b.income, AppColors.income, sign: b.income > 0 ? '+' : ''),
+          row(l10n.expenses, b.expenses, AppColors.expense, sign: b.expenses > 0 ? '-' : ''),
+          row(l10n.savedToVault, b.toSavings, AppColors.savings, sign: b.toSavings > 0 ? '-' : ''),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Container(height: 0.5, color: p.separator),
+          ),
+          row(l10n.remaining, b.remaining, remainingColor, bold: true),
+        ],
       ),
     );
   }
