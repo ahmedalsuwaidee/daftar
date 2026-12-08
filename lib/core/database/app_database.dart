@@ -18,6 +18,8 @@ class AppDatabase extends _$AppDatabase {
     name: 'daftar',
     // App-private storage (not visible in the user's Documents/Files).
     native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+    // Web build: files shipped in web/ (compile tool/drift_worker.dart).
+    web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
   );
 
   @override

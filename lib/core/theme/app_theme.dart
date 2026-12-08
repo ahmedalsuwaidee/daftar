@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
@@ -15,6 +16,9 @@ class AppTheme {
   static ThemeData _build(Brightness b) {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.seed, brightness: b);
     return ThemeData(
+      // On the web, fonts are bundled so the app works without font CDNs.
+      fontFamily: kIsWeb ? 'AppSans' : null,
+      fontFamilyFallback: kIsWeb ? const ['AppArabic', 'AppEmoji'] : null,
       colorScheme: scheme,
       brightness: b,
       scaffoldBackgroundColor: b == Brightness.light ? const Color(0xFFF6F8F7) : scheme.surface,
@@ -23,7 +27,13 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: scheme.onSurface),
+        titleTextStyle: TextStyle(
+          fontFamily: kIsWeb ? 'AppSans' : null,
+          fontFamilyFallback: kIsWeb ? const ['AppArabic', 'AppEmoji'] : null,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,

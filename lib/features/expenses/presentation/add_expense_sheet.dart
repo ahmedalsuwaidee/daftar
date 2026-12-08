@@ -201,7 +201,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                   onTap: () => _onCategoryTap(c.id),
                 ),
               _CategoryTile(
-                emoji: '＋',
+                emoji: '+',
                 label: l10n.addCategory,
                 color: theme.colorScheme.outline,
                 selected: false,

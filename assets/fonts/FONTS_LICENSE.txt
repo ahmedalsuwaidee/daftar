@@ -1,0 +1,1 @@
+Noto Sans, Noto Sans Arabic and Noto Color Emoji (subsets) are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Used for the web build only.
