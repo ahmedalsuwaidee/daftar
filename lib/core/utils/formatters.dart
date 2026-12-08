@@ -50,7 +50,7 @@ String formatDayMonth(DateTime d, String lang) => '${d.day} ${monthName(d.month,
 /// Full date with month number and name: "7/12 - كانون الأول 2026".
 String formatFullDate(DateTime d, String lang) => '${d.day}/${d.month} - ${monthName(d.month, lang)} ${d.year}';
 
-String formatTime(DateTime d) => DateFormat('HH:mm').format(d);
+String formatTime(DateTime d) => DateFormat('HH:mm', 'en').format(d);
 
 String currencySymbol(AppCurrency c, AppLocalizations l10n) => switch (c) {
   AppCurrency.iqd => l10n.currencyIqdSymbol,

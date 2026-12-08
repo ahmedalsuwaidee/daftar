@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
@@ -150,6 +151,8 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   controller: _note,
                   decoration: InputDecoration(
                     hintText: l10n.noteOptional,

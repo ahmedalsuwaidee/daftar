@@ -11,6 +11,7 @@
   "yesterday": "أمس",
   "todaySpending": "مصروف اليوم",
   "monthSpending": "مصروف الشهر",
+  "carryOverHint": "ما تبقى من الشهر السابق يُضاف تلقائياً",
   "remainingFromSalary": "المتبقي من الراتب",
   "recentExpenses": "أحدث المصاريف",
   "seeAll": "عرض الكل",
@@ -217,6 +218,22 @@
   "security": "الأمان",
   "general": "عام",
   "version": "الإصدار",
+  "carriedFrom": "متبقي من {month}",
+  "@carriedFrom": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryOfMonth": "راتب شهر {month}",
+  "@salaryOfMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "debtReminder": "مرحباً {name}، تذكير بسيط بخصوص المبلغ: {amount}. شكراً لك 🌷",
   "@debtReminder": {
     "placeholders": {

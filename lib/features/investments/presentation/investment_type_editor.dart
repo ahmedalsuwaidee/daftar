@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
@@ -123,6 +124,8 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   key: const Key('investmentTypeName'),
                   controller: _name,
                   autofocus: widget.type == null,
@@ -135,6 +138,8 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
               SizedBox(
                 width: 70,
                 child: TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   key: const Key('investmentTypeEmoji'),
                   controller: _emoji,
                   textAlign: TextAlign.center,
@@ -147,6 +152,8 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
           ),
           const SizedBox(height: 12),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             controller: _unit,
             maxLength: 15,
             decoration: InputDecoration(

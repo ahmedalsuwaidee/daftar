@@ -43,6 +43,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get monthSpending => 'مصروف الشهر';
 
   @override
+  String get carryOverHint => 'ما تبقى من الشهر السابق يُضاف تلقائياً';
+
+  @override
   String get remainingFromSalary => 'المتبقي من الراتب';
 
   @override
@@ -660,6 +663,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get version => 'الإصدار';
+
+  @override
+  String carriedFrom(String month) {
+    return 'متبقي من $month';
+  }
+
+  @override
+  String salaryOfMonth(String month) {
+    return 'راتب شهر $month';
+  }
 
   @override
   String debtReminder(String name, String amount) {

@@ -6,6 +6,7 @@ import '../features/settings/data/settings_repository.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../features/lock/lock_gate.dart';
 import 'home_shell.dart';
+import '../core/widgets/keyboard/keyboard_inset.dart';
 import 'splash_overlay.dart';
 
 class DaftarApp extends ConsumerWidget {
@@ -29,7 +30,7 @@ class DaftarApp extends ConsumerWidget {
       // Above the navigator, so pushed pages are covered too.
       builder: (context, child) => SplashOverlay(
         enabled: showSplash,
-        child: LockGate(child: child!),
+        child: KeyboardInsetScope(child: LockGate(child: child!)),
       ),
       home: HomeShell(initialIndex: initialTab),
     );

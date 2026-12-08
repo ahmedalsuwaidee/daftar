@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/contact_launcher.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/contact_buttons.dart';
 import '../../../core/widgets/ios.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
@@ -185,7 +185,6 @@ class _PersonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final p = context.palette;
     final phone = person.phone?.trim() ?? '';
     final positive = balance.values.any((v) => v > 0);
     final status = balance.isEmpty
@@ -205,7 +204,7 @@ class _PersonTile extends StatelessWidget {
               child: RowContent(
                 leading: InitialAvatar(person.name, size: 42),
                 title: person.name,
-                subtitle: phone.isEmpty ? status : '$status · \u2066$phone\u2069',
+                subtitle: status,
                 trailing: balance.isEmpty
                     ? const Icon(CupertinoIcons.checkmark_seal_fill, color: AppColors.income)
                     : Column(
@@ -220,18 +219,10 @@ class _PersonTile extends StatelessWidget {
                       ),
               ),
             ),
-            if (phone.isNotEmpty)
-              IconButton(
-                key: Key('quickCall_${person.id}'),
-                tooltip: l10n.call,
-                visualDensity: VisualDensity.compact,
-                onPressed: () async {
-                  final ok = await callPhone(phone).catchError((_) => false);
-                  if (!ok && context.mounted) showInfoSnack(context, l10n.cannotOpen);
-                },
-                icon: Icon(CupertinoIcons.phone_circle_fill, color: p.accent, size: 28),
-              )
-            else
+            if (phone.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              ContactIconButtons(phone: phone, id: person.id),
+            ] else
               const Chevron(),
           ],
         ),

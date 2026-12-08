@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
@@ -217,6 +218,8 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
                 ),
                 const SizedBox(height: 10),
                 TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   key: const Key('investmentQty'),
                   controller: _qty,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -235,6 +238,8 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   controller: _note,
                   maxLength: 120,
                   decoration: InputDecoration(

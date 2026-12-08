@@ -168,6 +168,9 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  // The sheet rides on top of the keyboard.
+  // Not animated: the focused field scrolls into view right after the inset
+  // changes, so the sheet must already have its final size by then.
   builder: (ctx) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
     child: child,

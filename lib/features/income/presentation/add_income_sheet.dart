@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/models/year_month.dart';
@@ -96,6 +97,8 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
           ),
           const SizedBox(height: 16),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             key: const Key('incomeTitle'),
             controller: _title,
             maxLength: 60,

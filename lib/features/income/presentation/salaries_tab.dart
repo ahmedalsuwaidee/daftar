@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
+import '../../../core/models/year_month.dart';
 import '../../../core/providers/selected_month.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -38,20 +39,24 @@ class SalariesTab extends ConsumerWidget {
         const MonthSelector(),
         const SizedBox(height: 12),
         for (final c in currencies) ...[
-          _BalanceCard(currency: c, balance: balances[c] ?? const MonthBalance()),
+          _BalanceCard(currency: c, balance: balances[c] ?? const MonthBalance(), month: month),
           const SizedBox(height: 12),
         ],
         SectionHeader(l10n.salaries),
-        if (incomes.isEmpty)
+        if (incomes.isEmpty && !balances.values.any((b) => b.carryOver > 0))
           AppCard(
             child: EmptyState(emoji: '💵', title: l10n.noSalaries),
           ),
         // Salaries sorted and grouped by currency.
         for (final c in AppCurrency.values)
-          if (incomes.any((i) => i.currency == c)) ...[
+          if (incomes.any((i) => i.currency == c) || (balances[c]?.carryOver ?? 0) > 0) ...[
             InsetSection(
               header: c == AppCurrency.iqd ? l10n.inDinar : l10n.inDollar,
-              children: [for (final i in incomes.where((i) => i.currency == c)) _IncomeRow(income: i)],
+              children: [
+                if ((balances[c]?.carryOver ?? 0) > 0)
+                  _CarryRow(currency: c, amount: balances[c]!.carryOver, from: month.previous),
+                for (final i in incomes.where((i) => i.currency == c)) _IncomeRow(income: i),
+              ],
             ),
             const SizedBox(height: 16),
           ],
@@ -84,8 +89,35 @@ class _IncomeRow extends ConsumerWidget {
           size: 38,
         ),
         title: income.title,
-        subtitle: [formatFullDate(income.receivedAt, context.langCode), ?income.note].join(' · '),
+        subtitle: [
+          l10n.salaryOfMonth(monthName(income.receivedAt.month, context.langCode)),
+          '${income.receivedAt.day}/${income.receivedAt.month}',
+          ?income.note,
+        ].join(' · '),
         trailing: MoneyText(formatMoney(income.amount, income.currency, l10n, sign: '+'), color: AppColors.income),
+      ),
+    );
+  }
+}
+
+/// The amount left over from the previous month, carried into this one.
+class _CarryRow extends StatelessWidget {
+  const _CarryRow({required this.currency, required this.amount, required this.from});
+  final AppCurrency currency;
+  final int amount;
+  final YearMonth from;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    return KeyedSubtree(
+      key: Key('carryRow_${currency.name}'),
+      child: RowContent(
+        leading: EmojiAvatar(emoji: '📥', color: p.accent, size: 38),
+        title: l10n.carriedFrom(monthName(from.month, context.langCode)),
+        subtitle: l10n.carryOverHint,
+        trailing: MoneyText(formatMoney(amount, currency, l10n, sign: '+'), color: p.accent),
       ),
     );
   }
@@ -93,16 +125,17 @@ class _IncomeRow extends ConsumerWidget {
 
 /// Income → expenses → savings → remaining, with a simple stacked bar.
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.currency, required this.balance});
+  const _BalanceCard({required this.currency, required this.balance, required this.month});
   final AppCurrency currency;
   final MonthBalance balance;
+  final YearMonth month;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final b = balance;
     final p = context.palette;
-    final total = b.income == 0 ? (b.expenses + b.toSavings.clamp(0, 1 << 62)) : b.income;
+    final total = b.available == 0 ? (b.expenses + b.toSavings.clamp(0, 1 << 62)) : b.available;
 
     Widget row(String label, int value, Color color, {bool bold = false, String sign = ''}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -156,6 +189,8 @@ class _BalanceCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
+          if (b.carryOver > 0)
+            row(l10n.carriedFrom(monthName(month.previous.month, context.langCode)), b.carryOver, p.accent, sign: '+'),
           row(l10n.income, b.income, AppColors.income, sign: b.income > 0 ? '+' : ''),
           row(l10n.expenses, b.expenses, AppColors.expense, sign: b.expenses > 0 ? '-' : ''),
           row(l10n.savedToVault, b.toSavings, AppColors.savings, sign: b.toSavings > 0 ? '-' : ''),

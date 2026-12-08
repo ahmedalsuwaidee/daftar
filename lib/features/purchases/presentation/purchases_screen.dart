@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/contact_buttons.dart';
 import '../../../core/widgets/ios.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
@@ -112,7 +113,11 @@ class PurchasesScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const Chevron(),
+                            if (p.phone?.trim().isNotEmpty ?? false) ...[
+                              const SizedBox(width: 8),
+                              ContactIconButtons(phone: p.phone!.trim(), id: p.id),
+                            ] else
+                              const Chevron(),
                           ],
                         ),
                       ),

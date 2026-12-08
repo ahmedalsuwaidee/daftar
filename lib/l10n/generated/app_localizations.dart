@@ -155,6 +155,12 @@ abstract class AppLocalizations {
   /// **'مصروف الشهر'**
   String get monthSpending;
 
+  /// No description provided for @carryOverHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تبقى من الشهر السابق يُضاف تلقائياً'**
+  String get carryOverHint;
+
   /// No description provided for @remainingFromSalary.
   ///
   /// In ar, this message translates to:
@@ -1390,6 +1396,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإصدار'**
   String get version;
+
+  /// No description provided for @carriedFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي من {month}'**
+  String carriedFrom(String month);
+
+  /// No description provided for @salaryOfMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'راتب شهر {month}'**
+  String salaryOfMonth(String month);
 
   /// No description provided for @debtReminder.
   ///

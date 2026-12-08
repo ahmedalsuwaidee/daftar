@@ -163,7 +163,7 @@ class _SummaryCard extends ConsumerWidget {
     final todayT = totals(today);
     final monthT = totals(monthItems);
     final other = AppCurrency.values.firstWhere((c) => c != currency);
-    final hasSalary = balance != null && balance.income > 0;
+    final hasSalary = balance != null && balance.available > 0;
     final used = hasSalary ? balance.usedRatio : 0.0;
     final ringColor = used > 1
         ? const Color(0xFFFDA4AF)

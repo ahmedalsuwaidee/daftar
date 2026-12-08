@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
@@ -125,6 +126,8 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
           ),
           const SizedBox(height: 12),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             controller: _note,
             decoration: InputDecoration(labelText: l10n.noteOptional, prefixIcon: const Icon(Icons.edit_note)),
           ),

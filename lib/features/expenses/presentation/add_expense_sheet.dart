@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
@@ -235,6 +236,8 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  inputFormatters: const [EnglishDigitsFormatter()],
+                  scrollPadding: kFieldScrollPadding,
                   key: const Key('noteField'),
                   controller: _note,
                   maxLength: 120,

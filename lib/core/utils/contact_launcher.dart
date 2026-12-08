@@ -22,6 +22,17 @@ String whatsappNumber(String phone) {
   return d;
 }
 
+/// The form a phone is stored in: international, assuming Iraq for local
+/// numbers (07701234567 → +9647701234567). Empty input gives null.
+String? normalizePhone(String? phone) {
+  if (phone == null || phone.trim().isEmpty) return null;
+  final raw = phone.trim();
+  final n = whatsappNumber(raw);
+  if (n.isEmpty) return null;
+  final international = n.startsWith('964') || raw.startsWith('+') || raw.startsWith('00') || raw.startsWith('٠٠');
+  return international ? '+$n' : n;
+}
+
 Future<bool> callPhone(String phone) =>
     launchUrl(Uri(scheme: 'tel', path: phone.trim().startsWith('+') ? '+${_digits(phone)}' : _digits(phone)));
 

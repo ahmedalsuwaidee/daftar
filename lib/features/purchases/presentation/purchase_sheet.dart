@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/utils/formatters.dart';
@@ -98,6 +99,8 @@ class _PurchaseSheetState extends ConsumerState<PurchaseSheet> {
           ),
           const SizedBox(height: 16),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             key: const Key('purchaseItem'),
             controller: _item,
             autofocus: widget.existing == null,
@@ -122,6 +125,8 @@ class _PurchaseSheetState extends ConsumerState<PurchaseSheet> {
           ),
           const SizedBox(height: 12),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             controller: _note,
             decoration: InputDecoration(labelText: l10n.noteOptional, prefixIcon: const Icon(Icons.edit_note)),
           ),

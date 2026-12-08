@@ -99,3 +99,70 @@ class _Button extends StatelessWidget {
     ),
   );
 }
+
+/// Compact round "call" and "WhatsApp" icons, for the end of a list row.
+class ContactIconButtons extends StatelessWidget {
+  const ContactIconButtons({super.key, required this.phone, required this.id});
+  final String phone;
+
+  /// Used in the keys: `quickCall_<id>`, `quickWhatsapp_<id>`.
+  final String id;
+
+  Future<void> _run(BuildContext context, Future<bool> Function() action) async {
+    var ok = false;
+    try {
+      ok = await action();
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && context.mounted) showInfoSnack(context, context.l10n.cannotOpen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Round(
+          key: Key('quickCall_$id'),
+          tooltip: l10n.call,
+          icon: CupertinoIcons.phone_fill,
+          color: const Color(0xFF0EA5E9),
+          onTap: () => _run(context, () => callPhone(phone)),
+        ),
+        const SizedBox(width: 6),
+        _Round(
+          key: Key('quickWhatsapp_$id'),
+          tooltip: l10n.whatsapp,
+          icon: CupertinoIcons.chat_bubble_text_fill,
+          color: _whatsappGreen,
+          onTap: () => _run(context, () => openWhatsApp(phone)),
+        ),
+      ],
+    );
+  }
+}
+
+class _Round extends StatelessWidget {
+  const _Round({super.key, required this.tooltip, required this.icon, required this.color, required this.onTap});
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Pressable(
+      onTap: onTap,
+      scale: 0.85,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
+        child: Icon(icon, color: color, size: 18),
+      ),
+    ),
+  );
+}

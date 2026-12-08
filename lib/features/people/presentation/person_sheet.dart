@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/digits.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
@@ -62,6 +63,8 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
           ),
           const SizedBox(height: 16),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             key: const Key('personName'),
             controller: _name,
             autofocus: true,
@@ -76,6 +79,8 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
           ),
           const SizedBox(height: 12),
           TextField(
+            inputFormatters: const [EnglishDigitsFormatter()],
+            scrollPadding: kFieldScrollPadding,
             controller: _phone,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(labelText: l10n.phoneOptional, prefixIcon: const Icon(Icons.phone_outlined)),

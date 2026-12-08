@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/utils/contact_launcher.dart';
 
 /// People are shared by the debts and purchases features, separated by
 /// [PersonGroup].
@@ -21,18 +22,14 @@ class PeopleRepository {
   Future<PersonRow> add({required String name, String? phone, required PersonGroup group}) => _db
       .into(_db.people)
       .insertReturning(
-        PeopleCompanion.insert(
-          name: name.trim(),
-          phone: Value(phone?.trim().isEmpty ?? true ? null : phone!.trim()),
-          personGroup: group,
-        ),
+        PeopleCompanion.insert(name: name.trim(), phone: Value(normalizePhone(phone)), personGroup: group),
       );
 
   Future<void> rename(String id, {required String name, String? phone}) =>
       (_db.update(_db.people)..where((t) => t.id.equals(id))).write(
         PeopleCompanion(
           name: Value(name.trim()),
-          phone: Value(phone?.trim().isEmpty ?? true ? null : phone!.trim()),
+          phone: Value(normalizePhone(phone)),
           updatedAt: Value(DateTime.now()),
         ),
       );

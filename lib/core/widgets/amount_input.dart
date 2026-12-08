@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/currency.dart';
 import '../theme/app_theme.dart';
 import '../utils/amount_formatter.dart';
+import '../utils/digits.dart';
 import '../utils/formatters.dart';
 import '../utils/l10n_ext.dart';
 import 'ios.dart';
@@ -136,6 +137,7 @@ class _AmountInputState extends State<AmountInput> with SingleTickerProviderStat
                         textDirection: TextDirection.ltr,
                         keyboardType: TextInputType.numberWithOptions(decimal: widget.currency.decimals > 0),
                         inputFormatters: [_formatter],
+                        scrollPadding: kFieldScrollPadding,
                         onChanged: (_) {
                           if (_lastAdded != null) setState(() => _lastAdded = null);
                           widget.onChanged?.call();
