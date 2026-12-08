@@ -24,14 +24,17 @@ import '../../../core/database/tables.dart';
 import '../../income/presentation/add_income_sheet.dart';
 import '../../investments/presentation/investment_sheet.dart';
 import '../../savings/presentation/savings_sheet.dart';
+import '../../../core/widgets/amount_input.dart';
+import '../../categories/presentation/category_ui.dart';
 import 'add_expense_sheet.dart';
+import 'category_tile.dart';
 import 'all_expenses_screen.dart';
 import 'expense_tile.dart';
 import 'week_chart.dart';
 
 /// Adds an expense and offers "undo".
-Future<void> addExpenseFlow(BuildContext context, WidgetRef ref, {num? presetAmount}) async {
-  final saved = await showAddExpenseSheet(context, presetAmount: presetAmount);
+Future<void> addExpenseFlow(BuildContext context, WidgetRef ref, {num? presetAmount, String? categoryId}) async {
+  final saved = await showAddExpenseSheet(context, presetAmount: presetAmount, presetCategoryId: categoryId);
   if (saved != null && context.mounted) {
     showUndoSnack(
       context,
@@ -72,9 +75,11 @@ class HomeScreen extends ConsumerWidget {
           children: [
             _SummaryCard(currency: currency),
             const _QuickActions(),
+            SectionHeader(l10n.categories),
+            const _HomeCategories(),
             SectionHeader(l10n.quickAdd),
             _QuickAddStrip(currency: currency),
-            SectionHeader(l10n.last7Days),
+            SectionHeader(l10n.thisWeek),
             AppCard(
               padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
               child: WeekChart(currency: currency),
@@ -508,6 +513,44 @@ class _AnimatedMoney extends StatelessWidget {
 }
 
 /// Tap an amount → choose a category → saved (2 taps).
+/// All categories, most used first: one tap opens a small sheet with that
+/// category already chosen, ready for the amount.
+class _HomeCategories extends ConsumerWidget {
+  const _HomeCategories();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final cats = ref.watch(categoriesByUsageProvider);
+    if (cats.isEmpty) return const SizedBox(height: 90);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+      decoration: cardDecoration(context, radius: 20),
+      child: GridView.count(
+        crossAxisCount: 5,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 4,
+        crossAxisSpacing: 2,
+        childAspectRatio: 0.86,
+        children: [
+          for (final c in cats)
+            CategoryTile(
+              key: Key('homeCat_${c.builtInKey ?? c.id}'),
+              emoji: c.emoji,
+              label: categoryName(c, l10n),
+              color: c.colorValue,
+              selected: false,
+              onTap: () => addExpenseFlow(context, ref, categoryId: c.id),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Quick amounts in two rows, smallest first.
 class _QuickAddStrip extends ConsumerWidget {
   const _QuickAddStrip({required this.currency});
   final AppCurrency currency;
@@ -516,30 +559,24 @@ class _QuickAddStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: currency.quickAmounts.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final a = currency.quickAmounts[i];
-          return Pressable(
-            key: Key('homeQuick_$a'),
-            scale: 0.9,
-            onTap: () => addExpenseFlow(context, ref, presetAmount: a),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: cardDecoration(context, radius: 22),
-              child: Text(
-                currency == AppCurrency.usd ? '\$${formatMajor(a)}' : formatCompact(a, context.langCode),
-                style: t.bodyLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
-              ),
+    return QuickAmountGrid(
+      amounts: currency.quickAmounts,
+      itemBuilder: (context, a) => Pressable(
+        key: Key('homeQuick_$a'),
+        scale: 0.9,
+        onTap: () => addExpenseFlow(context, ref, presetAmount: a),
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: cardDecoration(context, radius: 22),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              currency == AppCurrency.usd ? '\$${formatMajor(a)}' : formatCompact(a, context.langCode),
+              style: t.bodyLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

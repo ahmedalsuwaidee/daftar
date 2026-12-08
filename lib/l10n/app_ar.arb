@@ -36,6 +36,8 @@
   "pickCategoryToSave": "أدخل المبلغ واختر الصنف",
   "enterAmountFirst": "أدخل المبلغ أولاً",
   "last7Days": "آخر 7 أيام",
+  "change": "تغيير",
+  "thisWeek": "هذا الأسبوع",
   "currencyIqd": "دينار عراقي",
   "currencyUsd": "دولار أمريكي",
   "currencyIqdSymbol": "د.ع",
@@ -66,7 +68,7 @@
   "savingsVault": "الادخار",
   "addSalary": "إضافة راتب",
   "editSalary": "تعديل الراتب",
-  "salaryTitle": "اسم الراتب (مثلاً: الوظيفة)",
+  "salaryTitle": "الاسم (اختياري)",
   "income": "الدخل",
   "expenses": "المصاريف",
   "savedToVault": "إلى الادخار",
@@ -218,6 +220,14 @@
   "security": "الأمان",
   "general": "عام",
   "version": "الإصدار",
+  "salaryNumbered": "راتب {n}",
+  "@salaryNumbered": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "carriedFrom": "متبقي من {month}",
   "@carriedFrom": {
     "placeholders": {

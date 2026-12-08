@@ -57,17 +57,13 @@ final _allIncomesProvider = StreamProvider<List<IncomeRow>>(
   (ref) => ref.watch(incomeRepositoryProvider).watchBetween(DateTime(1970), DateTime(2200)),
 );
 
-final _allExpensesProvider = StreamProvider<List<ExpenseWithCategory>>(
-  (ref) => ref.watch(expenseRepositoryProvider).watchBetween(DateTime(1970), DateTime(2200)),
-);
-
 final _allSavingsProvider = StreamProvider<List<SavingsRow>>((ref) => ref.watch(savingsRepositoryProvider).watchAll());
 
 /// Each month's own salary result ([MonthBalance.net]) per currency, for
 /// every month that has any activity.
 final monthlyNetsProvider = Provider<AsyncValue<Map<YearMonth, Map<AppCurrency, int>>>>((ref) {
   final incomes = ref.watch(_allIncomesProvider);
-  final expenses = ref.watch(_allExpensesProvider);
+  final expenses = ref.watch(allExpensesProvider);
   final savings = ref.watch(_allSavingsProvider);
   if (incomes is AsyncLoading || expenses is AsyncLoading || savings is AsyncLoading) {
     return const AsyncLoading();

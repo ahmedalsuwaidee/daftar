@@ -22,16 +22,28 @@ import '../../categories/presentation/category_editor_sheet.dart';
 import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/expense_repository.dart';
+import 'category_tile.dart';
 
 /// Opens the add/edit sheet: amount → category → confirm button, which
 /// spells out what will be saved before anything is added.
-Future<ExpenseRow?> showAddExpenseSheet(BuildContext context, {ExpenseRow? existing, num? presetAmount}) =>
-    showAppSheet<ExpenseRow>(context, AddExpenseSheet(existing: existing, presetAmount: presetAmount));
+Future<ExpenseRow?> showAddExpenseSheet(
+  BuildContext context, {
+  ExpenseRow? existing,
+  num? presetAmount,
+  String? presetCategoryId,
+}) => showAppSheet<ExpenseRow>(
+  context,
+  AddExpenseSheet(existing: existing, presetAmount: presetAmount, presetCategoryId: presetCategoryId),
+);
 
 class AddExpenseSheet extends ConsumerStatefulWidget {
-  const AddExpenseSheet({super.key, this.existing, this.presetAmount});
+  const AddExpenseSheet({super.key, this.existing, this.presetAmount, this.presetCategoryId});
   final ExpenseRow? existing;
   final num? presetAmount;
+
+  /// Opened from a category on the home screen: that category is chosen, the
+  /// amount gets the focus and the category grid stays folded.
+  final String? presetCategoryId;
 
   @override
   ConsumerState<AddExpenseSheet> createState() => _AddExpenseSheetState();
@@ -45,6 +57,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   String? _categoryId;
   String? _amountError;
   bool _saving = false;
+  late bool _showGrid = widget.presetCategoryId == null;
 
   bool get _isEdit => widget.existing != null;
 
@@ -54,7 +67,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     final e = widget.existing;
     _currency = e?.currency ?? ref.read(settingsProvider).defaultCurrency;
     _date = e?.spentAt ?? DateTime.now();
-    _categoryId = e?.categoryId;
+    _categoryId = e?.categoryId ?? widget.presetCategoryId;
     _note.text = e?.note ?? '';
     if (e != null) {
       _amount.text = formatAmountNumber(e.amount, e.currency);
@@ -176,64 +189,100 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                 AmountInput(
                   controller: _amount,
                   currency: _currency,
+                  autofocus: widget.presetCategoryId != null,
                   errorText: _amountError,
-                  onChanged: () {
-                    if (_amountError != null) setState(() => _amountError = null);
-                  },
+                  // Rebuild so the confirm button follows the amount as it is typed.
+                  onChanged: () => setState(() => _amountError = null),
                 ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 8),
-                  child: Row(
-                    children: [
-                      Text(l10n.chooseCategory, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      const Spacer(),
-                      if (selected != null)
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              emojiSpan(selected.emoji, 18),
-                              TextSpan(text: ' ${categoryName(selected, l10n)}'),
-                            ],
-                          ),
-                          style: t.bodySmall?.copyWith(color: selected.colorValue, fontWeight: FontWeight.w700),
+                if (!_showGrid && selected != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Pressable(
+                      key: const Key('changeCategory'),
+                      onTap: () => setState(() => _showGrid = true),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: cardDecoration(context, radius: 16),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: selected.colorValue.withValues(alpha: 0.18),
+                              ),
+                              child: AppEmoji(selected.emoji, size: 22),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                categoryName(selected, l10n),
+                                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: selected.colorValue),
+                              ),
+                            ),
+                            Text(l10n.change, style: t.bodyMedium?.copyWith(color: p.accent)),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                  decoration: cardDecoration(context, radius: 18),
-                  child: GridView.count(
-                    crossAxisCount: 5,
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 4,
-                    crossAxisSpacing: 2,
-                    childAspectRatio: 0.86,
-                    children: [
-                      for (final c in cats)
-                        _CategoryTile(
-                          key: Key('cat_${c.builtInKey ?? c.id}'),
-                          emoji: c.emoji,
-                          label: categoryName(c, l10n),
-                          color: c.colorValue,
-                          selected: c.id == _categoryId,
-                          onTap: () => _onCategoryTap(c.id),
-                        ),
-                      _CategoryTile(
-                        emoji: '+',
-                        label: l10n.addCategory,
-                        color: p.secondaryLabel,
-                        selected: false,
-                        onTap: () async {
-                          final id = await showCategoryEditor(context);
-                          if (id != null) setState(() => _categoryId = id);
-                        },
                       ),
-                    ],
+                    ),
+                  )
+                else ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 8),
+                    child: Row(
+                      children: [
+                        Text(l10n.chooseCategory, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        const Spacer(),
+                        if (selected != null)
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                emojiSpan(selected.emoji, 18),
+                                TextSpan(text: ' ${categoryName(selected, l10n)}'),
+                              ],
+                            ),
+                            style: t.bodySmall?.copyWith(color: selected.colorValue, fontWeight: FontWeight.w700),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+                    decoration: cardDecoration(context, radius: 18),
+                    child: GridView.count(
+                      crossAxisCount: 5,
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 4,
+                      crossAxisSpacing: 2,
+                      childAspectRatio: 0.86,
+                      children: [
+                        for (final c in cats)
+                          CategoryTile(
+                            key: Key('cat_${c.builtInKey ?? c.id}'),
+                            emoji: c.emoji,
+                            label: categoryName(c, l10n),
+                            color: c.colorValue,
+                            selected: c.id == _categoryId,
+                            onTap: () => _onCategoryTap(c.id),
+                          ),
+                        CategoryTile(
+                          emoji: '+',
+                          label: l10n.addCategory,
+                          color: p.secondaryLabel,
+                          selected: false,
+                          onTap: () async {
+                            final id = await showCategoryEditor(context);
+                            if (id != null) setState(() => _categoryId = id);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 TextField(
                   inputFormatters: const [EnglishDigitsFormatter()],
@@ -285,7 +334,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                       _isEdit
                           ? l10n.save
                           : summary == null
-                          ? l10n.pickCategoryToSave
+                          ? (selected != null ? l10n.enterAmountFirst : l10n.pickCategoryToSave)
                           : '${l10n.confirmAdd} · $summary',
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -296,66 +345,6 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    super.key,
-    required this.emoji,
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String emoji;
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Pressable(
-      onTap: onTap,
-      haptic: false,
-      scale: 0.88,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedScale(
-            scale: selected ? 1.12 : 1,
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutBack,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withValues(alpha: selected ? 0.28 : 0.14),
-                border: Border.all(color: selected ? color : Colors.transparent, width: 2),
-              ),
-              child: AppEmoji(emoji, size: 23, color: emoji == '+' ? color : null),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: t.labelMedium?.copyWith(
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? color : null,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

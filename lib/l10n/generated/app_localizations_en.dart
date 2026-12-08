@@ -118,6 +118,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get last7Days => 'Last 7 days';
 
   @override
+  String get change => 'Change';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
   String get currencyIqd => 'Iraqi dinar';
 
   @override
@@ -208,7 +214,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editSalary => 'Edit salary';
 
   @override
-  String get salaryTitle => 'Salary name (e.g. Job)';
+  String get salaryTitle => 'Name (optional)';
 
   @override
   String get income => 'Income';
@@ -664,6 +670,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get version => 'Version';
+
+  @override
+  String salaryNumbered(String n) {
+    return 'Salary $n';
+  }
 
   @override
   String carriedFrom(String month) {

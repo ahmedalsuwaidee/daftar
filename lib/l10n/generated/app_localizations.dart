@@ -305,6 +305,18 @@ abstract class AppLocalizations {
   /// **'آخر 7 أيام'**
   String get last7Days;
 
+  /// No description provided for @change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get change;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الأسبوع'**
+  String get thisWeek;
+
   /// No description provided for @currencyIqd.
   ///
   /// In ar, this message translates to:
@@ -488,7 +500,7 @@ abstract class AppLocalizations {
   /// No description provided for @salaryTitle.
   ///
   /// In ar, this message translates to:
-  /// **'اسم الراتب (مثلاً: الوظيفة)'**
+  /// **'الاسم (اختياري)'**
   String get salaryTitle;
 
   /// No description provided for @income.
@@ -1396,6 +1408,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإصدار'**
   String get version;
+
+  /// No description provided for @salaryNumbered.
+  ///
+  /// In ar, this message translates to:
+  /// **'راتب {n}'**
+  String salaryNumbered(String n);
 
   /// No description provided for @carriedFrom.
   ///

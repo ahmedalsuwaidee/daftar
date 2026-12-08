@@ -214,30 +214,62 @@ class _AmountInputState extends State<AmountInput> with SingleTickerProviderStat
         ),
         if (widget.showQuickAmounts) ...[
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final a in widget.currency.quickAmounts)
-                Pressable(
-                  key: Key('quick_$a'),
-                  onTap: () => _add(a),
-                  haptic: false,
-                  scale: 0.9,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(20)),
-                    child: Text(
-                      _chipLabel(a),
-                      textDirection: TextDirection.ltr,
-                      style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: p.accent),
-                    ),
+          QuickAmountGrid(
+            amounts: widget.currency.quickAmounts,
+            itemBuilder: (context, a) => Pressable(
+              key: Key('quick_$a'),
+              onTap: () => _add(a),
+              haptic: false,
+              scale: 0.9,
+              child: Container(
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(20)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _chipLabel(a),
+                    textDirection: TextDirection.ltr,
+                    style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: p.accent),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Amounts laid out in two equal rows, smallest first (reading order).
+class QuickAmountGrid extends StatelessWidget {
+  const QuickAmountGrid({super.key, required this.amounts, required this.itemBuilder, this.gap = 8});
+
+  final List<num> amounts;
+  final Widget Function(BuildContext context, num amount) itemBuilder;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...amounts]..sort();
+    final perRow = (sorted.length / 2).ceil();
+    final rows = [sorted.take(perRow).toList(), sorted.skip(perRow).toList()];
+    return Column(
+      children: [
+        for (var r = 0; r < rows.length; r++)
+          if (rows[r].isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: r == 0 ? 0 : gap),
+              child: Row(
+                children: [
+                  for (var i = 0; i < perRow; i++) ...[
+                    if (i > 0) SizedBox(width: gap),
+                    Expanded(child: i < rows[r].length ? itemBuilder(context, rows[r][i]) : const SizedBox.shrink()),
+                  ],
+                ],
+              ),
+            ),
       ],
     );
   }

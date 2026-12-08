@@ -50,6 +50,8 @@ void main() {
     expect(dir.textDirection, TextDirection.rtl);
 
     // Quick amount on home → category → nothing saved until confirmed.
+    await tester.ensureVisible(find.byKey(const Key('homeQuick_5000')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('homeQuick_5000')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cat_food')));
@@ -127,6 +129,8 @@ void main() {
   testWidgets('edit an expense, then delete the whole month with undo', (tester) async {
     final db = await pumpApp(tester);
     for (final k in ['homeQuick_5000', 'homeQuick_1000']) {
+      await tester.ensureVisible(find.byKey(Key(k)));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(k)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('cat_food')));

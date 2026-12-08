@@ -13,8 +13,8 @@ import '../application/expense_providers.dart';
 const _arWeekdays = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
 const _arShort = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']; // Mon..Sun
 
-/// Spending over the last 7 days: each bar shows its value, tapping a day
-/// shows its total and how it compares with the daily average.
+/// Spending this week, Saturday to Friday: each bar shows its value, tapping a
+/// day shows its total and how it compares with the daily average.
 class WeekChart extends ConsumerStatefulWidget {
   const WeekChart({super.key, required this.currency});
   final AppCurrency currency;
@@ -24,8 +24,12 @@ class WeekChart extends ConsumerStatefulWidget {
 }
 
 class _WeekChartState extends ConsumerState<WeekChart> {
-  final _range = last7DaysRange();
-  int _selected = 6; // today
+  final _range = currentWeekRange();
+  late final int _today = () {
+    final n = DateTime.now(), s = _range.start;
+    return DateTime.utc(n.year, n.month, n.day).difference(DateTime.utc(s.year, s.month, s.day)).inDays;
+  }();
+  late int _selected = _today;
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +47,10 @@ class _WeekChartState extends ConsumerState<WeekChart> {
     ];
     final maxV = totals.fold<int>(0, (a, b) => a > b ? a : b);
     final week = totals.fold<int>(0, (a, b) => a + b);
-    final avg = week ~/ 7;
+    // Average over the days that have passed, not the whole week.
+    final avg = week ~/ (_today + 1);
     final sel = days[_selected];
-    final dayName = _selected == 6
+    final dayName = _selected == _today
         ? l10n.today
         : lang == 'ar'
         ? _arWeekdays[sel.weekday - 1]
@@ -122,17 +127,18 @@ class _WeekChartState extends ConsumerState<WeekChart> {
                               value: totals[i],
                               height: maxV == 0 ? 0 : barMax * totals[i] / maxV,
                               valueLabel: totals[i] == 0 ? '' : formatCompact(widget.currency.toMajor(totals[i]), lang),
-                              dayLabel: i == 6
+                              dayLabel: i == _today
                                   ? l10n.today
                                   : lang == 'ar'
                                   ? _arShort[days[i].weekday - 1]
                                   : DateFormat('E', 'en').format(days[i]),
                               selected: i == _selected,
-                              isToday: i == 6,
+                              isToday: i == _today,
+                              isFuture: i > _today,
                               labelH: labelH,
                               valueH: valueH,
                               onTap: () {
-                                if (_selected == i) return;
+                                if (_selected == i || i > _today) return;
                                 HapticFeedback.selectionClick();
                                 setState(() => _selected = i);
                               },
@@ -160,6 +166,7 @@ class _Bar extends StatelessWidget {
     required this.dayLabel,
     required this.selected,
     required this.isToday,
+    this.isFuture = false,
     required this.labelH,
     required this.valueH,
     required this.onTap,
@@ -170,6 +177,9 @@ class _Bar extends StatelessWidget {
   final String dayLabel;
   final bool selected;
   final bool isToday;
+
+  /// A day later this week: drawn faded.
+  final bool isFuture;
   final double labelH;
   final double valueH;
   final VoidCallback onTap;
@@ -182,58 +192,61 @@ class _Bar extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          SizedBox(
-            height: valueH,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                valueLabel,
-                style: t.labelSmall?.copyWith(
-                  color: selected ? p.accent : p.secondaryLabel,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      child: Opacity(
+        opacity: isFuture ? 0.4 : 1,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            SizedBox(
+              height: valueH,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  valueLabel,
+                  style: t.labelSmall?.copyWith(
+                    color: selected ? p.accent : p.secondaryLabel,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          TweenAnimationBuilder<double>(
-            tween: Tween(end: height),
-            duration: const Duration(milliseconds: 550),
-            curve: Curves.easeOutCubic,
-            builder: (context, h, _) => AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: selected ? 26 : 20,
-              height: h < 4 ? 4 : h,
-              decoration: BoxDecoration(
-                gradient: selected
-                    ? LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [p.accent, Color.lerp(p.accent, AppColors.pink, 0.45)!],
-                      )
-                    : null,
-                color: selected ? null : (value == 0 ? p.fill : color),
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          SizedBox(
-            height: labelH,
-            child: Center(
-              child: Text(
-                dayLabel,
-                maxLines: 1,
-                style: t.labelSmall?.copyWith(
-                  fontWeight: selected || isToday ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? p.accent : p.secondaryLabel,
+            const SizedBox(height: 4),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: height),
+              duration: const Duration(milliseconds: 550),
+              curve: Curves.easeOutCubic,
+              builder: (context, h, _) => AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: selected ? 26 : 20,
+                height: h < 4 ? 4 : h,
+                decoration: BoxDecoration(
+                  gradient: selected
+                      ? LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [p.accent, Color.lerp(p.accent, AppColors.pink, 0.45)!],
+                        )
+                      : null,
+                  color: selected ? null : (value == 0 ? p.fill : color),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
-          ),
-        ],
+            SizedBox(
+              height: labelH,
+              child: Center(
+                child: Text(
+                  dayLabel,
+                  maxLines: 1,
+                  style: t.labelSmall?.copyWith(
+                    fontWeight: selected || isToday ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? p.accent : p.secondaryLabel,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
