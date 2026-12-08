@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @catFood.
   ///
   /// In ar, this message translates to:
-  /// **'أكل'**
+  /// **'طعام'**
   String get catFood;
 
   /// No description provided for @catFuel.
@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @catGenerator.
   ///
   /// In ar, this message translates to:
-  /// **'المولّدة'**
+  /// **'مولّدة'**
   String get catGenerator;
 
   /// No description provided for @catInternet.

@@ -151,13 +151,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteCategoryConfirm => 'هل تريد حذف هذا الصنف؟ ستبقى المصاريف السابقة محفوظة.';
 
   @override
-  String get catFood => 'أكل';
+  String get catFood => 'طعام';
 
   @override
   String get catFuel => 'بنزين';
 
   @override
-  String get catGenerator => 'المولّدة';
+  String get catGenerator => 'مولّدة';
 
   @override
   String get catInternet => 'إنترنت';
