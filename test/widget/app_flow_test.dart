@@ -65,7 +65,7 @@ void main() {
     // No amount yet → category tap shows an error and does not save.
     await tester.tap(find.byKey(const Key('cat_fuel')));
     await tester.pumpAndSettle();
-    expect(find.text('اكتب المبلغ أولاً'), findsOneWidget);
+    expect(find.text('أدخل المبلغ أولاً'), findsOneWidget);
     expect((await tester.runAsync(() => db.select(db.expenses).get()))!, isEmpty);
 
     await tester.tap(find.byKey(const Key('quick_25000')));
@@ -103,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(((await tester.runAsync(() => db.select(db.incomes).get()))!).single.amount, 1000000);
 
-    await tester.tap(find.text('القاصة'));
+    await tester.tap(find.text('الادخار'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('depositButton')));
     await tester.pumpAndSettle();
@@ -137,7 +137,7 @@ void main() {
     await tester.tap(find.byKey(const Key('saveDebt')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('balance_IQD')), findsOneWidget);
-    expect(find.text('عليه إلك'), findsOneWidget);
+    expect(find.text('مدين لك'), findsOneWidget);
 
     await disposeApp(tester, db);
   });

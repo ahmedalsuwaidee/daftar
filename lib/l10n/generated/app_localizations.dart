@@ -140,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @yesterday.
   ///
   /// In ar, this message translates to:
-  /// **'البارحة'**
+  /// **'أمس'**
   String get yesterday;
 
   /// No description provided for @todaySpending.
@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// No description provided for @recentExpenses.
   ///
   /// In ar, this message translates to:
-  /// **'آخر المصاريف'**
+  /// **'أحدث المصاريف'**
   String get recentExpenses;
 
   /// No description provided for @seeAll.
@@ -182,13 +182,13 @@ abstract class AppLocalizations {
   /// No description provided for @noExpensesYet.
   ///
   /// In ar, this message translates to:
-  /// **'ما عندك مصاريف بعد'**
+  /// **'لا توجد مصاريف بعد'**
   String get noExpensesYet;
 
   /// No description provided for @noExpensesHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط + حتى تضيف أول مصروف'**
+  /// **'اضغط على + لإضافة أول مصروف'**
   String get noExpensesHint;
 
   /// No description provided for @quickAdd.
@@ -284,13 +284,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickCategoryToSave.
   ///
   /// In ar, this message translates to:
-  /// **'اختر الصنف وينحفظ مباشرة'**
+  /// **'اختر الصنف ليُحفظ المصروف مباشرةً'**
   String get pickCategoryToSave;
 
   /// No description provided for @enterAmountFirst.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب المبلغ أولاً'**
+  /// **'أدخل المبلغ أولاً'**
   String get enterAmountFirst;
 
   /// No description provided for @last7Days.
@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteCategoryConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'تريد تحذف هذا الصنف؟ المصاريف القديمة تبقى محفوظة.'**
+  /// **'هل تريد حذف هذا الصنف؟ ستبقى المصاريف السابقة محفوظة.'**
   String get deleteCategoryConfirm;
 
   /// No description provided for @catFood.
@@ -380,13 +380,13 @@ abstract class AppLocalizations {
   /// No description provided for @catFuel.
   ///
   /// In ar, this message translates to:
-  /// **'بانزين'**
+  /// **'بنزين'**
   String get catFuel;
 
   /// No description provided for @catGenerator.
   ///
   /// In ar, this message translates to:
-  /// **'مولدة'**
+  /// **'المولّدة'**
   String get catGenerator;
 
   /// No description provided for @catInternet.
@@ -398,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @catTopup.
   ///
   /// In ar, this message translates to:
-  /// **'كارت'**
+  /// **'بطاقة شحن'**
   String get catTopup;
 
   /// No description provided for @catBills.
@@ -440,19 +440,19 @@ abstract class AppLocalizations {
   /// No description provided for @noDataForMonth.
   ///
   /// In ar, this message translates to:
-  /// **'ما اكو مصاريف بهذا الشهر'**
+  /// **'لا توجد مصاريف في هذا الشهر'**
   String get noDataForMonth;
 
   /// No description provided for @dailyAverage.
   ///
   /// In ar, this message translates to:
-  /// **'معدل اليوم'**
+  /// **'المعدل اليومي'**
   String get dailyAverage;
 
   /// No description provided for @topCategory.
   ///
   /// In ar, this message translates to:
-  /// **'أكثر صنف'**
+  /// **'الصنف الأعلى'**
   String get topCategory;
 
   /// No description provided for @salaries.
@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @savingsVault.
   ///
   /// In ar, this message translates to:
-  /// **'القاصة'**
+  /// **'الادخار'**
   String get savingsVault;
 
   /// No description provided for @addSalary.
@@ -500,7 +500,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedToVault.
   ///
   /// In ar, this message translates to:
-  /// **'للقاصة'**
+  /// **'إلى الادخار'**
   String get savedToVault;
 
   /// No description provided for @remaining.
@@ -524,13 +524,13 @@ abstract class AppLocalizations {
   /// No description provided for @noSalaries.
   ///
   /// In ar, this message translates to:
-  /// **'ما مضاف راتب لهذا الشهر'**
+  /// **'لم يُضف راتب لهذا الشهر'**
   String get noSalaries;
 
   /// No description provided for @vaultBalance.
   ///
   /// In ar, this message translates to:
-  /// **'رصيد القاصة'**
+  /// **'رصيد الادخار'**
   String get vaultBalance;
 
   /// No description provided for @deposit.
@@ -548,25 +548,25 @@ abstract class AppLocalizations {
   /// No description provided for @deductFromSalary.
   ///
   /// In ar, this message translates to:
-  /// **'خصم من راتب الشهر'**
+  /// **'الخصم من راتب الشهر'**
   String get deductFromSalary;
 
   /// No description provided for @returnToSalary.
   ///
   /// In ar, this message translates to:
-  /// **'إرجاع لرصيد الشهر'**
+  /// **'الإرجاع إلى رصيد الشهر'**
   String get returnToSalary;
 
   /// No description provided for @noSavingsYet.
   ///
   /// In ar, this message translates to:
-  /// **'القاصة فارغة، ابدأ بالادخار'**
+  /// **'صندوق الادخار فارغ، ابدأ الادخار الآن'**
   String get noSavingsYet;
 
   /// No description provided for @notEnoughInVault.
   ///
   /// In ar, this message translates to:
-  /// **'رصيد القاصة ما يكفي'**
+  /// **'رصيد الادخار غير كافٍ'**
   String get notEnoughInVault;
 
   /// No description provided for @history.
@@ -584,7 +584,7 @@ abstract class AppLocalizations {
   /// No description provided for @toSalary.
   ///
   /// In ar, this message translates to:
-  /// **'للراتب'**
+  /// **'إلى الراتب'**
   String get toSalary;
 
   /// No description provided for @netBalance.
@@ -614,13 +614,13 @@ abstract class AppLocalizations {
   /// No description provided for @owedToMe.
   ///
   /// In ar, this message translates to:
-  /// **'إلي عند الناس'**
+  /// **'ديون لي'**
   String get owedToMe;
 
   /// No description provided for @iOwe.
   ///
   /// In ar, this message translates to:
-  /// **'علي للناس'**
+  /// **'ديون عليّ'**
   String get iOwe;
 
   /// No description provided for @all.
@@ -656,31 +656,31 @@ abstract class AppLocalizations {
   /// No description provided for @noPeopleYet.
   ///
   /// In ar, this message translates to:
-  /// **'ما مضاف أشخاص بعد'**
+  /// **'لم يُضف أي شخص بعد'**
   String get noPeopleYet;
 
   /// No description provided for @noDebtsHint.
   ///
   /// In ar, this message translates to:
-  /// **'أضف شخص حتى تسجل الديون بينكم'**
+  /// **'أضف شخصاً لتسجيل الديون بينكما'**
   String get noDebtsHint;
 
   /// No description provided for @noPurchasesHint.
   ///
   /// In ar, this message translates to:
-  /// **'أضف شخص حتى تسجل مشترياته'**
+  /// **'أضف شخصاً لتسجيل مشترياته'**
   String get noPurchasesHint;
 
   /// No description provided for @debtLent.
   ///
   /// In ar, this message translates to:
-  /// **'أقرضته'**
+  /// **'أقرضتُه'**
   String get debtLent;
 
   /// No description provided for @debtBorrowed.
   ///
   /// In ar, this message translates to:
-  /// **'استلفت منه'**
+  /// **'اقترضتُ منه'**
   String get debtBorrowed;
 
   /// No description provided for @debtTheyRepaid.
@@ -692,25 +692,25 @@ abstract class AppLocalizations {
   /// No description provided for @debtIRepaid.
   ///
   /// In ar, this message translates to:
-  /// **'سدّدت له'**
+  /// **'سدّدتُ له'**
   String get debtIRepaid;
 
   /// No description provided for @settled.
   ///
   /// In ar, this message translates to:
-  /// **'مسدّد'**
+  /// **'لا ديون'**
   String get settled;
 
   /// No description provided for @owesYou.
   ///
   /// In ar, this message translates to:
-  /// **'عليه إلك'**
+  /// **'مدين لك'**
   String get owesYou;
 
   /// No description provided for @youOwe.
   ///
   /// In ar, this message translates to:
-  /// **'عليك إله'**
+  /// **'أنت مدين له'**
   String get youOwe;
 
   /// No description provided for @deletePerson.
@@ -722,13 +722,13 @@ abstract class AppLocalizations {
   /// No description provided for @deletePersonConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'راح ينحذف الشخص وكل سجلاته. متأكد؟'**
+  /// **'سيُحذف هذا الشخص وجميع سجلاته. هل أنت متأكد؟'**
   String get deletePersonConfirm;
 
   /// No description provided for @noEntries.
   ///
   /// In ar, this message translates to:
-  /// **'ما اكو سجلات بعد'**
+  /// **'لا توجد سجلات بعد'**
   String get noEntries;
 
   /// No description provided for @addPurchase.
@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemName.
   ///
   /// In ar, this message translates to:
-  /// **'شنو اشترى؟'**
+  /// **'ماذا اشترى؟'**
   String get itemName;
 
   /// No description provided for @language.
@@ -782,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeSystem.
   ///
   /// In ar, this message translates to:
-  /// **'حسب النظام'**
+  /// **'تلقائي'**
   String get themeSystem;
 
   /// No description provided for @themeLight.
@@ -812,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutText.
   ///
   /// In ar, this message translates to:
-  /// **'دفتر — تتبع مصاريفك اليومية بسهولة.'**
+  /// **'دفتر — تتبّع مصاريفك اليومية بسهولة.'**
   String get aboutText;
 
   /// No description provided for @required.
@@ -866,13 +866,13 @@ abstract class AppLocalizations {
   /// No description provided for @purchasesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{ما اكو مشتريات} =1{غرض واحد} =2{غرضين} few{{count} أغراض} other{{count} غرض}}'**
+  /// **'{count, plural, =0{لا توجد مشتريات} =1{غرض واحد} =2{غرضان} few{{count} أغراض} other{{count} غرضاً}}'**
   String purchasesCount(int count);
 
   /// No description provided for @vsLastMonth.
   ///
   /// In ar, this message translates to:
-  /// **'{percent} عن الشهر الماضي'**
+  /// **'{percent} مقارنةً بالشهر الماضي'**
   String vsLastMonth(String percent);
 
   /// No description provided for @percentOfTotal.

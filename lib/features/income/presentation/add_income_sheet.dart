@@ -33,7 +33,7 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
   String? _titleError;
   String? _amountError;
 
-  static const _suggestionsAr = ['راتب الوظيفة', 'راتب ثاني', 'عمل حر', 'إيجار'];
+  static const _suggestionsAr = ['راتب الوظيفة', 'راتب إضافي', 'عمل حر', 'إيجار'];
   static const _suggestionsEn = ['Main job', 'Second job', 'Freelance', 'Rent'];
 
   @override

@@ -34,7 +34,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get today => 'اليوم';
 
   @override
-  String get yesterday => 'البارحة';
+  String get yesterday => 'أمس';
 
   @override
   String get todaySpending => 'مصروف اليوم';
@@ -46,7 +46,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remainingFromSalary => 'المتبقي من الراتب';
 
   @override
-  String get recentExpenses => 'آخر المصاريف';
+  String get recentExpenses => 'أحدث المصاريف';
 
   @override
   String get seeAll => 'عرض الكل';
@@ -55,10 +55,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allExpenses => 'كل المصاريف';
 
   @override
-  String get noExpensesYet => 'ما عندك مصاريف بعد';
+  String get noExpensesYet => 'لا توجد مصاريف بعد';
 
   @override
-  String get noExpensesHint => 'اضغط + حتى تضيف أول مصروف';
+  String get noExpensesHint => 'اضغط على + لإضافة أول مصروف';
 
   @override
   String get quickAdd => 'إضافة سريعة';
@@ -106,10 +106,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleted => 'تم الحذف';
 
   @override
-  String get pickCategoryToSave => 'اختر الصنف وينحفظ مباشرة';
+  String get pickCategoryToSave => 'اختر الصنف ليُحفظ المصروف مباشرةً';
 
   @override
-  String get enterAmountFirst => 'اكتب المبلغ أولاً';
+  String get enterAmountFirst => 'أدخل المبلغ أولاً';
 
   @override
   String get last7Days => 'آخر 7 أيام';
@@ -148,22 +148,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get color => 'اللون';
 
   @override
-  String get deleteCategoryConfirm => 'تريد تحذف هذا الصنف؟ المصاريف القديمة تبقى محفوظة.';
+  String get deleteCategoryConfirm => 'هل تريد حذف هذا الصنف؟ ستبقى المصاريف السابقة محفوظة.';
 
   @override
   String get catFood => 'أكل';
 
   @override
-  String get catFuel => 'بانزين';
+  String get catFuel => 'بنزين';
 
   @override
-  String get catGenerator => 'مولدة';
+  String get catGenerator => 'المولّدة';
 
   @override
   String get catInternet => 'إنترنت';
 
   @override
-  String get catTopup => 'كارت';
+  String get catTopup => 'بطاقة شحن';
 
   @override
   String get catBills => 'فواتير';
@@ -184,19 +184,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get total => 'المجموع';
 
   @override
-  String get noDataForMonth => 'ما اكو مصاريف بهذا الشهر';
+  String get noDataForMonth => 'لا توجد مصاريف في هذا الشهر';
 
   @override
-  String get dailyAverage => 'معدل اليوم';
+  String get dailyAverage => 'المعدل اليومي';
 
   @override
-  String get topCategory => 'أكثر صنف';
+  String get topCategory => 'الصنف الأعلى';
 
   @override
   String get salaries => 'الرواتب';
 
   @override
-  String get savingsVault => 'القاصة';
+  String get savingsVault => 'الادخار';
 
   @override
   String get addSalary => 'إضافة راتب';
@@ -214,7 +214,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expenses => 'المصاريف';
 
   @override
-  String get savedToVault => 'للقاصة';
+  String get savedToVault => 'إلى الادخار';
 
   @override
   String get remaining => 'المتبقي';
@@ -226,10 +226,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inDollar => 'بالدولار الأمريكي';
 
   @override
-  String get noSalaries => 'ما مضاف راتب لهذا الشهر';
+  String get noSalaries => 'لم يُضف راتب لهذا الشهر';
 
   @override
-  String get vaultBalance => 'رصيد القاصة';
+  String get vaultBalance => 'رصيد الادخار';
 
   @override
   String get deposit => 'إيداع';
@@ -238,16 +238,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get withdraw => 'سحب';
 
   @override
-  String get deductFromSalary => 'خصم من راتب الشهر';
+  String get deductFromSalary => 'الخصم من راتب الشهر';
 
   @override
-  String get returnToSalary => 'إرجاع لرصيد الشهر';
+  String get returnToSalary => 'الإرجاع إلى رصيد الشهر';
 
   @override
-  String get noSavingsYet => 'القاصة فارغة، ابدأ بالادخار';
+  String get noSavingsYet => 'صندوق الادخار فارغ، ابدأ الادخار الآن';
 
   @override
-  String get notEnoughInVault => 'رصيد القاصة ما يكفي';
+  String get notEnoughInVault => 'رصيد الادخار غير كافٍ';
 
   @override
   String get history => 'السجل';
@@ -256,7 +256,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fromSalary => 'من الراتب';
 
   @override
-  String get toSalary => 'للراتب';
+  String get toSalary => 'إلى الراتب';
 
   @override
   String get netBalance => 'الصافي';
@@ -271,10 +271,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get call => 'اتصال';
 
   @override
-  String get owedToMe => 'إلي عند الناس';
+  String get owedToMe => 'ديون لي';
 
   @override
-  String get iOwe => 'علي للناس';
+  String get iOwe => 'ديون عليّ';
 
   @override
   String get all => 'الكل';
@@ -292,43 +292,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneOptional => 'رقم الهاتف (اختياري)';
 
   @override
-  String get noPeopleYet => 'ما مضاف أشخاص بعد';
+  String get noPeopleYet => 'لم يُضف أي شخص بعد';
 
   @override
-  String get noDebtsHint => 'أضف شخص حتى تسجل الديون بينكم';
+  String get noDebtsHint => 'أضف شخصاً لتسجيل الديون بينكما';
 
   @override
-  String get noPurchasesHint => 'أضف شخص حتى تسجل مشترياته';
+  String get noPurchasesHint => 'أضف شخصاً لتسجيل مشترياته';
 
   @override
-  String get debtLent => 'أقرضته';
+  String get debtLent => 'أقرضتُه';
 
   @override
-  String get debtBorrowed => 'استلفت منه';
+  String get debtBorrowed => 'اقترضتُ منه';
 
   @override
   String get debtTheyRepaid => 'سدّد لي';
 
   @override
-  String get debtIRepaid => 'سدّدت له';
+  String get debtIRepaid => 'سدّدتُ له';
 
   @override
-  String get settled => 'مسدّد';
+  String get settled => 'لا ديون';
 
   @override
-  String get owesYou => 'عليه إلك';
+  String get owesYou => 'مدين لك';
 
   @override
-  String get youOwe => 'عليك إله';
+  String get youOwe => 'أنت مدين له';
 
   @override
   String get deletePerson => 'حذف الشخص';
 
   @override
-  String get deletePersonConfirm => 'راح ينحذف الشخص وكل سجلاته. متأكد؟';
+  String get deletePersonConfirm => 'سيُحذف هذا الشخص وجميع سجلاته. هل أنت متأكد؟';
 
   @override
-  String get noEntries => 'ما اكو سجلات بعد';
+  String get noEntries => 'لا توجد سجلات بعد';
 
   @override
   String get addPurchase => 'إضافة مشتريات';
@@ -337,7 +337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editPurchase => 'تعديل المشتريات';
 
   @override
-  String get itemName => 'شنو اشترى؟';
+  String get itemName => 'ماذا اشترى؟';
 
   @override
   String get language => 'اللغة';
@@ -355,7 +355,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get theme => 'المظهر';
 
   @override
-  String get themeSystem => 'حسب النظام';
+  String get themeSystem => 'تلقائي';
 
   @override
   String get themeLight => 'فاتح';
@@ -370,7 +370,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'حول التطبيق';
 
   @override
-  String get aboutText => 'دفتر — تتبع مصاريفك اليومية بسهولة.';
+  String get aboutText => 'دفتر — تتبّع مصاريفك اليومية بسهولة.';
 
   @override
   String get required => 'مطلوب';
@@ -401,18 +401,18 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count غرض',
+      other: '$count غرضاً',
       few: '$count أغراض',
-      two: 'غرضين',
+      two: 'غرضان',
       one: 'غرض واحد',
-      zero: 'ما اكو مشتريات',
+      zero: 'لا توجد مشتريات',
     );
     return '$_temp0';
   }
 
   @override
   String vsLastMonth(String percent) {
-    return '$percent عن الشهر الماضي';
+    return '$percent مقارنةً بالشهر الماضي';
   }
 
   @override
