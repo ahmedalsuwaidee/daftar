@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../utils/l10n_ext.dart';
+import 'ios.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.emoji, required this.title, this.subtitle});
@@ -23,7 +25,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.outline),
+              style: t.bodyMedium?.copyWith(color: context.palette.secondaryLabel),
               textAlign: TextAlign.center,
             ),
           ],
@@ -33,6 +35,7 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// Bold section title (as in Apple's Health/Wallet dashboards).
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.title, {super.key, this.trailing});
   final String title;
@@ -40,11 +43,11 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
+    padding: const EdgeInsetsDirectional.fromSTEB(4, 24, 0, 8),
     child: Row(
       children: [
         Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         ),
         ?trailing,
       ],
@@ -64,8 +67,8 @@ class EmojiAvatar extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(size * 0.3)),
-    child: Text(emoji, style: TextStyle(fontSize: size * 0.5)),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
+    child: Text(emoji, style: TextStyle(fontSize: size * 0.48)),
   );
 }
 
@@ -100,24 +103,8 @@ class InitialAvatar extends StatelessWidget {
   }
 }
 
-Future<bool> confirmDialog(BuildContext context, {required String message, String? confirmLabel}) async {
-  final l10n = context.l10n;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel ?? l10n.delete),
-        ),
-      ],
-    ),
-  );
-  return ok ?? false;
-}
+Future<bool> confirmDialog(BuildContext context, {required String message, String? confirmLabel}) =>
+    confirmAlert(context, message: message, confirmLabel: confirmLabel);
 
 void showUndoSnack(BuildContext context, String message, VoidCallback onUndo) {
   final messenger = ScaffoldMessenger.of(context);

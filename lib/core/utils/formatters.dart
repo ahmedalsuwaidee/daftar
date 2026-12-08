@@ -119,11 +119,20 @@ String formatMoney(int minor, AppCurrency c, AppLocalizations l10n, {String sign
 }
 
 /// Parses user input such as "25,000" or "١٢٫٥" into minor units.
+/// 0-9 for Western, Arabic-Indic (٠-٩) and Persian (۰-۹) digits, else -1.
+int localDigitValue(String ch) {
+  if (ch.isEmpty) return -1;
+  final u = ch.codeUnitAt(0);
+  if (u >= 0x30 && u <= 0x39) return u - 0x30;
+  if (u >= 0x660 && u <= 0x669) return u - 0x660;
+  if (u >= 0x6F0 && u <= 0x6F9) return u - 0x6F0;
+  return -1;
+}
+
 int? parseAmount(String input, AppCurrency c) {
-  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
   final buf = StringBuffer();
   for (final ch in input.trim().split('')) {
-    final i = arabicDigits.indexOf(ch);
+    final i = localDigitValue(ch);
     if (i >= 0) {
       buf.write(i);
     } else if (ch == '٫' || ch == '.') {

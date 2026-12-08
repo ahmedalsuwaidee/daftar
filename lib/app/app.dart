@@ -16,6 +16,7 @@ class DaftarApp extends ConsumerWidget {
     return MaterialApp(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const AppScrollBehavior(),
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
+import '../../../core/widgets/ios.dart';
 import '../../categories/data/category_repository.dart';
 import '../../categories/presentation/category_editor_sheet.dart';
 import '../../categories/presentation/category_ui.dart';
@@ -116,44 +119,59 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     if (mounted) Navigator.pop(context, result);
   }
 
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    final ok = await confirmAlert(context, message: l10n.deleteExpense, confirmLabel: l10n.delete);
+    if (!ok || !mounted) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final e = widget.existing!;
+    await repo.delete(e.id);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.deleted),
+        action: SnackBarAction(label: l10n.undo, onPressed: () => repo.restore(e)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cats = ref.watch(categoriesProvider).value ?? const [];
-    final theme = Theme.of(context);
+    final t = Theme.of(context).textTheme;
+    final p = context.palette;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  _isEdit ? l10n.editExpense : l10n.newExpense,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
+              Expanded(child: Text(_isEdit ? l10n.editExpense : l10n.newExpense, style: t.headlineSmall)),
               DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
             ],
           ),
-          const SizedBox(height: 12),
-          Center(
-            child: CurrencySelector(
-              dense: true,
-              value: _currency,
-              onChanged: (c) => setState(() {
-                _currency = c;
-                _amount.clear();
-              }),
-            ),
+          const SizedBox(height: 14),
+          CurrencySelector(
+            dense: false,
+            value: _currency,
+            onChanged: (c) => setState(() {
+              _currency = c;
+              _amount.clear();
+            }),
           ),
           const SizedBox(height: 12),
           AmountInput(
             controller: _amount,
             currency: _currency,
             errorText: _amountError,
-            onQuickPick: (_) => setState(() => _amountError = null),
+            onChanged: () {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
           ),
           const SizedBox(height: 12),
           TextField(
@@ -162,62 +180,75 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
             maxLength: 120,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: l10n.noteOptional,
-              prefixIcon: const Icon(Icons.edit_note),
+              hintText: l10n.noteOptional,
+              prefixIcon: Icon(CupertinoIcons.text_bubble, color: p.secondaryLabel, size: 20),
               counterText: '',
             ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(l10n.category, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(width: 8),
-              if (!_isEdit)
-                Expanded(
-                  child: Text(
-                    l10n.pickCategoryToSave,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
-                    overflow: TextOverflow.ellipsis,
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  l10n.category,
+                  style: t.bodySmall?.copyWith(color: p.secondaryLabel, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(width: 8),
+                if (!_isEdit)
+                  Expanded(
+                    child: Text(
+                      l10n.pickCategoryToSave,
+                      style: t.bodySmall?.copyWith(color: p.accent),
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 0.9,
-            children: [
-              for (final c in cats)
+          Container(
+            padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(16)),
+            child: GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 4,
+              childAspectRatio: 0.92,
+              children: [
+                for (final c in cats)
+                  _CategoryTile(
+                    key: Key('cat_${c.builtInKey ?? c.id}'),
+                    emoji: c.emoji,
+                    label: categoryName(c, l10n),
+                    color: c.colorValue,
+                    selected: c.id == _categoryId,
+                    onTap: () => _onCategoryTap(c.id),
+                  ),
                 _CategoryTile(
-                  key: Key('cat_${c.builtInKey ?? c.id}'),
-                  emoji: c.emoji,
-                  label: categoryName(c, l10n),
-                  color: c.colorValue,
-                  selected: c.id == _categoryId,
-                  onTap: () => _onCategoryTap(c.id),
+                  emoji: '+',
+                  label: l10n.addCategory,
+                  color: p.secondaryLabel,
+                  selected: false,
+                  onTap: () async {
+                    final id = await showCategoryEditor(context);
+                    if (id != null) setState(() => _categoryId = id);
+                  },
                 ),
-              _CategoryTile(
-                emoji: '+',
-                label: l10n.addCategory,
-                color: theme.colorScheme.outline,
-                selected: false,
-                onTap: () async {
-                  final id = await showCategoryEditor(context);
-                  if (id != null) setState(() => _categoryId = id);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
           if (_isEdit) ...[
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _save,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              child: Text(l10n.save),
+            const SizedBox(height: 18),
+            FilledButton(key: const Key('saveExpense'), onPressed: _save, child: Text(l10n.save)),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('deleteExpense'),
+              onPressed: _delete,
+              style: TextButton.styleFrom(foregroundColor: AppColors.expense, minimumSize: const Size.fromHeight(48)),
+              child: Text(l10n.deleteExpense),
             ),
           ],
         ],
@@ -244,33 +275,35 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? color.withValues(alpha: 0.18)
-          : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: selected ? color : Colors.transparent, width: 2),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 28)),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-            ],
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      haptic: false,
+      scale: 0.88,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: selected ? 0.28 : 0.14),
+              border: Border.all(color: selected ? color : Colors.transparent, width: 2),
+            ),
+            child: Text(emoji, style: TextStyle(fontSize: 24, color: emoji == '+' ? color : null)),
           ),
-        ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.labelMedium?.copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+          ),
+        ],
       ),
     );
   }

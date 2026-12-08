@@ -863,6 +863,174 @@ abstract class AppLocalizations {
   /// **'المزامنة السحابية'**
   String get cloudSync;
 
+  /// No description provided for @repeatExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار اليوم'**
+  String get repeatExpense;
+
+  /// No description provided for @expenseRepeated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تكرار المصروف'**
+  String get expenseRepeated;
+
+  /// No description provided for @deleteExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المصروف'**
+  String get deleteExpense;
+
+  /// No description provided for @deleteMonthExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف مصاريف الشهر'**
+  String get deleteMonthExpenses;
+
+  /// No description provided for @monthExpensesDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف مصاريف الشهر'**
+  String get monthExpensesDeleted;
+
+  /// No description provided for @more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get more;
+
+  /// No description provided for @clear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get clear;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب أي مصروف لتعديله أو حذفه، أو اضغط عليه مطولاً لمزيد من الخيارات.'**
+  String get swipeHint;
+
+  /// No description provided for @appLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق'**
+  String get appLock;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'Face ID أو البصمة عند فتح التطبيق'**
+  String get appLockSubtitle;
+
+  /// No description provided for @unlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح القفل'**
+  String get unlock;
+
+  /// No description provided for @lockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر مقفل'**
+  String get lockedTitle;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح دفتر للمتابعة'**
+  String get unlockReason;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'القفل الحيوي غير متاح على هذا الجهاز. فعّل Face ID أو البصمة من إعدادات الجهاز أولاً.'**
+  String get biometricUnavailable;
+
+  /// No description provided for @backup.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي'**
+  String get backup;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير نسخة احتياطية'**
+  String get exportBackup;
+
+  /// No description provided for @importBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة نسخة احتياطية'**
+  String get importBackup;
+
+  /// No description provided for @backupFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ ملف النسخة في iCloud أو Google Drive أو أرسله لنفسك، واستعده عند تغيير الهاتف.'**
+  String get backupFooter;
+
+  /// No description provided for @importConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُستبدل كل البيانات الحالية بمحتوى النسخة الاحتياطية. هل تريد المتابعة؟'**
+  String get importConfirm;
+
+  /// No description provided for @restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get restore;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة البيانات بنجاح'**
+  String get backupImported;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ليس نسخة احتياطية صالحة من دفتر'**
+  String get backupInvalid;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات'**
+  String get dataSection;
+
+  /// No description provided for @security.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأمان'**
+  String get security;
+
+  /// No description provided for @general.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get general;
+
+  /// No description provided for @version.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get version;
+
+  /// No description provided for @deleteMonthConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف جميع مصاريف {month} (عددها {count}). يمكنك التراجع مباشرةً بعد الحذف.'**
+  String deleteMonthConfirm(String month, int count);
+
+  /// No description provided for @expensesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد مصاريف} =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} other{{count} مصروفاً}}'**
+  String expensesCount(int count);
+
   /// No description provided for @purchasesCount.
   ///
   /// In ar, this message translates to:

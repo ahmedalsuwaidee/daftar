@@ -397,6 +397,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudSync => 'Cloud sync';
 
   @override
+  String get repeatExpense => 'Repeat today';
+
+  @override
+  String get expenseRepeated => 'Expense repeated';
+
+  @override
+  String get deleteExpense => 'Delete expense';
+
+  @override
+  String get deleteMonthExpenses => 'Delete month\'s expenses';
+
+  @override
+  String get monthExpensesDeleted => 'Month\'s expenses deleted';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get swipeHint => 'Swipe an expense to edit or delete it, or long-press for more options.';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockSubtitle => 'Face ID or fingerprint when opening the app';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get lockedTitle => 'Daftar is locked';
+
+  @override
+  String get unlockReason => 'Unlock Daftar to continue';
+
+  @override
+  String get biometricUnavailable =>
+      'Biometric lock isn\'t available on this device. Set up Face ID or a fingerprint in the device settings first.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get exportBackup => 'Export backup';
+
+  @override
+  String get importBackup => 'Restore backup';
+
+  @override
+  String get backupFooter =>
+      'Save the backup file to iCloud, Google Drive or send it to yourself, then restore it on a new phone.';
+
+  @override
+  String get importConfirm => 'All current data will be replaced by the backup. Continue?';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get backupImported => 'Data restored successfully';
+
+  @override
+  String get backupInvalid => 'This file isn\'t a valid Daftar backup';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String deleteMonthConfirm(String month, int count) {
+    return 'All $count expenses of $month will be deleted. You can undo right after.';
+  }
+
+  @override
+  String expensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+      zero: 'No expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String purchasesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

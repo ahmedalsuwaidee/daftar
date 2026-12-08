@@ -31,6 +31,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  cupertino_ui: ^1.1.8
+  flutter_slidable: ^5.2.0
 
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
@@ -69,18 +71,21 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Bundled fonts are used by the web build only (mobile uses system fonts).
+  # IBM Plex Sans Arabic is the app font on every platform (Arabic + Latin).
+  # Noto Sans / emoji subsets are web-only fallbacks (no font CDN in previews).
   fonts:
+    - family: Plex
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
     - family: AppSans
       fonts:
         - asset: assets/fonts/NotoSans-Regular.ttf
-        - asset: assets/fonts/NotoSans-Bold.ttf
-          weight: 700
-    - family: AppArabic
-      fonts:
-        - asset: assets/fonts/NotoSansArabic-Regular.ttf
-        - asset: assets/fonts/NotoSansArabic-Bold.ttf
-          weight: 700
     - family: AppEmoji
       fonts:
         - asset: assets/fonts/NotoColorEmoji-subset.ttf

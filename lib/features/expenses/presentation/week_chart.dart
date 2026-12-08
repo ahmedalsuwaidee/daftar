@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/date_chip.dart';
@@ -27,7 +28,7 @@ class _WeekChartState extends ConsumerState<WeekChart> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = context.langCode;
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     final items = ref.watch(rangeExpensesProvider(_range)).value ?? const [];
     final days = List.generate(7, (i) => _range.start.add(Duration(days: i)));
     final totals = [
@@ -68,7 +69,7 @@ class _WeekChartState extends ConsumerState<WeekChart> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
-                        color: isToday ? scheme.primary : scheme.outline,
+                        color: isToday ? p.accent : p.secondaryLabel,
                       ),
                     ),
                   );
@@ -78,10 +79,11 @@ class _WeekChartState extends ConsumerState<WeekChart> {
           ),
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => scheme.inverseSurface,
+              getTooltipColor: (_) => const Color(0xF21C1C1E),
+              tooltipBorderRadius: BorderRadius.circular(10),
               getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                 formatMoney(totals[group.x], widget.currency, l10n),
-                TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w700, fontSize: 12),
+                const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
               ),
             ),
           ),
@@ -92,13 +94,13 @@ class _WeekChartState extends ConsumerState<WeekChart> {
                 barRods: [
                   BarChartRodData(
                     toY: totals[i].toDouble(),
-                    width: 18,
-                    borderRadius: BorderRadius.circular(6),
-                    color: i == 6 ? scheme.primary : scheme.primary.withValues(alpha: 0.45),
+                    width: 22,
+                    borderRadius: BorderRadius.circular(7),
+                    color: i == 6 ? p.accent : p.accent.withValues(alpha: 0.35),
                     backDrawRodData: BackgroundBarChartRodData(
                       show: true,
                       toY: maxV == 0 ? 1 : maxV * 1.2,
-                      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      color: Color.alphaBlend(p.fill, p.card),
                     ),
                   ),
                 ],

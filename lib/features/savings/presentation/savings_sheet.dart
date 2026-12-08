@@ -101,7 +101,9 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
             controller: _amount,
             currency: _currency,
             errorText: _error,
-            onQuickPick: (_) => setState(() => _error = null),
+            onChanged: () {
+              if (_error != null) setState(() => _error = null);
+            },
           ),
           const SizedBox(height: 8),
           SwitchListTile(

@@ -1,13 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/currency.dart';
 import '../../../core/models/date_range.dart';
 import '../../../core/models/year_month.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/utils/money_math.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ios.dart';
 import '../../income/application/month_balance.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -18,7 +23,7 @@ import 'all_expenses_screen.dart';
 import 'expense_tile.dart';
 import 'week_chart.dart';
 
-/// Adds an expense and offers "undo" on the home screen.
+/// Adds an expense and offers "undo".
 Future<void> addExpenseFlow(BuildContext context, WidgetRef ref, {num? presetAmount}) async {
   final saved = await showAddExpenseSheet(context, presetAmount: presetAmount);
   if (saved != null && context.mounted) {
@@ -39,58 +44,95 @@ class HomeScreen extends ConsumerWidget {
     final currency = ref.watch(settingsProvider.select((s) => s.defaultCurrency));
     final recent = ref.watch(recentExpensesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          IconButton(
-            key: const Key('settingsButton'),
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: l10n.settings,
-            onPressed: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
-          ),
-        ],
+    return LargeTitlePage(
+      title: l10n.appTitle,
+      leading: NavIconButton(
+        key: const Key('settingsButton'),
+        icon: CupertinoIcons.gear_alt,
+        tooltip: l10n.settings,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('addExpenseFab'),
-        heroTag: 'addExpense',
-        onPressed: () => addExpenseFlow(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addExpense),
+      trailing: NavIconButton(
+        key: const Key('addExpenseNav'),
+        icon: CupertinoIcons.add,
+        filled: true,
+        tooltip: l10n.addExpense,
+        onTap: () => addExpenseFlow(context, ref),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-        children: [
-          _SummaryCard(currency: currency),
-          SectionHeader(l10n.quickAdd),
-          _QuickAddStrip(currency: currency),
-          SectionHeader(l10n.last7Days),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+      floatingActionButton: _AddButton(onTap: () => addExpenseFlow(context, ref)),
+      bottomPadding: 96,
+      slivers: [
+        PageBody(
+          children: [
+            _SummaryCard(currency: currency),
+            SectionHeader(l10n.quickAdd),
+            _QuickAddStrip(currency: currency),
+            SectionHeader(l10n.last7Days),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
               child: WeekChart(currency: currency),
             ),
-          ),
-          SectionHeader(
-            l10n.recentExpenses,
-            trailing: TextButton(
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllExpensesScreen())),
-              child: Text(l10n.seeAll),
+            SectionHeader(
+              l10n.recentExpenses,
+              trailing: TextButton(
+                onPressed: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllExpensesScreen())),
+                child: Text(l10n.seeAll),
+              ),
             ),
-          ),
-          ...switch (recent) {
-            AsyncData(:final value) when value.isEmpty => [
-              EmptyState(emoji: '🧾', title: l10n.noExpensesYet, subtitle: l10n.noExpensesHint),
-            ],
-            AsyncData(:final value) => [
-              for (final e in value) Padding(padding: const EdgeInsets.only(bottom: 8), child: ExpenseTile(e)),
-            ],
-            AsyncError(:final error) => [Text('$error')],
-            _ => [const Center(child: CircularProgressIndicator())],
-          },
-        ],
+            switch (recent) {
+              AsyncData(:final value) when value.isEmpty => AppCard(
+                child: EmptyState(emoji: '🧾', title: l10n.noExpensesYet, subtitle: l10n.noExpensesHint),
+              ),
+              AsyncData(:final value) => ExpenseList(items: value),
+              AsyncError(:final error) => Text('$error'),
+              _ => const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            },
+            if (recent.value?.isNotEmpty ?? false)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+                child: Text(
+                  l10n.swipeHint,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.secondaryLabel),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Pressable(
+      key: const Key('addExpenseFab'),
+      onTap: onTap,
+      scale: 0.92,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        decoration: BoxDecoration(
+          color: p.accent,
+          borderRadius: BorderRadius.circular(27),
+          boxShadow: [BoxShadow(color: p.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(CupertinoIcons.add, color: Colors.white, size: 22),
+            const SizedBox(width: 8),
+            Text(context.l10n.addExpense, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white)),
+          ],
+        ),
       ),
     );
   }
@@ -103,6 +145,8 @@ class _SummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
     final month = YearMonth.now();
     final today = ref.watch(rangeExpensesProvider(DayRange.today())).value ?? const [];
     final monthItems = ref.watch(monthExpensesProvider(month)).value ?? const [];
@@ -113,55 +157,55 @@ class _SummaryCard extends ConsumerWidget {
     final todayT = totals(today);
     final monthT = totals(monthItems);
     final other = AppCurrency.values.firstWhere((c) => c != currency);
+    final hasSalary = balance != null && balance.income > 0;
+    final used = hasSalary ? balance.usedRatio : 0.0;
+    final ringColor = used > 1
+        ? AppColors.expense
+        : used > 0.85
+        ? AppColors.warning
+        : AppColors.income;
 
-    const onCard = Colors.white;
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [scheme.primary, Color.lerp(scheme.primary, Colors.black, 0.35)!],
-        ),
-        boxShadow: [
-          BoxShadow(color: scheme.primary.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6)),
-        ],
-      ),
-      padding: const EdgeInsets.all(20),
+    return AppCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(l10n.todaySpending, style: const TextStyle(color: Colors.white70, fontSize: 14)),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
-                child: Text(
-                  formatYearMonth(month, context.langCode),
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-              ),
+              Icon(CupertinoIcons.calendar, size: 16, color: p.secondaryLabel),
+              const SizedBox(width: 6),
+              Text(formatYearMonth(month, context.langCode), style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
             ],
           ),
-          const SizedBox(height: 4),
-          _AnimatedMoney(
-            key: const Key('todayTotal'),
-            minor: todayT.of(currency),
-            currency: currency,
-            style: const TextStyle(color: onCard, fontSize: 34, fontWeight: FontWeight.w800),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.todaySpending, style: t.bodyMedium?.copyWith(color: p.secondaryLabel)),
+                    _AnimatedMoney(
+                      key: const Key('todayTotal'),
+                      minor: todayT.of(currency),
+                      currency: currency,
+                      style: t.displayMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                    ),
+                    if (todayT.of(other) != 0)
+                      Text(
+                        '+ ${formatMoney(todayT.of(other), other, l10n)}',
+                        style: t.bodyMedium?.copyWith(color: p.secondaryLabel, fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+              if (hasSalary) _Ring(value: used, color: ringColor, label: '${(used * 100).clamp(0, 999).round()}%'),
+            ],
           ),
-          if (todayT.of(other) != 0)
-            Text(
-              '+ ${formatMoney(todayT.of(other), other, l10n)}',
-              style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
-            ),
-          const SizedBox(height: 16),
-          Container(height: 1, color: Colors.white24),
           const SizedBox(height: 14),
+          Container(height: 0.5, color: p.separator),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -169,17 +213,22 @@ class _SummaryCard extends ConsumerWidget {
                 child: _Stat(
                   label: l10n.monthSpending,
                   value: formatMoney(monthT.of(currency), currency, l10n),
+                  color: AppColors.expense,
                   extra: monthT.of(other) != 0 ? '+ ${formatMoney(monthT.of(other), other, l10n)}' : null,
                 ),
               ),
-              if (balance != null && balance.income > 0) ...[
-                const SizedBox(width: 12),
+              if (hasSalary) ...[
+                Container(
+                  width: 0.5,
+                  height: 40,
+                  color: p.separator,
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                ),
                 Expanded(
                   child: _Stat(
                     label: l10n.remainingFromSalary,
                     value: formatMoney(balance.remaining, currency, l10n),
-                    progress: balance.usedRatio.clamp(0, 1).toDouble(),
-                    warn: balance.remaining < 0,
+                    color: balance.remaining < 0 ? AppColors.expense : AppColors.income,
                   ),
                 ),
               ],
@@ -191,52 +240,115 @@ class _SummaryCard extends ConsumerWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.extra, this.progress, this.warn = false});
+/// Activity-style ring showing how much of the salary is used.
+class _Ring extends StatelessWidget {
+  const _Ring({required this.value, required this.color, required this.label});
+  final double value;
+  final Color color;
   final String label;
-  final String value;
-  final String? extra;
-  final double? progress;
-  final bool warn;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      const SizedBox(height: 2),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          value,
-          style: TextStyle(
-            color: warn ? const Color(0xFFFFCDD2) : Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: value),
+    duration: const Duration(milliseconds: 900),
+    curve: Curves.easeOutCubic,
+    builder: (context, v, _) => SizedBox(
+      width: 74,
+      height: 74,
+      child: CustomPaint(
+        painter: _RingPainter(v, color, context.palette.fill),
+        child: Center(
+          child: Text(
+            label,
+            textDirection: TextDirection.ltr,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
           ),
         ),
       ),
-      if (extra != null) Text(extra!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-      if (progress != null) ...[
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 6,
-            backgroundColor: Colors.white24,
-            color: warn || progress! > 0.85 ? const Color(0xFFFFAB91) : Colors.white,
-          ),
-        ),
-      ],
-    ],
+    ),
   );
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.value, this.color, this.track);
+  final double value;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 9.0;
+    final rect = Offset.zero & size;
+    final r = rect.deflate(stroke / 2);
+    canvas.drawArc(
+      r,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..color = track
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+    canvas.drawArc(
+      r,
+      -math.pi / 2,
+      math.pi * 2 * value.clamp(0, 1),
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.value != value || old.color != color || old.track != track;
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, required this.color, this.extra});
+  final String label;
+  final String value;
+  final Color color;
+  final String? extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: t.bodySmall?.copyWith(color: p.secondaryLabel),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(value, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+        if (extra != null) Text(extra!, style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
+      ],
+    );
+  }
 }
 
 /// Counts up/down smoothly when the total changes.
@@ -249,7 +361,7 @@ class _AnimatedMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: minor.toDouble()),
-    duration: const Duration(milliseconds: 500),
+    duration: const Duration(milliseconds: 600),
     curve: Curves.easeOutCubic,
     builder: (context, v, _) => FittedBox(
       fit: BoxFit.scaleDown,
@@ -266,24 +378,30 @@ class _QuickAddStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         itemCount: currency.quickAmounts.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final a = currency.quickAmounts[i];
-          return ActionChip(
+          return Pressable(
             key: Key('homeQuick_$a'),
-            side: BorderSide.none,
-            backgroundColor: scheme.primaryContainer,
-            label: Text(
-              currency == AppCurrency.usd ? '\$${formatMajor(a)}' : formatCompact(a, context.langCode),
-              style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+            scale: 0.9,
+            onTap: () => addExpenseFlow(context, ref, presetAmount: a),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22)),
+              child: Text(
+                currency == AppCurrency.usd ? '\$${formatMajor(a)}' : formatCompact(a, context.langCode),
+                style: t.bodyLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
+              ),
             ),
-            onPressed: () => addExpenseFlow(context, ref, presetAmount: a),
           );
         },
       ),

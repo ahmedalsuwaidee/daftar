@@ -129,6 +129,51 @@
   "comingSoon": "قريباً",
   "fingerprintLock": "قفل بالبصمة",
   "cloudSync": "المزامنة السحابية",
+  "repeatExpense": "تكرار اليوم",
+  "expenseRepeated": "تم تكرار المصروف",
+  "deleteExpense": "حذف المصروف",
+  "deleteMonthExpenses": "حذف مصاريف الشهر",
+  "monthExpensesDeleted": "تم حذف مصاريف الشهر",
+  "more": "المزيد",
+  "clear": "مسح",
+  "swipeHint": "اسحب أي مصروف لتعديله أو حذفه، أو اضغط عليه مطولاً لمزيد من الخيارات.",
+  "appLock": "قفل التطبيق",
+  "appLockSubtitle": "Face ID أو البصمة عند فتح التطبيق",
+  "unlock": "فتح القفل",
+  "lockedTitle": "دفتر مقفل",
+  "unlockReason": "افتح دفتر للمتابعة",
+  "biometricUnavailable": "القفل الحيوي غير متاح على هذا الجهاز. فعّل Face ID أو البصمة من إعدادات الجهاز أولاً.",
+  "backup": "النسخ الاحتياطي",
+  "exportBackup": "تصدير نسخة احتياطية",
+  "importBackup": "استعادة نسخة احتياطية",
+  "backupFooter": "احفظ ملف النسخة في iCloud أو Google Drive أو أرسله لنفسك، واستعده عند تغيير الهاتف.",
+  "importConfirm": "ستُستبدل كل البيانات الحالية بمحتوى النسخة الاحتياطية. هل تريد المتابعة؟",
+  "restore": "استعادة",
+  "backupImported": "تمت استعادة البيانات بنجاح",
+  "backupInvalid": "الملف ليس نسخة احتياطية صالحة من دفتر",
+  "dataSection": "البيانات",
+  "security": "الأمان",
+  "general": "عام",
+  "version": "الإصدار",
+  "deleteMonthConfirm": "سيتم حذف جميع مصاريف {month} (عددها {count}). يمكنك التراجع مباشرةً بعد الحذف.",
+  "@deleteMonthConfirm": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expensesCount": "{count, plural, =0{لا توجد مصاريف} =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} other{{count} مصروفاً}}",
+  "@expensesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "purchasesCount": "{count, plural, =0{لا توجد مشتريات} =1{غرض واحد} =2{غرضان} few{{count} أغراض} other{{count} غرضاً}}",
   "@purchasesCount": {
     "placeholders": {

@@ -397,6 +397,104 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cloudSync => 'المزامنة السحابية';
 
   @override
+  String get repeatExpense => 'تكرار اليوم';
+
+  @override
+  String get expenseRepeated => 'تم تكرار المصروف';
+
+  @override
+  String get deleteExpense => 'حذف المصروف';
+
+  @override
+  String get deleteMonthExpenses => 'حذف مصاريف الشهر';
+
+  @override
+  String get monthExpensesDeleted => 'تم حذف مصاريف الشهر';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get swipeHint => 'اسحب أي مصروف لتعديله أو حذفه، أو اضغط عليه مطولاً لمزيد من الخيارات.';
+
+  @override
+  String get appLock => 'قفل التطبيق';
+
+  @override
+  String get appLockSubtitle => 'Face ID أو البصمة عند فتح التطبيق';
+
+  @override
+  String get unlock => 'فتح القفل';
+
+  @override
+  String get lockedTitle => 'دفتر مقفل';
+
+  @override
+  String get unlockReason => 'افتح دفتر للمتابعة';
+
+  @override
+  String get biometricUnavailable =>
+      'القفل الحيوي غير متاح على هذا الجهاز. فعّل Face ID أو البصمة من إعدادات الجهاز أولاً.';
+
+  @override
+  String get backup => 'النسخ الاحتياطي';
+
+  @override
+  String get exportBackup => 'تصدير نسخة احتياطية';
+
+  @override
+  String get importBackup => 'استعادة نسخة احتياطية';
+
+  @override
+  String get backupFooter => 'احفظ ملف النسخة في iCloud أو Google Drive أو أرسله لنفسك، واستعده عند تغيير الهاتف.';
+
+  @override
+  String get importConfirm => 'ستُستبدل كل البيانات الحالية بمحتوى النسخة الاحتياطية. هل تريد المتابعة؟';
+
+  @override
+  String get restore => 'استعادة';
+
+  @override
+  String get backupImported => 'تمت استعادة البيانات بنجاح';
+
+  @override
+  String get backupInvalid => 'الملف ليس نسخة احتياطية صالحة من دفتر';
+
+  @override
+  String get dataSection => 'البيانات';
+
+  @override
+  String get security => 'الأمان';
+
+  @override
+  String get general => 'عام';
+
+  @override
+  String get version => 'الإصدار';
+
+  @override
+  String deleteMonthConfirm(String month, int count) {
+    return 'سيتم حذف جميع مصاريف $month (عددها $count). يمكنك التراجع مباشرةً بعد الحذف.';
+  }
+
+  @override
+  String expensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مصروفاً',
+      few: '$count مصاريف',
+      two: 'مصروفان',
+      one: 'مصروف واحد',
+      zero: 'لا توجد مصاريف',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String purchasesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

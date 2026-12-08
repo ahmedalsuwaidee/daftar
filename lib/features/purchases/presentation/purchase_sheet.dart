@@ -118,7 +118,9 @@ class _PurchaseSheetState extends ConsumerState<PurchaseSheet> {
             controller: _amount,
             currency: _currency,
             errorText: _amountError,
-            onQuickPick: (_) => setState(() => _amountError = null),
+            onChanged: () {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
           ),
           const SizedBox(height: 12),
           TextField(

@@ -65,6 +65,25 @@ class ExpenseRepository {
   /// Re-inserts a deleted row (undo).
   Future<void> restore(ExpenseRow e) => _db.into(_db.expenses).insert(e, mode: InsertMode.insertOrReplace);
 
+  /// Records the same expense again, now ("repeat").
+  Future<ExpenseRow> duplicate(ExpenseRow e) =>
+      add(amount: e.amount, currency: e.currency, categoryId: e.categoryId, note: e.note, spentAt: DateTime.now());
+
+  /// Deletes every expense in [start, end) and returns them (for undo).
+  Future<List<ExpenseRow>> deleteBetween(DateTime start, DateTime end) => _db.transaction(() async {
+    final rows = await (_db.select(
+      _db.expenses,
+    )..where((t) => t.spentAt.isBiggerOrEqualValue(start) & t.spentAt.isSmallerThanValue(end))).get();
+    await (_db.delete(
+      _db.expenses,
+    )..where((t) => t.spentAt.isBiggerOrEqualValue(start) & t.spentAt.isSmallerThanValue(end))).go();
+    return rows;
+  });
+
+  /// Re-inserts many deleted rows (undo of [deleteBetween]).
+  Future<void> restoreAll(List<ExpenseRow> rows) =>
+      _db.batch((b) => b.insertAll(_db.expenses, rows, mode: InsertMode.insertOrReplace));
+
   static String? _clean(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 }
 

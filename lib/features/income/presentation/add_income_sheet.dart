@@ -113,7 +113,15 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
             child: CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
           ),
           const SizedBox(height: 12),
-          AmountInput(controller: _amount, currency: _currency, showQuickAmounts: false, errorText: _amountError),
+          AmountInput(
+            controller: _amount,
+            currency: _currency,
+            showQuickAmounts: false,
+            errorText: _amountError,
+            onChanged: () {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
+          ),
           const SizedBox(height: 20),
           FilledButton(
             key: const Key('saveIncome'),
