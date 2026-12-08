@@ -6,6 +6,7 @@ import '../features/categories/data/category_repository.dart';
 import '../features/debts/data/debt_repository.dart';
 import '../features/expenses/data/expense_repository.dart';
 import '../features/income/data/income_repository.dart';
+import '../features/investments/data/investment_repository.dart';
 import '../features/people/data/people_repository.dart';
 import '../features/purchases/data/purchase_repository.dart';
 import '../features/savings/data/savings_repository.dart';
@@ -142,4 +143,25 @@ Future<void> seedDemoData(AppDatabase db) async {
   final sara = await people.add(name: 'سارة', group: PersonGroup.purchase);
   await purchases.add(personId: sara.id, item: 'حقيبة مدرسة', amount: 25000, currency: AppCurrency.iqd);
   await purchases.add(personId: sara.id, item: 'سماعات', amount: 1500, currency: AppCurrency.usd);
+
+  final inv = InvestmentRepository(db);
+  final types = await inv.watchTypes().first;
+  String typeOf(String key) => types.firstWhere((t) => t.builtInKey == key).id;
+  await inv.add(
+    typeId: typeOf('gold'),
+    amount: 950000,
+    currency: AppCurrency.iqd,
+    source: FundSource.vault,
+    quantity: 10,
+    date: now.subtract(const Duration(days: 20)),
+    note: 'سبيكة ١٠ غرام',
+  );
+  await inv.add(
+    typeId: typeOf('silver'),
+    amount: 15000,
+    currency: AppCurrency.usd,
+    source: FundSource.none,
+    quantity: 100,
+    date: now.subtract(const Duration(days: 9)),
+  );
 }

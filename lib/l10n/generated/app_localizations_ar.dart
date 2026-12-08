@@ -106,7 +106,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleted => 'تم الحذف';
 
   @override
-  String get pickCategoryToSave => 'اختر الصنف ليُحفظ المصروف مباشرةً';
+  String get pickCategoryToSave => 'أدخل المبلغ واختر الصنف';
 
   @override
   String get enterAmountFirst => 'أدخل المبلغ أولاً';
@@ -542,6 +542,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thisMonth => 'هذا الشهر';
+
+  @override
+  String get deleteInvestmentConfirm => 'هل تريد حذف هذا الاستثمار؟';
+
+  @override
+  String get investmentSaved => 'تم حفظ الاستثمار';
+
+  @override
+  String get byType => 'حسب النوع';
+
+  @override
+  String get records => 'السجل';
+
+  @override
+  String get debtsAndInvestments => 'ديون واستثمارات';
 
   @override
   String get fontLabel => 'الخط';

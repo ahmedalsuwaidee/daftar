@@ -106,15 +106,50 @@ class InitialAvatar extends StatelessWidget {
 Future<bool> confirmDialog(BuildContext context, {required String message, String? confirmLabel}) =>
     confirmAlert(context, message: message, confirmLabel: confirmLabel);
 
+const kUndoDuration = Duration(seconds: 5);
+
+/// "Saved · Undo" bar that hides itself after five seconds, with a small
+/// countdown ring so it's clear it will go away.
 void showUndoSnack(BuildContext context, String message, VoidCallback onUndo) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: _UndoContent(message: message),
       behavior: SnackBarBehavior.floating,
+      duration: kUndoDuration,
+      // An action normally keeps the bar until dismissed; we want it to go.
+      persist: false,
+      dismissDirection: DismissDirection.horizontal,
       action: SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
     ),
+  );
+}
+
+class _UndoContent extends StatelessWidget {
+  const _UndoContent({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: 1, end: 0),
+        duration: kUndoDuration,
+        builder: (context, v, _) => SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            value: v,
+            strokeWidth: 2.4,
+            color: Colors.white,
+            backgroundColor: Colors.white24,
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis)),
+    ],
   );
 }
 

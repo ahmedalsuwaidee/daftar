@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleted => 'Deleted';
 
   @override
-  String get pickCategoryToSave => 'Pick a category to save';
+  String get pickCategoryToSave => 'Enter an amount and pick a category';
 
   @override
   String get enterAmountFirst => 'Enter the amount first';
@@ -542,6 +542,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisMonth => 'This month';
+
+  @override
+  String get deleteInvestmentConfirm => 'Delete this investment?';
+
+  @override
+  String get investmentSaved => 'Investment saved';
+
+  @override
+  String get byType => 'By type';
+
+  @override
+  String get records => 'History';
+
+  @override
+  String get debtsAndInvestments => 'Debts & investments';
 
   @override
   String get fontLabel => 'Font';

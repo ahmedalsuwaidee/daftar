@@ -18,6 +18,10 @@ import '../../settings/data/settings_repository.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../application/expense_providers.dart';
 import '../data/expense_repository.dart';
+import '../../../core/database/tables.dart';
+import '../../income/presentation/add_income_sheet.dart';
+import '../../investments/presentation/investment_sheet.dart';
+import '../../savings/presentation/savings_sheet.dart';
 import 'add_expense_sheet.dart';
 import 'all_expenses_screen.dart';
 import 'expense_tile.dart';
@@ -65,11 +69,12 @@ class HomeScreen extends ConsumerWidget {
         PageBody(
           children: [
             _SummaryCard(currency: currency),
+            const _QuickActions(),
             SectionHeader(l10n.quickAdd),
             _QuickAddStrip(currency: currency),
             SectionHeader(l10n.last7Days),
             AppCard(
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
+              padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
               child: WeekChart(currency: currency),
             ),
             SectionHeader(
@@ -145,7 +150,6 @@ class _SummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final p = context.palette;
     final t = Theme.of(context).textTheme;
     final month = YearMonth.now();
     final today = ref.watch(rangeExpensesProvider(DayRange.today())).value ?? const [];
@@ -160,80 +164,180 @@ class _SummaryCard extends ConsumerWidget {
     final hasSalary = balance != null && balance.income > 0;
     final used = hasSalary ? balance.usedRatio : 0.0;
     final ringColor = used > 1
-        ? AppColors.expense
+        ? const Color(0xFFFDA4AF)
         : used > 0.85
-        ? AppColors.warning
-        : AppColors.income;
+        ? const Color(0xFFFCD34D)
+        : const Color(0xFF6EE7B7);
+    const white = Colors.white;
+    final soft = white.withValues(alpha: 0.75);
+    final hour = DateTime.now().hour;
 
-    return AppCard(
-      padding: const EdgeInsets.all(18),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: AppColors.heroGradient,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.heroGradient.first.withValues(alpha: 0.35),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(CupertinoIcons.calendar, size: 16, color: p.secondaryLabel),
-              const SizedBox(width: 6),
-              Text(formatYearMonth(month, context.langCode), style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
+              Text(
+                hour < 12 ? '☀️  ${l10n.goodMorning}' : '🌙  ${l10n.goodEvening}',
+                style: t.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(formatYearMonth(month, context.langCode), style: t.bodySmall?.copyWith(color: white)),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.todaySpending, style: t.bodyMedium?.copyWith(color: p.secondaryLabel)),
+                    Text(l10n.todaySpending, style: t.bodyMedium?.copyWith(color: soft)),
+                    const SizedBox(height: 2),
                     _AnimatedMoney(
                       key: const Key('todayTotal'),
                       minor: todayT.of(currency),
                       currency: currency,
-                      style: t.displayMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      style: t.displayMedium!.copyWith(
+                        color: white,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                     if (todayT.of(other) != 0)
                       Text(
                         '+ ${formatMoney(todayT.of(other), other, l10n)}',
-                        style: t.bodyMedium?.copyWith(color: p.secondaryLabel, fontWeight: FontWeight.w600),
+                        style: t.bodyMedium?.copyWith(color: soft, fontWeight: FontWeight.w600),
                       ),
                   ],
                 ),
               ),
-              if (hasSalary) _Ring(value: used, color: ringColor, label: '${(used * 100).clamp(0, 999).round()}%'),
+              if (hasSalary)
+                _Ring(
+                  value: used,
+                  color: ringColor,
+                  track: white.withValues(alpha: 0.18),
+                  label: '${(used * 100).clamp(0, 999).round()}%',
+                  caption: l10n.budgetUsed,
+                ),
             ],
           ),
-          const SizedBox(height: 14),
-          Container(height: 0.5, color: p.separator),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Stat(
-                  label: l10n.monthSpending,
-                  value: formatMoney(monthT.of(currency), currency, l10n),
-                  color: AppColors.expense,
-                  extra: monthT.of(other) != 0 ? '+ ${formatMoney(monthT.of(other), other, l10n)}' : null,
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: white.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(16)),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Stat(
+                      icon: CupertinoIcons.arrow_up_right,
+                      label: l10n.monthSpending,
+                      value: formatMoney(monthT.of(currency), currency, l10n),
+                      extra: monthT.of(other) != 0 ? '+ ${formatMoney(monthT.of(other), other, l10n)}' : null,
+                    ),
+                  ),
+                  if (hasSalary) ...[
+                    VerticalDivider(width: 20, thickness: 0.6, color: white.withValues(alpha: 0.25)),
+                    Expanded(
+                      child: _Stat(
+                        icon: CupertinoIcons.money_dollar_circle,
+                        label: l10n.remainingFromSalary,
+                        value: formatMoney(balance.remaining, currency, l10n),
+                        warn: balance.remaining < 0,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Round shortcut buttons under the summary card.
+class _QuickActions extends ConsumerWidget {
+  const _QuickActions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final actions = [
+      (CupertinoIcons.cart_fill, l10n.actionExpense, AppColors.expense, () => addExpenseFlow(context, ref)),
+      (
+        CupertinoIcons.money_dollar_circle_fill,
+        l10n.actionSalary,
+        AppColors.income,
+        () => showIncomeSheet(context, month: YearMonth.now()),
+      ),
+      (
+        CupertinoIcons.lock_shield_fill,
+        l10n.actionSave,
+        AppColors.savings,
+        () => showSavingsSheet(context, SavingsType.deposit),
+      ),
+      (CupertinoIcons.chart_bar_alt_fill, l10n.actionInvest, AppColors.invest, () => showInvestmentSheet(context)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Row(
+        children: [
+          for (final (icon, label, color, onTap) in actions)
+            Expanded(
+              child: Pressable(
+                key: Key('quickAction_$label'),
+                onTap: onTap,
+                scale: 0.9,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: cardDecoration(context, radius: 18),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: color, size: 22),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  ],
                 ),
               ),
-              if (hasSalary) ...[
-                Container(
-                  width: 0.5,
-                  height: 40,
-                  color: p.separator,
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                Expanded(
-                  child: _Stat(
-                    label: l10n.remainingFromSalary,
-                    value: formatMoney(balance.remaining, currency, l10n),
-                    color: balance.remaining < 0 ? AppColors.expense : AppColors.income,
-                  ),
-                ),
-              ],
-            ],
-          ),
+            ),
         ],
       ),
     );
@@ -242,10 +346,18 @@ class _SummaryCard extends ConsumerWidget {
 
 /// Activity-style ring showing how much of the salary is used.
 class _Ring extends StatelessWidget {
-  const _Ring({required this.value, required this.color, required this.label});
+  const _Ring({
+    required this.value,
+    required this.color,
+    required this.track,
+    required this.label,
+    required this.caption,
+  });
   final double value;
   final Color color;
+  final Color track;
   final String label;
+  final String caption;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -253,15 +365,25 @@ class _Ring extends StatelessWidget {
     duration: const Duration(milliseconds: 900),
     curve: Curves.easeOutCubic,
     builder: (context, v, _) => SizedBox(
-      width: 74,
-      height: 74,
+      width: 84,
+      height: 84,
       child: CustomPaint(
-        painter: _RingPainter(v, color, context.palette.fill),
+        painter: _RingPainter(v, color, track),
         child: Center(
-          child: Text(
-            label,
-            textDirection: TextDirection.ltr,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                textDirection: TextDirection.ltr,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700, height: 1.1),
+              ),
+              Text(
+                caption,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white70, height: 1.1),
+              ),
+            ],
           ),
         ),
       ),
@@ -308,31 +430,28 @@ class _RingPainter extends CustomPainter {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, required this.color, this.extra});
+  const _Stat({required this.icon, required this.label, required this.value, this.extra, this.warn = false});
+  final IconData icon;
   final String label;
   final String value;
-  final Color color;
   final String? extra;
+  final bool warn;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final p = context.palette;
+    final soft = Colors.white.withValues(alpha: 0.75);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 6),
+            Icon(icon, size: 13, color: soft),
+            const SizedBox(width: 5),
             Expanded(
               child: Text(
                 label,
-                style: t.bodySmall?.copyWith(color: p.secondaryLabel),
+                style: t.bodySmall?.copyWith(color: soft),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -343,9 +462,15 @@ class _Stat extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
-          child: Text(value, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(
+            value,
+            style: t.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: warn ? const Color(0xFFFDA4AF) : Colors.white,
+            ),
+          ),
         ),
-        if (extra != null) Text(extra!, style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
+        if (extra != null) Text(extra!, style: t.bodySmall?.copyWith(color: soft)),
       ],
     );
   }
@@ -396,7 +521,7 @@ class _QuickAddStrip extends ConsumerWidget {
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22)),
+              decoration: cardDecoration(context, radius: 22),
               child: Text(
                 currency == AppCurrency.usd ? '\$${formatMajor(a)}' : formatCompact(a, context.langCode),
                 style: t.bodyLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),

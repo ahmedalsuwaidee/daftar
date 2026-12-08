@@ -284,7 +284,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickCategoryToSave.
   ///
   /// In ar, this message translates to:
-  /// **'اختر الصنف ليُحفظ المصروف مباشرةً'**
+  /// **'أدخل المبلغ واختر الصنف'**
   String get pickCategoryToSave;
 
   /// No description provided for @enterAmountFirst.
@@ -1156,6 +1156,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا الشهر'**
   String get thisMonth;
+
+  /// No description provided for @deleteInvestmentConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف هذا الاستثمار؟'**
+  String get deleteInvestmentConfirm;
+
+  /// No description provided for @investmentSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الاستثمار'**
+  String get investmentSaved;
+
+  /// No description provided for @byType.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النوع'**
+  String get byType;
+
+  /// No description provided for @records.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get records;
+
+  /// No description provided for @debtsAndInvestments.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون واستثمارات'**
+  String get debtsAndInvestments;
 
   /// No description provided for @fontLabel.
   ///

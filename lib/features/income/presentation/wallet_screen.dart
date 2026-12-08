@@ -6,6 +6,8 @@ import '../../../core/database/tables.dart';
 import '../../../core/providers/selected_month.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/ios.dart';
+import '../../investments/presentation/investment_sheet.dart';
+import '../../investments/presentation/investments_tab.dart';
 import '../../savings/presentation/savings_sheet.dart';
 import '../../savings/presentation/savings_tab.dart';
 import 'add_income_sheet.dart';
@@ -32,10 +34,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         key: const Key('walletAdd'),
         icon: CupertinoIcons.add,
         filled: true,
-        tooltip: salaries ? l10n.addSalary : l10n.deposit,
-        onTap: () => salaries
-            ? showIncomeSheet(context, month: ref.read(selectedMonthProvider))
-            : showSavingsSheet(context, SavingsType.deposit),
+        tooltip: switch (_segment) {
+          0 => l10n.addSalary,
+          1 => l10n.deposit,
+          _ => l10n.addInvestment,
+        },
+        onTap: () => switch (_segment) {
+          0 => showIncomeSheet(context, month: ref.read(selectedMonthProvider)),
+          1 => showSavingsSheet(context, SavingsType.deposit),
+          _ => showInvestmentSheet(context),
+        },
       ),
       bottomPadding: salaries ? 96 : 32,
       floatingActionButton: salaries
@@ -53,7 +61,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               width: double.infinity,
               child: Segmented<int>(
                 value: _segment,
-                items: {0: l10n.salaries, 1: l10n.savingsVault},
+                items: {0: l10n.salaries, 1: l10n.savingsVault, 2: l10n.investments},
                 onChanged: (v) => setState(() => _segment = v),
               ),
             ),
@@ -69,7 +77,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   ?current,
                 ],
               ),
-              child: salaries ? const SalariesTab(key: ValueKey('sal')) : const SavingsTab(key: ValueKey('sav')),
+              child: switch (_segment) {
+                0 => const SalariesTab(key: ValueKey('sal')),
+                1 => const SavingsTab(key: ValueKey('sav')),
+                _ => const InvestmentsTab(key: ValueKey('inv')),
+              },
             ),
           ],
         ),

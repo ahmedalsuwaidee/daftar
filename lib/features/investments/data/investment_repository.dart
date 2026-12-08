@@ -54,6 +54,7 @@ class InvestmentRepository {
     InvestmentTypeRow t, {
     required String name,
     required String emoji,
+    int? color,
     String? unit,
     required String displayedName,
   }) {
@@ -63,6 +64,7 @@ class InvestmentRepository {
         name: Value(renamed ? name.trim() : t.name),
         builtInKey: renamed ? const Value(null) : const Value.absent(),
         emoji: Value(emoji),
+        color: color == null ? const Value.absent() : Value(color),
         unit: Value(unit?.trim().isEmpty ?? true ? null : unit!.trim()),
         updatedAt: Value(DateTime.now()),
       ),

@@ -94,11 +94,11 @@ String formatMajor(num major) => major == major.roundToDouble() ? _intFmt.format
 /// Compact form for chips/axes: 25000 -> 25K / 25 ألف.
 String formatCompact(num major, String lang) {
   if (major >= 1000000) {
-    final v = formatMajor(major / 1000000);
+    final v = formatMajor((major / 100000).round() / 10);
     return lang == 'ar' ? '$v مليون' : '${v}M';
   }
   if (major >= 1000) {
-    final v = formatMajor(major / 1000);
+    final v = formatMajor((major / 100).round() / 10);
     return lang == 'ar' ? '$v ألف' : '${v}K';
   }
   return formatMajor(major);

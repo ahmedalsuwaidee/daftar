@@ -149,6 +149,7 @@ class _BalanceCard extends StatelessWidget {
                   children: [
                     _flex(b.expenses, total, AppColors.expense),
                     _flex(b.toSavings, total, AppColors.savings),
+                    _flex(-b.otherFlows, total, AppColors.invest),
                     _flex(b.remaining, total, remainingColor.withValues(alpha: 0.35)),
                   ],
                 ),
@@ -158,6 +159,8 @@ class _BalanceCard extends StatelessWidget {
           row(l10n.income, b.income, AppColors.income, sign: b.income > 0 ? '+' : ''),
           row(l10n.expenses, b.expenses, AppColors.expense, sign: b.expenses > 0 ? '-' : ''),
           row(l10n.savedToVault, b.toSavings, AppColors.savings, sign: b.toSavings > 0 ? '-' : ''),
+          if (b.otherFlows != 0)
+            row(l10n.debtsAndInvestments, b.otherFlows.abs(), AppColors.invest, sign: b.otherFlows > 0 ? '+' : '-'),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Container(height: 0.5, color: p.separator),

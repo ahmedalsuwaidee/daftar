@@ -124,10 +124,19 @@ class ExpenseTile extends ConsumerWidget {
           onTap: actions.edit,
           onLongPress: actions.menu,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 16, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 16, 11),
             child: Row(
               children: [
-                EmojiAvatar(emoji: c.emoji, color: c.colorValue, size: 38),
+                Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: c.colorValue.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Text(c.emoji, style: const TextStyle(fontSize: 21)),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -217,16 +226,16 @@ class ExpenseList extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return SlidableAutoCloseBehavior(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: ColoredBox(
-          color: p.card,
+      child: DecoratedBox(
+        decoration: cardDecoration(context),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
           child: Column(
             children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 64),
+                    padding: const EdgeInsetsDirectional.only(start: 70),
                     child: Container(height: 0.5, color: p.separator),
                   ),
                 ExpenseTile(items[i], key: ValueKey(items[i].expense.id), showDate: showDate),
