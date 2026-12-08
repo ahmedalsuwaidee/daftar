@@ -4,6 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/models/currency.dart';
 import '../../../core/models/date_range.dart';
 import '../../../core/models/year_month.dart';
@@ -194,11 +196,20 @@ class _SummaryCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(
-                hour < 12 ? '☀️  ${l10n.goodMorning}' : '🌙  ${l10n.goodEvening}',
-                style: t.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      emojiSpan(hour < 12 ? '☀️' : '🌙', 20),
+                      TextSpan(text: '  ${hour < 12 ? l10n.goodMorning : l10n.goodEvening}'),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(

@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/tables.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,7 +87,7 @@ class InvestmentsTab extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Text('📈', style: TextStyle(fontSize: 44)),
+              const AppEmoji('📈', size: 46),
             ],
           ),
         ),
@@ -141,7 +143,7 @@ class InvestmentsTab extends ConsumerWidget {
                               color: ty.colorValue.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(11),
                             ),
-                            child: Text(ty.emoji, style: const TextStyle(fontSize: 18)),
+                            child: AppEmoji(ty.emoji, size: 20),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -217,7 +219,7 @@ class InvestmentsTab extends ConsumerWidget {
                         color: i.type.colorValue.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: Text(i.type.emoji, style: const TextStyle(fontSize: 21)),
+                      child: AppEmoji(i.type.emoji, size: 23),
                     ),
                     title: [
                       investmentTypeName(i.type, l10n),

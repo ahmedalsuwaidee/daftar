@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSw
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -223,11 +225,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             InsetSection(
               children: [
-                SectionRow(
-                  leading: const Text('📒', style: TextStyle(fontSize: 26)),
-                  title: l10n.about,
-                  subtitle: l10n.aboutText,
-                ),
+                SectionRow(leading: const AppEmoji('📒', size: 28), title: l10n.about, subtitle: l10n.aboutText),
                 SectionRow(
                   icon: CupertinoIcons.info_circle_fill,
                   iconColor: const Color(0xFF8E8E93),

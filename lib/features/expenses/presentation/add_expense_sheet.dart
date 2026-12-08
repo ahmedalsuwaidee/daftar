@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -185,8 +187,13 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                       Text(l10n.chooseCategory, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       if (selected != null)
-                        Text(
-                          '${selected.emoji} ${categoryName(selected, l10n)}',
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              emojiSpan(selected.emoji, 18),
+                              TextSpan(text: ' ${categoryName(selected, l10n)}'),
+                            ],
+                          ),
                           style: t.bodySmall?.copyWith(color: selected.colorValue, fontWeight: FontWeight.w700),
                         ),
                     ],
@@ -331,7 +338,7 @@ class _CategoryTile extends StatelessWidget {
                 color: color.withValues(alpha: selected ? 0.28 : 0.14),
                 border: Border.all(color: selected ? color : Colors.transparent, width: 2),
               ),
-              child: Text(emoji, style: TextStyle(fontSize: 21, color: emoji == '+' ? color : null)),
+              child: AppEmoji(emoji, size: 23, color: emoji == '+' ? color : null),
             ),
           ),
           const SizedBox(height: 4),

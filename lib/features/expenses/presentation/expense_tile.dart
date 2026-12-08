@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
@@ -135,7 +137,7 @@ class ExpenseTile extends ConsumerWidget {
                     color: c.colorValue.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Text(c.emoji, style: const TextStyle(fontSize: 21)),
+                  child: AppEmoji(c.emoji, size: 23),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

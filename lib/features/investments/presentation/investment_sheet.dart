@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -313,7 +315,7 @@ class _TypeChip extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(emoji, style: TextStyle(fontSize: 26, color: emoji == '+' ? color : null)),
+              AppEmoji(emoji, size: 28, color: emoji == '+' ? color : null),
               const SizedBox(height: 4),
               Text(
                 label,

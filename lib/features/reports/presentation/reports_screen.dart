@@ -3,6 +3,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/models/currency.dart';
 import '../../../core/models/year_month.dart';
 import '../../../core/providers/selected_month.dart';
@@ -265,9 +267,11 @@ class _CategoryPieState extends State<_CategoryPie> {
                         value: slices[i].amount.toDouble(),
                         color: slices[i].category.colorValue,
                         radius: i == _touched ? 46 : 36,
-                        title: slices[i].amount / total >= 0.08 ? slices[i].category.emoji : '',
-                        titleStyle: const TextStyle(fontSize: 18),
-                        titlePositionPercentageOffset: 0.55,
+                        title: '',
+                        badgeWidget: slices[i].amount / total >= 0.08
+                            ? AppEmoji(slices[i].category.emoji, size: 22)
+                            : null,
+                        badgePositionPercentageOffset: 0.55,
                       ),
                   ],
                 ),

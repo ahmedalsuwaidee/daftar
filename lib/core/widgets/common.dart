@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'emoji.dart';
+
 import '../theme/app_theme.dart';
 import '../utils/l10n_ext.dart';
 import 'ios.dart';
@@ -18,7 +20,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 48)),
+          AppEmoji(emoji, size: 50),
           const SizedBox(height: 12),
           Text(title, style: t.titleMedium, textAlign: TextAlign.center),
           if (subtitle != null) ...[
@@ -68,7 +70,7 @@ class EmojiAvatar extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
-    child: Text(emoji, style: TextStyle(fontSize: size * 0.48)),
+    child: AppEmoji(emoji, size: size * 0.58),
   );
 }
 

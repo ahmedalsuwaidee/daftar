@@ -3,6 +3,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/utils/formatters.dart';
@@ -107,7 +109,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
                         color: color.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Text(debtTypeEmoji(widget.type), style: const TextStyle(fontSize: 22)),
+                      child: AppEmoji(debtTypeEmoji(widget.type), size: 24),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

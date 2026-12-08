@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -94,7 +96,7 @@ class DebtPersonScreen extends ConsumerWidget {
                               color: debtTypeColor(type).withValues(alpha: 0.13),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Text(debtTypeEmoji(type), style: const TextStyle(fontSize: 20)),
+                            child: AppEmoji(debtTypeEmoji(type), size: 22),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -150,7 +152,7 @@ class DebtPersonScreen extends ConsumerWidget {
                             color: debtTypeColor(r.type).withValues(alpha: 0.13),
                             borderRadius: BorderRadius.circular(13),
                           ),
-                          child: Text(debtTypeEmoji(r.type), style: const TextStyle(fontSize: 20)),
+                          child: AppEmoji(debtTypeEmoji(r.type), size: 22),
                         ),
                         title: debtTypeLabel(r.type, l10n),
                         subtitle: [

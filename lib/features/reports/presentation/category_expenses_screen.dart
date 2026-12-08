@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/models/year_month.dart';
@@ -62,7 +64,7 @@ class CategoryExpensesScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Text(category.emoji, style: const TextStyle(fontSize: 44)),
+                  AppEmoji(category.emoji, size: 46),
                 ],
               ),
             ),

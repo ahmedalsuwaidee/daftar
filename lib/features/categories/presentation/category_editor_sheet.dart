@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
@@ -131,7 +133,7 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
                       borderRadius: BorderRadius.circular(10),
                       color: _emoji.text == e ? Color(_color).withValues(alpha: 0.2) : null,
                     ),
-                    child: Text(e, style: const TextStyle(fontSize: 24)),
+                    child: AppEmoji(e, size: 26),
                   ),
                 ),
             ],

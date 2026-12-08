@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/l10n_ext.dart';
@@ -115,7 +117,7 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
                     color: Color(_color).withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Text(_emojiValue, style: const TextStyle(fontSize: 30)),
+                  child: AppEmoji(_emojiValue, size: 32),
                 ),
               ),
               const SizedBox(width: 12),
@@ -177,7 +179,7 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
                       borderRadius: BorderRadius.circular(12),
                       color: _emoji.text == e ? Color(_color).withValues(alpha: 0.22) : p.fill,
                     ),
-                    child: Text(e, style: const TextStyle(fontSize: 23)),
+                    child: AppEmoji(e, size: 26),
                   ),
                 ),
             ],

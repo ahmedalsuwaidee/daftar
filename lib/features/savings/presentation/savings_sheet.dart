@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -79,7 +81,8 @@ class _SavingsSheetState extends ConsumerState<SavingsSheet> {
         children: [
           Row(
             children: [
-              Text(_isDeposit ? '📥 ' : '📤 ', style: const TextStyle(fontSize: 22)),
+              AppEmoji(_isDeposit ? '📥' : '📤', size: 26),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   _isDeposit ? l10n.deposit : l10n.withdraw,

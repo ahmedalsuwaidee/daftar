@@ -3,6 +3,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/emoji.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
@@ -100,7 +102,7 @@ class SavingsTab extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Text('🏦', style: TextStyle(fontSize: 44)),
+              const AppEmoji('🏦', size: 46),
             ],
           ),
         ),
@@ -191,7 +193,7 @@ class _Badge extends StatelessWidget {
     height: 42,
     alignment: Alignment.center,
     decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(13)),
-    child: Text(emoji, style: const TextStyle(fontSize: 20)),
+    child: AppEmoji(emoji, size: 22),
   );
 }
 

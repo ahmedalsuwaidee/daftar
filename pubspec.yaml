@@ -76,6 +76,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    - assets/emoji/
 
   # App fonts (Arabic + Latin), selectable in Settings; Readex Pro is the default.
   # Noto Sans / emoji subsets are web-only fallbacks (no font CDN in previews).
