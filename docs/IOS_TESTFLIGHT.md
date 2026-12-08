@@ -11,12 +11,12 @@
 
 ## 2. معرّف التطبيق (Bundle ID)
 1. في https://developer.apple.com/account/resources/identifiers اضغط **+** ← **App IDs** ← **App**.
-2. اكتب الوصف `Daftar` والمعرّف بصيغة **Explicit**، مثلاً `com.اسمك.daftar` (بأحرف إنكليزية، ويجب أن يكون فريداً عالمياً).
+2. اكتب الوصف `Hassala` والمعرّف بصيغة **Explicit**، مثلاً `com.اسمك.hassala` (بأحرف إنكليزية، ويجب أن يكون فريداً عالمياً).
 3. في GitHub: **Settings ← Secrets and variables ← Actions ← Variables** أضف متغيراً باسم `IOS_BUNDLE_ID` وقيمته المعرّف نفسه.
 
 ## 3. سجل التطبيق في App Store Connect
 1. في https://appstoreconnect.apple.com ← **Apps** ← **+** ← **New App**.
-2. المنصة iOS، الاسم مثلاً «دفتر - مصاريفي» (يجب أن يكون غير مستخدم في المتجر)، اللغة الأساسية العربية، واختر الـ Bundle ID من الخطوة 2، و SKU أي نص مثل `daftar`.
+2. المنصة iOS، الاسم مثلاً «حصّالة - مصاريفي» (يجب أن يكون غير مستخدم في المتجر)، اللغة الأساسية العربية، واختر الـ Bundle ID من الخطوة 2، و SKU أي نص مثل `hassala`.
 
 ## 4. مفتاح App Store Connect API
 1. App Store Connect ← **Users and Access** ← **Integrations** ← **App Store Connect API** ← **Team Keys** ← **+**.
