@@ -87,6 +87,10 @@ enum DebtType {
   final int sign;
 }
 
+/// Where money of a debt or investment comes from / goes to.
+/// `none` keeps it outside the salary and the savings box.
+enum FundSource { none, vault, salary }
+
 @DataClassName('DebtRow')
 class DebtEntries extends Table with SyncColumns {
   TextColumn get personId => text().references(People, #id, onDelete: KeyAction.cascade)();
@@ -95,6 +99,10 @@ class DebtEntries extends Table with SyncColumns {
   TextColumn get currency => textEnum<AppCurrency>()();
   DateTimeColumn get date => dateTime()();
   TextColumn get note => text().nullable()();
+
+  /// Money I hand over (lent, iRepaid) leaves this source; money I receive
+  /// (borrowed, theyRepaid) goes into it. Added in schema v2.
+  TextColumn get source => textEnum<FundSource>().withDefault(const Constant('none'))();
 }
 
 @DataClassName('PurchaseRow')
@@ -103,6 +111,33 @@ class Purchases extends Table with SyncColumns {
   TextColumn get item => text().withLength(min: 1, max: 80)();
   IntColumn get amount => integer()();
   TextColumn get currency => textEnum<AppCurrency>()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get note => text().nullable()();
+}
+
+@DataClassName('InvestmentTypeRow')
+class InvestmentTypes extends Table with SyncColumns {
+  /// Non-null for built-in types (gold, silver, ...), translated in the UI.
+  TextColumn get builtInKey => text().nullable()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  TextColumn get emoji => text().withDefault(const Constant('💼'))();
+  IntColumn get color => integer().withDefault(const Constant(0xFFF59E0B))();
+
+  /// Unit of quantity, e.g. "غرام" for gold (optional).
+  TextColumn get unit => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+}
+
+@DataClassName('InvestmentRow')
+class Investments extends Table with SyncColumns {
+  TextColumn get typeId => text().references(InvestmentTypes, #id)();
+  IntColumn get amount => integer()();
+  TextColumn get currency => textEnum<AppCurrency>()();
+
+  /// Optional quantity (grams of gold, number of shares...).
+  RealColumn get quantity => real().nullable()();
+  TextColumn get source => textEnum<FundSource>().withDefault(const Constant('none'))();
   DateTimeColumn get date => dateTime()();
   TextColumn get note => text().nullable()();
 }

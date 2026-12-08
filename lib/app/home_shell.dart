@@ -24,6 +24,9 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   late int _index = widget.initialIndex;
+  // Tabs are built the first time they are opened, so startup only pays for
+  // the first one; afterwards they stay alive to keep their scroll position.
+  late final Set<int> _visited = {_index};
 
   static const _pages = <Widget>[HomeScreen(), ReportsScreen(), WalletScreen(), DebtsScreen(), PurchasesScreen()];
 
@@ -50,7 +53,13 @@ class _HomeShellState extends State<HomeShell> {
               padding: pad,
               viewPadding: mq.viewPadding.copyWith(bottom: pad.bottom),
             ),
-            child: IndexedStack(index: _index, children: _pages),
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (var i = 0; i < _pages.length; i++)
+                  TickerMode(enabled: i == _index, child: _visited.contains(i) ? _pages[i] : const SizedBox.shrink()),
+              ],
+            ),
           );
         },
       ),
@@ -60,7 +69,10 @@ class _HomeShellState extends State<HomeShell> {
         onTap: (i) {
           if (i == _index) return;
           HapticFeedback.selectionClick();
-          setState(() => _index = i);
+          setState(() {
+            _index = i;
+            _visited.add(i);
+          });
         },
       ),
     );

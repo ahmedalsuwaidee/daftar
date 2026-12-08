@@ -10,7 +10,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'دفتر';
+  String get appTitle => 'حصّالة';
 
   @override
   String get navHome => 'الرئيسية';
@@ -19,7 +19,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navReports => 'التقارير';
 
   @override
-  String get navWallet => 'الراتب';
+  String get navWallet => 'المحفظة';
 
   @override
   String get navDebts => 'الديون';
@@ -370,7 +370,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'حول التطبيق';
 
   @override
-  String get aboutText => 'دفتر — تتبّع مصاريفك اليومية بسهولة.';
+  String get aboutText => 'حصّالة — مصاريفك وادخارك واستثماراتك في مكان واحد.';
 
   @override
   String get required => 'مطلوب';
@@ -395,6 +395,171 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudSync => 'المزامنة السحابية';
+
+  @override
+  String get splashTagline => 'مصاريفك · ادخارك · استثماراتك';
+
+  @override
+  String get goodMorning => 'صباح الخير';
+
+  @override
+  String get goodEvening => 'مساء الخير';
+
+  @override
+  String get investments => 'الاستثمار';
+
+  @override
+  String get addInvestment => 'استثمار جديد';
+
+  @override
+  String get editInvestment => 'تعديل الاستثمار';
+
+  @override
+  String get investmentType => 'نوع الاستثمار';
+
+  @override
+  String get addInvestmentType => 'نوع جديد';
+
+  @override
+  String get editInvestmentType => 'تعديل النوع';
+
+  @override
+  String get typeName => 'اسم النوع';
+
+  @override
+  String get quantityOptional => 'الكمية (اختياري)';
+
+  @override
+  String get unitOptional => 'الوحدة، مثل غرام (اختياري)';
+
+  @override
+  String get noInvestments => 'لا توجد استثمارات بعد';
+
+  @override
+  String get noInvestmentsHint => 'سجّل الذهب والفضة وغيرها، وحدّد هل المبلغ من القاصة أو من الراتب.';
+
+  @override
+  String get totalInvested => 'مجموع الاستثمارات';
+
+  @override
+  String get deleteInvestmentTypeConfirm => 'هل تريد حذف هذا النوع؟ إذا كانت عليه استثمارات سيُخفى فقط.';
+
+  @override
+  String get invGold => 'ذهب';
+
+  @override
+  String get invSilver => 'فضة';
+
+  @override
+  String get invDollar => 'دولار';
+
+  @override
+  String get invStocks => 'أسهم';
+
+  @override
+  String get invCrypto => 'عملات رقمية';
+
+  @override
+  String get invRealestate => 'عقار';
+
+  @override
+  String get invBusiness => 'مشروع';
+
+  @override
+  String get fundSource => 'من أين المبلغ؟';
+
+  @override
+  String get fundDestination => 'أين يذهب المبلغ؟';
+
+  @override
+  String get sourceNone => 'لا شيء';
+
+  @override
+  String get sourceVault => 'القاصة';
+
+  @override
+  String get sourceSalary => 'الراتب';
+
+  @override
+  String get fromVault => 'من القاصة';
+
+  @override
+  String get toVault => 'إلى القاصة';
+
+  @override
+  String get sourceNoneHint => 'لن يؤثر على الراتب ولا على القاصة.';
+
+  @override
+  String get sourceVaultOutHint => 'سيُخصم المبلغ من رصيد القاصة.';
+
+  @override
+  String get sourceSalaryOutHint => 'سيُخصم المبلغ من متبقي راتب هذا الشهر.';
+
+  @override
+  String get sourceVaultInHint => 'سيُضاف المبلغ إلى رصيد القاصة.';
+
+  @override
+  String get sourceSalaryInHint => 'سيُضاف المبلغ إلى متبقي راتب هذا الشهر.';
+
+  @override
+  String get whatsapp => 'واتساب';
+
+  @override
+  String get cannotOpen => 'تعذّر فتح التطبيق';
+
+  @override
+  String get debtLentDesc => 'أعطيته مبلغاً ديناً';
+
+  @override
+  String get debtBorrowedDesc => 'أخذت منه مبلغاً ديناً';
+
+  @override
+  String get debtTheyRepaidDesc => 'أرجع لي جزءاً من الدين';
+
+  @override
+  String get debtIRepaidDesc => 'أرجعت له جزءاً من الدين';
+
+  @override
+  String get netDebts => 'صافي الديون';
+
+  @override
+  String get chooseCategory => 'اختر الصنف';
+
+  @override
+  String get confirmAdd => 'إضافة';
+
+  @override
+  String get tapCategoryHint => 'اضغط على أي صنف لعرض مصاريفه وتعديلها أو حذفها.';
+
+  @override
+  String get monthExpenses => 'مصاريف الشهر';
+
+  @override
+  String get cumulativeSpending => 'الصرف خلال الشهر';
+
+  @override
+  String get lastMonth => 'الشهر الماضي';
+
+  @override
+  String get thisMonth => 'هذا الشهر';
+
+  @override
+  String get fontLabel => 'الخط';
+
+  @override
+  String get actionExpense => 'مصروف';
+
+  @override
+  String get actionSalary => 'راتب';
+
+  @override
+  String get actionSave => 'ادخار';
+
+  @override
+  String get actionInvest => 'استثمار';
+
+  @override
+  String get budgetUsed => 'من الراتب';
 
   @override
   String get repeatExpense => 'تكرار اليوم';
@@ -430,10 +595,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unlock => 'فتح القفل';
 
   @override
-  String get lockedTitle => 'دفتر مقفل';
+  String get lockedTitle => 'حصّالة مقفلة';
 
   @override
-  String get unlockReason => 'افتح دفتر للمتابعة';
+  String get unlockReason => 'افتح حصّالة للمتابعة';
 
   @override
   String get biometricUnavailable =>
@@ -461,7 +626,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupImported => 'تمت استعادة البيانات بنجاح';
 
   @override
-  String get backupInvalid => 'الملف ليس نسخة احتياطية صالحة من دفتر';
+  String get backupInvalid => 'الملف ليس نسخة احتياطية صالحة من حصّالة';
 
   @override
   String get dataSection => 'البيانات';

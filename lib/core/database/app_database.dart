@@ -10,7 +10,9 @@ export 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Categories, Expenses, Incomes, SavingsEntries, People, DebtEntries, Purchases])
+@DriftDatabase(
+  tables: [Categories, Expenses, Incomes, SavingsEntries, People, DebtEntries, Purchases, InvestmentTypes, Investments],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
@@ -23,19 +25,46 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _seedDefaultCategories();
+      await _seedInvestmentTypes();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(debtEntries, debtEntries.source);
+        await m.createTable(investmentTypes);
+        await m.createTable(investments);
+        await _seedInvestmentTypes();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
-    // Future schema changes go here (onUpgrade with stepByStep).
   );
+
+  Future<void> _seedInvestmentTypes() async {
+    await batch((b) {
+      for (var i = 0; i < defaultInvestmentTypes.length; i++) {
+        final t = defaultInvestmentTypes[i];
+        b.insert(
+          investmentTypes,
+          InvestmentTypesCompanion.insert(
+            builtInKey: Value(t.key),
+            name: t.arabicName,
+            emoji: Value(t.emoji),
+            color: Value(t.color),
+            unit: Value(t.unit),
+            sortOrder: Value(i),
+          ),
+        );
+      }
+    });
+  }
 
   Future<void> _seedDefaultCategories() async {
     await batch((b) {

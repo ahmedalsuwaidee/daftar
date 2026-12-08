@@ -1,23 +1,45 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder, CupertinoTextThemeData, CupertinoThemeData;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
-/// The app font (IBM Plex Sans Arabic). On the web, the emoji subset is a
-/// fallback because previews cannot reach a font CDN.
-const kFontFamily = 'Plex';
+/// Fonts the user can pick in Settings (all bundled, Arabic + Latin).
+enum AppFont {
+  readex('Readex', 'Readex Pro'),
+  cairo('Cairo', 'Cairo'),
+  tajawal('Tajawal', 'Tajawal'),
+  plex('Plex', 'IBM Plex');
+
+  const AppFont(this.family, this.label);
+  final String family;
+  final String label;
+
+  static AppFont fromName(String? n) => values.firstWhere((f) => f.name == n, orElse: () => readex);
+}
+
+/// On the web, the emoji subset is a fallback because previews cannot reach
+/// a font CDN.
 const kFontFallback = kIsWeb ? ['AppSans', 'AppEmoji'] : <String>[];
 
-/// iOS system colors (light / dark variants picked through [Palette]).
+/// Live background blur is cheap on iOS (Metal) but costly on many Android
+/// phones, so translucent bars are only blurred on Apple platforms.
+bool get kUseBlur =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
+
+/// Brand and semantic colors.
 class AppColors {
-  static const accent = Color(0xFF007AFF);
-  static const accentDark = Color(0xFF0A84FF);
-  static const income = Color(0xFF34C759);
-  static const expense = Color(0xFFFF3B30);
-  static const savings = Color(0xFF5856D6);
-  static const warning = Color(0xFFFF9500);
-  static const teal = Color(0xFF30B0C7);
-  static const pink = Color(0xFFFF2D55);
+  static const accent = Color(0xFF4F46E5);
+  static const accentDark = Color(0xFF8B8CF6);
+  static const income = Color(0xFF10B981);
+  static const expense = Color(0xFFF43F5E);
+  static const savings = Color(0xFF0EA5E9);
+  static const warning = Color(0xFFF59E0B);
+  static const invest = Color(0xFFEAB308);
+  static const teal = Color(0xFF14B8A6);
+  static const pink = Color(0xFFEC4899);
+
+  /// Hero card gradient (indigo → violet).
+  static const heroGradient = [Color(0xFF4338CA), Color(0xFF6D28D9)];
 }
 
 /// Surface colors that Material's scheme has no slot for (grouped
@@ -47,26 +69,26 @@ class Palette extends ThemeExtension<Palette> {
   final Color accent;
 
   static const light = Palette(
-    groupedBg: Color(0xFFF2F2F7),
+    groupedBg: Color(0xFFF4F5F9),
     card: Color(0xFFFFFFFF),
     cardRaised: Color(0xFFFFFFFF),
-    separator: Color(0x4A3C3C43),
-    label: Color(0xFF000000),
-    secondaryLabel: Color(0x993C3C43),
-    tertiaryLabel: Color(0x4D3C3C43),
-    fill: Color(0x1F767680),
+    separator: Color(0x1F0F172A),
+    label: Color(0xFF0F172A),
+    secondaryLabel: Color(0xFF64748B),
+    tertiaryLabel: Color(0xFFA0AABB),
+    fill: Color(0x140F172A),
     accent: AppColors.accent,
   );
 
   static const dark = Palette(
-    groupedBg: Color(0xFF000000),
-    card: Color(0xFF1C1C1E),
-    cardRaised: Color(0xFF2C2C2E),
-    separator: Color(0x99545458),
-    label: Color(0xFFFFFFFF),
-    secondaryLabel: Color(0x99EBEBF5),
-    tertiaryLabel: Color(0x4DEBEBF5),
-    fill: Color(0x3D767680),
+    groupedBg: Color(0xFF0B0B12),
+    card: Color(0xFF17171F),
+    cardRaised: Color(0xFF22222C),
+    separator: Color(0x26FFFFFF),
+    label: Color(0xFFF8FAFC),
+    secondaryLabel: Color(0xFF94A3B8),
+    tertiaryLabel: Color(0xFF5B6475),
+    fill: Color(0x1FFFFFFF),
     accent: AppColors.accentDark,
   );
 
@@ -108,12 +130,12 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 class AppTheme {
-  static ThemeData light() => _build(Brightness.light);
-  static ThemeData dark() => _build(Brightness.dark);
+  static ThemeData light([AppFont font = AppFont.readex]) => _build(Brightness.light, font);
+  static ThemeData dark([AppFont font = AppFont.readex]) => _build(Brightness.dark, font);
 
-  static TextTheme _textTheme(Color label) {
-    TextStyle s(double size, FontWeight w, {double height = 1.3, double ls = 0}) => TextStyle(
-      fontFamily: kFontFamily,
+  static TextTheme _textTheme(Color label, String family) {
+    TextStyle s(double size, FontWeight w, {double height = 1.35, double ls = 0}) => TextStyle(
+      fontFamily: family,
       fontFamilyFallback: kFontFallback,
       fontSize: size,
       fontWeight: w,
@@ -123,25 +145,25 @@ class AppTheme {
     );
     // Roughly the iOS Dynamic Type scale.
     return TextTheme(
-      displayLarge: s(40, FontWeight.w700, height: 1.15),
-      displayMedium: s(34, FontWeight.w700, height: 1.2),
-      displaySmall: s(28, FontWeight.w700, height: 1.2),
-      headlineLarge: s(28, FontWeight.w700),
-      headlineMedium: s(24, FontWeight.w700),
-      headlineSmall: s(22, FontWeight.w700),
-      titleLarge: s(20, FontWeight.w600),
-      titleMedium: s(17, FontWeight.w600),
-      titleSmall: s(15, FontWeight.w600),
-      bodyLarge: s(17, FontWeight.w400),
-      bodyMedium: s(15, FontWeight.w400),
-      bodySmall: s(13, FontWeight.w400),
-      labelLarge: s(17, FontWeight.w600),
-      labelMedium: s(13, FontWeight.w500),
-      labelSmall: s(11, FontWeight.w500),
+      displayLarge: s(38, FontWeight.w700, height: 1.15),
+      displayMedium: s(31, FontWeight.w700, height: 1.2),
+      displaySmall: s(26, FontWeight.w700, height: 1.2),
+      headlineLarge: s(26, FontWeight.w700),
+      headlineMedium: s(23, FontWeight.w700),
+      headlineSmall: s(20, FontWeight.w700),
+      titleLarge: s(18, FontWeight.w600),
+      titleMedium: s(16, FontWeight.w600),
+      titleSmall: s(14, FontWeight.w600),
+      bodyLarge: s(15.5, FontWeight.w400),
+      bodyMedium: s(14, FontWeight.w400),
+      bodySmall: s(12.5, FontWeight.w400),
+      labelLarge: s(16, FontWeight.w600),
+      labelMedium: s(12.5, FontWeight.w500),
+      labelSmall: s(10.5, FontWeight.w500),
     );
   }
 
-  static ThemeData _build(Brightness b) {
+  static ThemeData _build(Brightness b, AppFont font) {
     final isLight = b == Brightness.light;
     final p = isLight ? Palette.light : Palette.dark;
     final scheme = ColorScheme.fromSeed(seedColor: p.accent, brightness: b).copyWith(
@@ -159,7 +181,7 @@ class AppTheme {
       surfaceContainerHigh: p.cardRaised,
       surfaceContainerHighest: isLight ? const Color(0xFFE5E5EA) : const Color(0xFF3A3A3C),
     );
-    final text = _textTheme(p.label);
+    final text = _textTheme(p.label, font.family);
     const transitions = PageTransitionsTheme(
       builders: {
         TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -175,7 +197,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: b,
       colorScheme: scheme,
-      fontFamily: kFontFamily,
+      fontFamily: font.family,
       fontFamilyFallback: kFontFallback,
       textTheme: text,
       extensions: [p],
@@ -191,7 +213,7 @@ class AppTheme {
         brightness: b,
         primaryColor: p.accent,
         scaffoldBackgroundColor: p.groupedBg,
-        barBackgroundColor: p.groupedBg.withValues(alpha: 0.8),
+        barBackgroundColor: kUseBlur ? p.groupedBg.withValues(alpha: 0.8) : p.groupedBg,
         textTheme: CupertinoTextThemeData(
           primaryColor: p.accent,
           textStyle: text.bodyLarge,

@@ -92,7 +92,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'دفتر'**
+  /// **'حصّالة'**
   String get appTitle;
 
   /// No description provided for @navHome.
@@ -110,7 +110,7 @@ abstract class AppLocalizations {
   /// No description provided for @navWallet.
   ///
   /// In ar, this message translates to:
-  /// **'الراتب'**
+  /// **'المحفظة'**
   String get navWallet;
 
   /// No description provided for @navDebts.
@@ -812,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutText.
   ///
   /// In ar, this message translates to:
-  /// **'دفتر — تتبّع مصاريفك اليومية بسهولة.'**
+  /// **'حصّالة — مصاريفك وادخارك واستثماراتك في مكان واحد.'**
   String get aboutText;
 
   /// No description provided for @required.
@@ -862,6 +862,336 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزامنة السحابية'**
   String get cloudSync;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفك · ادخارك · استثماراتك'**
+  String get splashTagline;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get goodMorning;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get goodEvening;
+
+  /// No description provided for @investments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستثمار'**
+  String get investments;
+
+  /// No description provided for @addInvestment.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثمار جديد'**
+  String get addInvestment;
+
+  /// No description provided for @editInvestment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الاستثمار'**
+  String get editInvestment;
+
+  /// No description provided for @investmentType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الاستثمار'**
+  String get investmentType;
+
+  /// No description provided for @addInvestmentType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع جديد'**
+  String get addInvestmentType;
+
+  /// No description provided for @editInvestmentType.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل النوع'**
+  String get editInvestmentType;
+
+  /// No description provided for @typeName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النوع'**
+  String get typeName;
+
+  /// No description provided for @quantityOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية (اختياري)'**
+  String get quantityOptional;
+
+  /// No description provided for @unitOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة، مثل غرام (اختياري)'**
+  String get unitOptional;
+
+  /// No description provided for @noInvestments.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد استثمارات بعد'**
+  String get noInvestments;
+
+  /// No description provided for @noInvestmentsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الذهب والفضة وغيرها، وحدّد هل المبلغ من القاصة أو من الراتب.'**
+  String get noInvestmentsHint;
+
+  /// No description provided for @totalInvested.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الاستثمارات'**
+  String get totalInvested;
+
+  /// No description provided for @deleteInvestmentTypeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف هذا النوع؟ إذا كانت عليه استثمارات سيُخفى فقط.'**
+  String get deleteInvestmentTypeConfirm;
+
+  /// No description provided for @invGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهب'**
+  String get invGold;
+
+  /// No description provided for @invSilver.
+  ///
+  /// In ar, this message translates to:
+  /// **'فضة'**
+  String get invSilver;
+
+  /// No description provided for @invDollar.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار'**
+  String get invDollar;
+
+  /// No description provided for @invStocks.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسهم'**
+  String get invStocks;
+
+  /// No description provided for @invCrypto.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملات رقمية'**
+  String get invCrypto;
+
+  /// No description provided for @invRealestate.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقار'**
+  String get invRealestate;
+
+  /// No description provided for @invBusiness.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشروع'**
+  String get invBusiness;
+
+  /// No description provided for @fundSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أين المبلغ؟'**
+  String get fundSource;
+
+  /// No description provided for @fundDestination.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين يذهب المبلغ؟'**
+  String get fundDestination;
+
+  /// No description provided for @sourceNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء'**
+  String get sourceNone;
+
+  /// No description provided for @sourceVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاصة'**
+  String get sourceVault;
+
+  /// No description provided for @sourceSalary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الراتب'**
+  String get sourceSalary;
+
+  /// No description provided for @fromVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'من القاصة'**
+  String get fromVault;
+
+  /// No description provided for @toVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى القاصة'**
+  String get toVault;
+
+  /// No description provided for @sourceNoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يؤثر على الراتب ولا على القاصة.'**
+  String get sourceNoneHint;
+
+  /// No description provided for @sourceVaultOutHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُخصم المبلغ من رصيد القاصة.'**
+  String get sourceVaultOutHint;
+
+  /// No description provided for @sourceSalaryOutHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُخصم المبلغ من متبقي راتب هذا الشهر.'**
+  String get sourceSalaryOutHint;
+
+  /// No description provided for @sourceVaultInHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُضاف المبلغ إلى رصيد القاصة.'**
+  String get sourceVaultInHint;
+
+  /// No description provided for @sourceSalaryInHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُضاف المبلغ إلى متبقي راتب هذا الشهر.'**
+  String get sourceSalaryInHint;
+
+  /// No description provided for @whatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsapp;
+
+  /// No description provided for @cannotOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح التطبيق'**
+  String get cannotOpen;
+
+  /// No description provided for @debtLentDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطيته مبلغاً ديناً'**
+  String get debtLentDesc;
+
+  /// No description provided for @debtBorrowedDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذت منه مبلغاً ديناً'**
+  String get debtBorrowedDesc;
+
+  /// No description provided for @debtTheyRepaidDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرجع لي جزءاً من الدين'**
+  String get debtTheyRepaidDesc;
+
+  /// No description provided for @debtIRepaidDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرجعت له جزءاً من الدين'**
+  String get debtIRepaidDesc;
+
+  /// No description provided for @netDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الديون'**
+  String get netDebts;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الصنف'**
+  String get chooseCategory;
+
+  /// No description provided for @confirmAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get confirmAdd;
+
+  /// No description provided for @tapCategoryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي صنف لعرض مصاريفه وتعديلها أو حذفها.'**
+  String get tapCategoryHint;
+
+  /// No description provided for @monthExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريف الشهر'**
+  String get monthExpenses;
+
+  /// No description provided for @cumulativeSpending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصرف خلال الشهر'**
+  String get cumulativeSpending;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get lastMonth;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get thisMonth;
+
+  /// No description provided for @fontLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخط'**
+  String get fontLabel;
+
+  /// No description provided for @actionExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get actionExpense;
+
+  /// No description provided for @actionSalary.
+  ///
+  /// In ar, this message translates to:
+  /// **'راتب'**
+  String get actionSalary;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخار'**
+  String get actionSave;
+
+  /// No description provided for @actionInvest.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثمار'**
+  String get actionInvest;
+
+  /// No description provided for @budgetUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الراتب'**
+  String get budgetUsed;
 
   /// No description provided for @repeatExpense.
   ///
@@ -932,13 +1262,13 @@ abstract class AppLocalizations {
   /// No description provided for @lockedTitle.
   ///
   /// In ar, this message translates to:
-  /// **'دفتر مقفل'**
+  /// **'حصّالة مقفلة'**
   String get lockedTitle;
 
   /// No description provided for @unlockReason.
   ///
   /// In ar, this message translates to:
-  /// **'افتح دفتر للمتابعة'**
+  /// **'افتح حصّالة للمتابعة'**
   String get unlockReason;
 
   /// No description provided for @biometricUnavailable.
@@ -992,7 +1322,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupInvalid.
   ///
   /// In ar, this message translates to:
-  /// **'الملف ليس نسخة احتياطية صالحة من دفتر'**
+  /// **'الملف ليس نسخة احتياطية صالحة من حصّالة'**
   String get backupInvalid;
 
   /// No description provided for @dataSection.

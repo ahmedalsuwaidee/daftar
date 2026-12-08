@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/models/year_month.dart';
 import '../../expenses/application/expense_providers.dart';
+import '../../savings/application/fund_flows.dart';
 import '../../savings/data/savings_repository.dart';
 import '../data/income_repository.dart';
 
@@ -17,18 +18,25 @@ final monthSavingsProvider = StreamProvider.family<List<SavingsRow>, YearMonth>(
 
 /// Salary balance of one month in one currency.
 class MonthBalance {
-  const MonthBalance({this.income = 0, this.expenses = 0, this.toSavings = 0});
+  const MonthBalance({this.income = 0, this.expenses = 0, this.toSavings = 0, this.otherFlows = 0});
   final int income;
   final int expenses;
 
   /// Net amount moved from the salary into the savings box this month.
   final int toSavings;
 
-  int get remaining => income - expenses - toSavings;
-  bool get isEmpty => income == 0 && expenses == 0 && toSavings == 0;
+  /// Debts and investments paid from (negative) or into (positive) the
+  /// salary this month.
+  final int otherFlows;
+
+  int get remaining => income - expenses - toSavings + otherFlows;
+  bool get isEmpty => income == 0 && expenses == 0 && toSavings == 0 && otherFlows == 0;
+
+  /// Money used: expenses, savings and outgoing debts/investments.
+  int get used => income - remaining;
 
   /// Fraction of the income already used (0..1+).
-  double get usedRatio => income == 0 ? 0 : (expenses + toSavings) / income;
+  double get usedRatio => income == 0 ? 0 : used / income;
 }
 
 final monthBalanceProvider = Provider.family<AsyncValue<Map<AppCurrency, MonthBalance>>, YearMonth>((ref, m) {
@@ -38,6 +46,7 @@ final monthBalanceProvider = Provider.family<AsyncValue<Map<AppCurrency, MonthBa
   if (incomes is AsyncLoading || expenses is AsyncLoading || savings is AsyncLoading) {
     return const AsyncLoading();
   }
+  final flows = ref.watch(fundFlowsProvider);
   final result = <AppCurrency, MonthBalance>{};
   for (final c in AppCurrency.values) {
     final inc = (incomes.value ?? const <IncomeRow>[])
@@ -49,7 +58,10 @@ final monthBalanceProvider = Provider.family<AsyncValue<Map<AppCurrency, MonthBa
     final sav = (savings.value ?? const <SavingsRow>[])
         .where((r) => r.currency == c && r.affectsSalary)
         .fold<int>(0, (s, r) => s + (r.type == SavingsType.deposit ? r.amount : -r.amount));
-    result[c] = MonthBalance(income: inc, expenses: exp, toSavings: sav);
+    final other = flows
+        .where((f) => f.source == FundSource.salary && f.currency == c && m.contains(f.date))
+        .fold<int>(0, (s, f) => s + f.amount);
+    result[c] = MonthBalance(income: inc, expenses: exp, toSavings: sav, otherFlows: other);
   }
   return AsyncData(result);
 });

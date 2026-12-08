@@ -83,6 +83,16 @@ class _PressableState extends State<Pressable> {
   }
 }
 
+/// Rounded card with a very soft shadow in light mode.
+BoxDecoration cardDecoration(BuildContext context, {Color? color, double radius = 20}) {
+  final light = Theme.of(context).brightness == Brightness.light;
+  return BoxDecoration(
+    color: color ?? context.palette.card,
+    borderRadius: BorderRadius.circular(radius),
+    boxShadow: light ? const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 18, offset: Offset(0, 6))] : null,
+  );
+}
+
 /// A white rounded card on the grouped background.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.color});
@@ -94,7 +104,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = DecoratedBox(
-      decoration: BoxDecoration(color: color ?? context.palette.card, borderRadius: BorderRadius.circular(16)),
+      decoration: cardDecoration(context, color: color),
       child: Padding(padding: padding, child: child),
     );
     return onTap == null ? card : Pressable(onTap: onTap, scale: 0.98, child: card);
@@ -141,10 +151,10 @@ class InsetSection extends StatelessWidget {
               ],
             ),
           ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: ColoredBox(
-            color: p.card,
+        DecoratedBox(
+          decoration: cardDecoration(context),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
           ),
         ),
@@ -330,7 +340,8 @@ class LargeTitlePage extends StatelessWidget {
             leading: leading,
             trailing: trailing,
             transitionBetweenRoutes: false,
-            backgroundColor: p.groupedBg.withValues(alpha: 0.82),
+            // Opaque where blur is not used (cheaper to draw while scrolling).
+            backgroundColor: kUseBlur ? p.groupedBg.withValues(alpha: 0.82) : p.groupedBg,
             border: Border(bottom: BorderSide(color: p.separator, width: 0)),
             stretch: true,
           ),
@@ -531,12 +542,15 @@ class Frosted extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ClipRect(
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: ColoredBox(color: color, child: child),
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (!kUseBlur) return ColoredBox(color: color.withValues(alpha: 1), child: child);
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: ColoredBox(color: color, child: child),
+      ),
+    );
+  }
 }
 
 /// A list row with iOS swipe actions (edit / delete), tap and long-press.

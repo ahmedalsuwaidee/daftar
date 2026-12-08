@@ -25,6 +25,7 @@ class DebtRepository {
     required AppCurrency currency,
     DateTime? date,
     String? note,
+    FundSource source = FundSource.none,
   }) => _db
       .into(_db.debtEntries)
       .insert(
@@ -35,6 +36,7 @@ class DebtRepository {
           currency: currency,
           date: date ?? DateTime.now(),
           note: Value(note?.trim().isEmpty ?? true ? null : note!.trim()),
+          source: Value(source),
         ),
       );
 

@@ -6,10 +6,12 @@ import '../features/settings/data/settings_repository.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../features/lock/lock_gate.dart';
 import 'home_shell.dart';
+import 'splash_overlay.dart';
 
 class DaftarApp extends ConsumerWidget {
-  const DaftarApp({super.key, this.initialTab = 0});
+  const DaftarApp({super.key, this.initialTab = 0, this.showSplash = true});
   final int initialTab;
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,11 +23,14 @@ class DaftarApp extends ConsumerWidget {
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(settings.font),
+      darkTheme: AppTheme.dark(settings.font),
       themeMode: settings.themeMode,
       // Above the navigator, so pushed pages are covered too.
-      builder: (context, child) => LockGate(child: child!),
+      builder: (context, child) => SplashOverlay(
+        enabled: showSplash,
+        child: LockGate(child: child!),
+      ),
       home: HomeShell(initialIndex: initialTab),
     );
   }

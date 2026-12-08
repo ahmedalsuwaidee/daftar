@@ -21,7 +21,7 @@ Future<AppDatabase> pumpApp(WidgetTester tester, {Map<String, Object> prefs = co
   await tester.pumpWidget(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(sp), databaseProvider.overrideWithValue(db)],
-      child: const DaftarApp(),
+      child: const DaftarApp(showSplash: false),
     ),
   );
   await tester.pumpAndSettle();

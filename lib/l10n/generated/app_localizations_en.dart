@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Daftar';
+  String get appTitle => 'Hassala';
 
   @override
   String get navHome => 'Home';
@@ -19,7 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navReports => 'Reports';
 
   @override
-  String get navWallet => 'Salary';
+  String get navWallet => 'Wallet';
 
   @override
   String get navDebts => 'Debts';
@@ -370,7 +370,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get aboutText => 'Daftar — track your daily spending with ease.';
+  String get aboutText => 'Hassala — your spending, savings and investments in one place.';
 
   @override
   String get required => 'Required';
@@ -395,6 +395,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudSync => 'Cloud sync';
+
+  @override
+  String get splashTagline => 'Spend · Save · Invest';
+
+  @override
+  String get goodMorning => 'Good morning';
+
+  @override
+  String get goodEvening => 'Good evening';
+
+  @override
+  String get investments => 'Investments';
+
+  @override
+  String get addInvestment => 'New investment';
+
+  @override
+  String get editInvestment => 'Edit investment';
+
+  @override
+  String get investmentType => 'Investment type';
+
+  @override
+  String get addInvestmentType => 'New type';
+
+  @override
+  String get editInvestmentType => 'Edit type';
+
+  @override
+  String get typeName => 'Type name';
+
+  @override
+  String get quantityOptional => 'Quantity (optional)';
+
+  @override
+  String get unitOptional => 'Unit, e.g. grams (optional)';
+
+  @override
+  String get noInvestments => 'No investments yet';
+
+  @override
+  String get noInvestmentsHint => 'Record gold, silver and more, paid from your savings box or your salary.';
+
+  @override
+  String get totalInvested => 'Total invested';
+
+  @override
+  String get deleteInvestmentTypeConfirm => 'Delete this type? If it has investments it will only be hidden.';
+
+  @override
+  String get invGold => 'Gold';
+
+  @override
+  String get invSilver => 'Silver';
+
+  @override
+  String get invDollar => 'Dollars';
+
+  @override
+  String get invStocks => 'Stocks';
+
+  @override
+  String get invCrypto => 'Crypto';
+
+  @override
+  String get invRealestate => 'Real estate';
+
+  @override
+  String get invBusiness => 'Business';
+
+  @override
+  String get fundSource => 'Paid from';
+
+  @override
+  String get fundDestination => 'Goes to';
+
+  @override
+  String get sourceNone => 'Neither';
+
+  @override
+  String get sourceVault => 'Savings box';
+
+  @override
+  String get sourceSalary => 'Salary';
+
+  @override
+  String get fromVault => 'From savings box';
+
+  @override
+  String get toVault => 'To savings box';
+
+  @override
+  String get sourceNoneHint => 'Won\'t change your salary or savings box.';
+
+  @override
+  String get sourceVaultOutHint => 'The amount is taken from your savings box.';
+
+  @override
+  String get sourceSalaryOutHint => 'The amount is taken from this month\'s salary.';
+
+  @override
+  String get sourceVaultInHint => 'The amount is added to your savings box.';
+
+  @override
+  String get sourceSalaryInHint => 'The amount is added to this month\'s salary.';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get cannotOpen => 'Couldn\'t open the app';
+
+  @override
+  String get debtLentDesc => 'I lent them money';
+
+  @override
+  String get debtBorrowedDesc => 'I borrowed from them';
+
+  @override
+  String get debtTheyRepaidDesc => 'They paid me back';
+
+  @override
+  String get debtIRepaidDesc => 'I paid them back';
+
+  @override
+  String get netDebts => 'Net balance';
+
+  @override
+  String get chooseCategory => 'Choose a category';
+
+  @override
+  String get confirmAdd => 'Add';
+
+  @override
+  String get tapCategoryHint => 'Tap a category to see, edit or delete its expenses.';
+
+  @override
+  String get monthExpenses => 'This month\'s expenses';
+
+  @override
+  String get cumulativeSpending => 'Spending through the month';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get fontLabel => 'Font';
+
+  @override
+  String get actionExpense => 'Expense';
+
+  @override
+  String get actionSalary => 'Salary';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionInvest => 'Invest';
+
+  @override
+  String get budgetUsed => 'of salary';
 
   @override
   String get repeatExpense => 'Repeat today';
@@ -430,10 +595,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock';
 
   @override
-  String get lockedTitle => 'Daftar is locked';
+  String get lockedTitle => 'Hassala is locked';
 
   @override
-  String get unlockReason => 'Unlock Daftar to continue';
+  String get unlockReason => 'Unlock Hassala to continue';
 
   @override
   String get biometricUnavailable =>
@@ -462,7 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupImported => 'Data restored successfully';
 
   @override
-  String get backupInvalid => 'This file isn\'t a valid Daftar backup';
+  String get backupInvalid => 'This file isn\'t a valid Hassala backup';
 
   @override
   String get dataSection => 'Data';

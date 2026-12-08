@@ -22,7 +22,7 @@ class BackupService {
   BackupService(this._db);
   final AppDatabase _db;
 
-  static const formatVersion = 1;
+  static const formatVersion = 2;
   static const _app = 'daftar';
 
   Future<Map<String, Object?>> toJson() async {
@@ -41,6 +41,8 @@ class BackupService {
         'people': rows(await _db.select(_db.people).get()),
         'debts': rows(await _db.select(_db.debtEntries).get()),
         'purchases': rows(await _db.select(_db.purchases).get()),
+        'investmentTypes': rows(await _db.select(_db.investmentTypes).get()),
+        'investments': rows(await _db.select(_db.investments).get()),
       },
     };
   }
@@ -59,14 +61,19 @@ class BackupService {
     late final List<PersonRow> people;
     late final List<DebtRow> debts;
     late final List<PurchaseRow> purchases;
+    late final List<InvestmentTypeRow> investmentTypes;
+    late final List<InvestmentRow> investments;
     try {
       categories = list('categories').map(CategoryRow.fromJson).toList();
       expenses = list('expenses').map(ExpenseRow.fromJson).toList();
       incomes = list('incomes').map(IncomeRow.fromJson).toList();
       savings = list('savings').map(SavingsRow.fromJson).toList();
       people = list('people').map(PersonRow.fromJson).toList();
-      debts = list('debts').map(DebtRow.fromJson).toList();
+      debts = list('debts').map((j) => DebtRow.fromJson({'source': 'none', ...j})).toList();
       purchases = list('purchases').map(PurchaseRow.fromJson).toList();
+      // Format 1 files have no investments: keep the current types then.
+      investmentTypes = list('investmentTypes').map(InvestmentTypeRow.fromJson).toList();
+      investments = list('investments').map(InvestmentRow.fromJson).toList();
     } catch (_) {
       throw const InvalidBackupException();
     }
@@ -77,6 +84,8 @@ class BackupService {
       for (final t in <TableInfo<Table, Object?>>[
         _db.debtEntries,
         _db.purchases,
+        _db.investments,
+        if (investmentTypes.isNotEmpty) _db.investmentTypes,
         _db.expenses,
         _db.incomes,
         _db.savingsEntries,
@@ -93,6 +102,8 @@ class BackupService {
         b.insertAll(_db.savingsEntries, savings);
         b.insertAll(_db.debtEntries, debts);
         b.insertAll(_db.purchases, purchases);
+        b.insertAll(_db.investmentTypes, investmentTypes);
+        b.insertAll(_db.investments, investments);
       });
     });
   }
@@ -100,7 +111,7 @@ class BackupService {
   String fileName() {
     final d = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    return 'daftar-backup-${d.year}-${two(d.month)}-${two(d.day)}.json';
+    return 'hassala-backup-${d.year}-${two(d.month)}-${two(d.day)}.json';
   }
 
   /// Opens the share sheet with the backup file (download on the web).
