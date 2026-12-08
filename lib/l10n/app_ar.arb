@@ -183,6 +183,8 @@
   "byType": "حسب النوع",
   "records": "السجل",
   "debtsAndInvestments": "ديون واستثمارات",
+  "addPhone": "أضف رقم الهاتف للاتصال أو واتساب",
+  "whatToRecord": "ماذا تريد أن تسجّل؟",
   "fontLabel": "الخط",
   "actionExpense": "مصروف",
   "actionSalary": "راتب",
@@ -215,6 +217,17 @@
   "security": "الأمان",
   "general": "عام",
   "version": "الإصدار",
+  "debtReminder": "مرحباً {name}، تذكير بسيط بخصوص المبلغ: {amount}. شكراً لك 🌷",
+  "@debtReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "deleteMonthConfirm": "سيتم حذف جميع مصاريف {month} (عددها {count}). يمكنك التراجع مباشرةً بعد الحذف.",
   "@deleteMonthConfirm": {
     "placeholders": {

@@ -138,6 +138,32 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             InsetSection(
+              header: l10n.fontLabel,
+              children: [
+                for (final f in AppFont.values)
+                  Theme(
+                    // Each row is shown in its own font.
+                    data: Theme.of(context).copyWith(
+                      textTheme: Theme.of(context).textTheme
+                          .apply(fontFamily: f.family, fontFamilyFallback: kFontFallback),
+                    ),
+                    child: SectionRow(
+                      key: Key('font_${f.name}'),
+                      title: f.label,
+                      subtitle: 'حصّالة · مصروف اليوم 12,000 د.ع',
+                      chevron: false,
+                      trailing: AnimatedOpacity(
+                        opacity: s.font == f ? 1 : 0,
+                        duration: const Duration(milliseconds: 150),
+                        child: Icon(CupertinoIcons.checkmark_alt, color: context.palette.accent),
+                      ),
+                      onTap: () => ctrl.setFont(f),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            InsetSection(
               header: l10n.general,
               children: [
                 SectionRow(

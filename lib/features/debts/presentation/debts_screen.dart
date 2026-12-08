@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/contact_launcher.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
@@ -14,8 +15,6 @@ import '../../people/presentation/person_sheet.dart';
 import '../application/debt_providers.dart';
 import 'debt_person_screen.dart';
 
-enum _Filter { all, owedToMe, iOwe }
-
 class DebtsScreen extends ConsumerStatefulWidget {
   const DebtsScreen({super.key});
 
@@ -24,8 +23,6 @@ class DebtsScreen extends ConsumerStatefulWidget {
 }
 
 class _DebtsScreenState extends ConsumerState<DebtsScreen> {
-  _Filter _filter = _Filter.all;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -33,22 +30,40 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     final balances = ref.watch(debtBalancesProvider);
     final totals = ref.watch(debtTotalsProvider);
 
-    bool matches(PersonRow p) {
-      final b = balances[p.id] ?? const {};
-      return switch (_filter) {
-        _Filter.all => true,
-        _Filter.owedToMe => b.values.any((v) => v > 0),
-        _Filter.iOwe => b.values.any((v) => v < 0),
-      };
-    }
+    int byName(PersonRow a, PersonRow b) => a.name.compareTo(b.name);
+    final owedToMe = people.where((p) => (balances[p.id] ?? const {}).values.any((v) => v > 0)).toList()..sort(byName);
+    final iOwe =
+        people.where((p) => !owedToMe.contains(p) && (balances[p.id] ?? const {}).values.any((v) => v < 0)).toList()
+          ..sort(byName);
+    final settled = people.where((p) => (balances[p.id] ?? const {}).isEmpty).toList()..sort(byName);
 
-    // People with open balances first.
-    final visible = people.where(matches).toList()
-      ..sort((a, b) {
-        final ao = (balances[a.id]?.isNotEmpty ?? false) ? 0 : 1;
-        final bo = (balances[b.id]?.isNotEmpty ?? false) ? 0 : 1;
-        return ao != bo ? ao - bo : a.name.compareTo(b.name);
-      });
+    Widget section(String title, List<PersonRow> list, Color color) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(6, 20, 6, 8),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(width: 6),
+              Text(
+                '${list.length}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.secondaryLabel),
+              ),
+            ],
+          ),
+        ),
+        InsetSection(
+          children: [for (final p in list) _PersonTile(person: p, balance: balances[p.id] ?? const {})],
+        ),
+      ],
+    );
 
     Future<void> addPerson() async {
       final p = await showPersonSheet(context, group: PersonGroup.debt);
@@ -70,45 +85,43 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
       slivers: [
         PageBody(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _TotalCard(
-                    label: l10n.owedToMe,
-                    icon: CupertinoIcons.arrow_down_left_circle_fill,
-                    amounts: totals.owedToMe,
-                    color: AppColors.income,
-                  ),
+            Container(
+              decoration: cardDecoration(context, radius: 22),
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _TotalCard(
+                        label: l10n.owedToMe,
+                        icon: CupertinoIcons.arrow_down_left_circle_fill,
+                        amounts: totals.owedToMe,
+                        color: AppColors.income,
+                      ),
+                    ),
+                    VerticalDivider(width: 1, thickness: 0.6, color: context.palette.separator),
+                    Expanded(
+                      child: _TotalCard(
+                        label: l10n.iOwe,
+                        icon: CupertinoIcons.arrow_up_right_circle_fill,
+                        amounts: totals.iOwe,
+                        color: AppColors.expense,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _TotalCard(
-                    label: l10n.iOwe,
-                    icon: CupertinoIcons.arrow_up_right_circle_fill,
-                    amounts: totals.iOwe,
-                    color: AppColors.expense,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: Segmented<_Filter>(
-                value: _filter,
-                items: {_Filter.all: l10n.all, _Filter.owedToMe: l10n.owedToMe, _Filter.iOwe: l10n.iOwe},
-                onChanged: (f) => setState(() => _filter = f),
               ),
             ),
-            const SizedBox(height: 16),
             if (people.isEmpty)
-              AppCard(
-                child: EmptyState(emoji: '🤝', title: l10n.noPeopleYet, subtitle: l10n.noDebtsHint),
-              )
-            else if (visible.isNotEmpty)
-              InsetSection(
-                children: [for (final p in visible) _PersonTile(person: p, balance: balances[p.id] ?? const {})],
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: AppCard(
+                  child: EmptyState(emoji: '🤝', title: l10n.noPeopleYet, subtitle: l10n.noDebtsHint),
+                ),
               ),
+            if (owedToMe.isNotEmpty) section(l10n.owedToMe, owedToMe, AppColors.income),
+            if (iOwe.isNotEmpty) section(l10n.iOwe, iOwe, AppColors.expense),
+            if (settled.isNotEmpty) section(l10n.settled, settled, context.palette.tertiaryLabel),
           ],
         ),
       ],
@@ -128,7 +141,8 @@ class _TotalCard extends StatelessWidget {
     final l10n = context.l10n;
     final list = AppCurrency.values.where((c) => (amounts[c] ?? 0) != 0).toList();
     final t = Theme.of(context).textTheme;
-    return AppCard(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -150,7 +164,11 @@ class _TotalCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 formatMoney(amounts[c]!, c, l10n),
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: list.length > 1 ? 17 : 20),
+                style: t.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: list.length > 1 ? 17 : 21,
+                  color: color,
+                ),
               ),
             ),
         ],
@@ -167,15 +185,14 @@ class _PersonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final p = context.palette;
+    final phone = person.phone?.trim() ?? '';
     final positive = balance.values.any((v) => v > 0);
-    final negative = balance.values.any((v) => v < 0);
     final status = balance.isEmpty
         ? l10n.settled
-        : positive && !negative
+        : positive
         ? l10n.owesYou
-        : negative && !positive
-        ? l10n.youOwe
-        : '${l10n.owesYou} / ${l10n.youOwe}';
+        : l10n.youOwe;
     return SwipeRow(
       id: person.id,
       onTap: () =>
@@ -186,9 +203,9 @@ class _PersonTile extends StatelessWidget {
           children: [
             Expanded(
               child: RowContent(
-                leading: InitialAvatar(person.name, size: 38),
+                leading: InitialAvatar(person.name, size: 42),
                 title: person.name,
-                subtitle: status,
+                subtitle: phone.isEmpty ? status : '$status · \u2066$phone\u2069',
                 trailing: balance.isEmpty
                     ? const Icon(CupertinoIcons.checkmark_seal_fill, color: AppColors.income)
                     : Column(
@@ -203,7 +220,19 @@ class _PersonTile extends StatelessWidget {
                       ),
               ),
             ),
-            const Chevron(),
+            if (phone.isNotEmpty)
+              IconButton(
+                key: Key('quickCall_${person.id}'),
+                tooltip: l10n.call,
+                visualDensity: VisualDensity.compact,
+                onPressed: () async {
+                  final ok = await callPhone(phone).catchError((_) => false);
+                  if (!ok && context.mounted) showInfoSnack(context, l10n.cannotOpen);
+                },
+                icon: Icon(CupertinoIcons.phone_circle_fill, color: p.accent, size: 28),
+              )
+            else
+              const Chevron(),
           ],
         ),
       ),

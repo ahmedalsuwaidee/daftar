@@ -1187,6 +1187,18 @@ abstract class AppLocalizations {
   /// **'ديون واستثمارات'**
   String get debtsAndInvestments;
 
+  /// No description provided for @addPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف رقم الهاتف للاتصال أو واتساب'**
+  String get addPhone;
+
+  /// No description provided for @whatToRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن تسجّل؟'**
+  String get whatToRecord;
+
   /// No description provided for @fontLabel.
   ///
   /// In ar, this message translates to:
@@ -1378,6 +1390,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإصدار'**
   String get version;
+
+  /// No description provided for @debtReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً {name}، تذكير بسيط بخصوص المبلغ: {amount}. شكراً لك 🌷'**
+  String debtReminder(String name, String amount);
 
   /// No description provided for @deleteMonthConfirm.
   ///

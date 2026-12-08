@@ -559,6 +559,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtsAndInvestments => 'Debts & investments';
 
   @override
+  String get addPhone => 'Add a phone number to call or WhatsApp';
+
+  @override
+  String get whatToRecord => 'What do you want to record?';
+
+  @override
   String get fontLabel => 'Font';
 
   @override
@@ -655,6 +661,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get version => 'Version';
+
+  @override
+  String debtReminder(String name, String amount) {
+    return 'Hi $name, a friendly reminder about $amount. Thank you 🌷';
+  }
 
   @override
   String deleteMonthConfirm(String month, int count) {

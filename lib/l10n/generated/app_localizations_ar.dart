@@ -559,6 +559,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtsAndInvestments => 'ديون واستثمارات';
 
   @override
+  String get addPhone => 'أضف رقم الهاتف للاتصال أو واتساب';
+
+  @override
+  String get whatToRecord => 'ماذا تريد أن تسجّل؟';
+
+  @override
   String get fontLabel => 'الخط';
 
   @override
@@ -654,6 +660,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get version => 'الإصدار';
+
+  @override
+  String debtReminder(String name, String amount) {
+    return 'مرحباً $name، تذكير بسيط بخصوص المبلغ: $amount. شكراً لك 🌷';
+  }
 
   @override
   String deleteMonthConfirm(String month, int count) {

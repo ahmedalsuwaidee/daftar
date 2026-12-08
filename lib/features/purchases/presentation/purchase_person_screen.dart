@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/utils/money_math.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/contact_buttons.dart';
 import '../../../core/widgets/ios.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
@@ -70,22 +71,31 @@ class PurchasePersonScreen extends ConsumerWidget {
           children: [
             AppCard(
               padding: const EdgeInsets.all(18),
-              child: Row(
+              child: Column(
                 children: [
-                  InitialAvatar(person.name, size: 56),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.purchasesCount(items.length),
-                          style: t.bodyMedium?.copyWith(color: context.palette.secondaryLabel),
+                  Row(
+                    children: [
+                      InitialAvatar(person.name, size: 56),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.purchasesCount(items.length),
+                              style: t.bodyMedium?.copyWith(color: context.palette.secondaryLabel),
+                            ),
+                            for (final e in totals.entries)
+                              Text(formatMoney(e.value, e.key, l10n), style: t.headlineSmall),
+                          ],
                         ),
-                        for (final e in totals.entries) Text(formatMoney(e.value, e.key, l10n), style: t.headlineSmall),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                  if (person.phone?.trim().isNotEmpty ?? false) ...[
+                    const SizedBox(height: 14),
+                    ContactButtons(phone: person.phone!.trim()),
+                  ],
                 ],
               ),
             ),
