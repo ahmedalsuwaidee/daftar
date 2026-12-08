@@ -15,7 +15,11 @@ import '../../../core/widgets/ios.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
+import '../../expenses/application/expense_providers.dart';
+import '../../expenses/presentation/all_expenses_screen.dart';
+import '../../expenses/presentation/expense_tile.dart';
 import '../application/report_providers.dart';
+import 'category_expenses_screen.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -64,16 +68,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
-class _ReportBody extends StatelessWidget {
+class _ReportBody extends ConsumerWidget {
   const _ReportBody({required this.report, required this.currency, required this.month});
   final MonthReport report;
   final AppCurrency currency;
   final YearMonth month;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final p = context.palette;
     final isCurrent = month == YearMonth.now();
+    final monthItems = (ref.watch(monthExpensesProvider(month)).value ?? const [])
+        .where((e) => e.expense.currency == currency)
+        .toList();
     final daysElapsed = isCurrent ? DateTime.now().day : month.daysInMonth;
     final avg = (report.total / daysElapsed).round();
     final change = report.changeRatio;
@@ -114,12 +122,42 @@ class _ReportBody extends StatelessWidget {
         ),
         SectionHeader(l10n.byCategory),
         AppCard(
-          child: _CategoryPie(report: report, currency: currency),
+          child: _CategoryPie(report: report, currency: currency, month: month),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+          child: Text(
+            l10n.tapCategoryHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: p.secondaryLabel),
+          ),
+        ),
+        SectionHeader(l10n.cumulativeSpending),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+          child: RepaintBoundary(
+            child: _CumulativeChart(report: report, currency: currency, month: month),
+          ),
         ),
         SectionHeader(l10n.dailySpending),
         AppCard(
           padding: const EdgeInsets.fromLTRB(8, 20, 16, 8),
-          child: _DailyBars(report: report, currency: currency, month: month),
+          child: RepaintBoundary(
+            child: _DailyBars(report: report, currency: currency, month: month),
+          ),
+        ),
+        SectionHeader(
+          l10n.monthExpenses,
+          trailing: TextButton(
+            key: const Key('reportSeeAll'),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllExpensesScreen())),
+            child: Text(l10n.seeAll),
+          ),
+        ),
+        ExpenseList(items: monthItems.take(15).toList()),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+          child: Text(l10n.swipeHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: p.secondaryLabel)),
         ),
       ],
     );
@@ -182,9 +220,10 @@ class _ChangeBadge extends StatelessWidget {
 
 /// Interactive donut chart: tap a slice or a legend row to highlight it.
 class _CategoryPie extends StatefulWidget {
-  const _CategoryPie({required this.report, required this.currency});
+  const _CategoryPie({required this.report, required this.currency, required this.month});
   final MonthReport report;
   final AppCurrency currency;
+  final YearMonth month;
 
   @override
   State<_CategoryPie> createState() => _CategoryPieState();
@@ -270,8 +309,20 @@ class _CategoryPieState extends State<_CategoryPie> {
         const SizedBox(height: 16),
         for (var i = 0; i < slices.length; i++)
           Pressable(
+            key: Key('reportCat_${slices[i].category.builtInKey ?? slices[i].category.id}'),
             scale: 0.98,
-            onTap: () => setState(() => _touched = _touched == i ? -1 : i),
+            onTap: () {
+              setState(() => _touched = i);
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CategoryExpensesScreen(
+                    category: slices[i].category,
+                    month: widget.month,
+                    currency: widget.currency,
+                  ),
+                ),
+              );
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -290,15 +341,31 @@ class _CategoryPieState extends State<_CategoryPie> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                categoryName(slices[i].category, l10n),
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              child: Text.rich(
+                                TextSpan(
+                                  text: categoryName(slices[i].category, l10n),
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  children: [
+                                    TextSpan(
+                                      text: '  ${slices[i].count}×',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
+                                        color: context.palette.secondaryLabel,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             Text(
                               formatMoney(slices[i].amount, widget.currency, l10n),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
+                            const SizedBox(width: 6),
+                            const Chevron(),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -430,6 +497,176 @@ class _DailyBars extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Running total through the month, this month against last month.
+class _CumulativeChart extends StatelessWidget {
+  const _CumulativeChart({required this.report, required this.currency, required this.month});
+  final MonthReport report;
+  final AppCurrency currency;
+  final YearMonth month;
+
+  List<FlSpot> _spots(List<int> daily, int upToDay, double Function(int day) x) {
+    var sum = 0;
+    return [for (var i = 0; i < upToDay && i < daily.length; i++) FlSpot(x(i + 1), (sum += daily[i]).toDouble())]
+      ..sort((a, b) => a.x.compareTo(b.x));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lang = context.langCode;
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    final now = DateTime.now();
+    final upTo = month == YearMonth.fromDate(now) ? now.day : month.daysInMonth;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final n = month.daysInMonth;
+    // Day 1 sits on the reading-start side, as in the daily bars.
+    double x(int day) => (rtl ? n + 1 - day : day).toDouble();
+    int dayAt(double v) => rtl ? n + 1 - v.round() : v.round();
+    final cur = _spots(report.daily, upTo, x);
+    final prev = _spots(report.previousDaily, report.previousDaily.length.clamp(0, n), x);
+    final maxY = [...cur, ...prev].fold<double>(0, (m, s) => s.y > m ? s.y : m);
+    final interval = niceStep(maxY / 3);
+    const prevColor = Color(0xFF94A3B8);
+
+    Widget legend(Color c, String label, {bool dashed = false}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 14,
+          height: 4,
+          decoration: BoxDecoration(
+            color: dashed ? c.withValues(alpha: 0.6) : c,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
+      ],
+    );
+
+    final amountAxis = AxisTitles(
+      sideTitles: SideTitles(
+        showTitles: true,
+        reservedSize: 44,
+        interval: interval,
+        getTitlesWidget: (v, meta) => v == meta.max
+            ? const SizedBox.shrink()
+            : SideTitleWidget(
+                meta: meta,
+                child: Text(
+                  formatCompact(currency.toMajor(v.round()), lang),
+                  style: TextStyle(fontSize: 9, color: p.secondaryLabel),
+                ),
+              ),
+      ),
+    );
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 12, bottom: 12),
+          child: Row(
+            children: [
+              legend(p.accent, l10n.thisMonth),
+              const SizedBox(width: 16),
+              if (prev.isNotEmpty) legend(prevColor, l10n.lastMonth, dashed: true),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 190,
+          child: LineChart(
+            LineChartData(
+              minX: 1,
+              maxX: month.daysInMonth.toDouble(),
+              minY: 0,
+              maxY: maxY == 0 ? 1 : maxY * 1.1,
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                horizontalInterval: interval,
+                getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: rtl ? amountAxis : const AxisTitles(),
+                leftTitles: rtl ? const AxisTitles() : amountAxis,
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 22,
+                    interval: 1,
+                    getTitlesWidget: (v, meta) {
+                      final day = dayAt(v);
+                      if (v != v.roundToDouble() || (day != 1 && day % 5 != 0)) return const SizedBox.shrink();
+                      return SideTitleWidget(
+                        meta: meta,
+                        child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipColor: (_) => const Color(0xF21C1C1E),
+                  tooltipBorderRadius: BorderRadius.circular(10),
+                  getTooltipItems: (spots) => [
+                    for (final s in spots)
+                      LineTooltipItem(
+                        '${s.barIndex == 0 ? l10n.thisMonth : l10n.lastMonth} · ${dayAt(s.x)}\n'
+                        '${formatMoney(s.y.round(), currency, l10n)}',
+                        TextStyle(
+                          color: s.barIndex == 0 ? Colors.white : const Color(0xFFCBD5E1),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: cur.isEmpty ? [FlSpot(x(1), 0)] : cur,
+                  isCurved: true,
+                  preventCurveOverShooting: true,
+                  color: p.accent,
+                  barWidth: 3,
+                  dotData: FlDotData(
+                    checkToShowDot: (s, _) => s.x == x(upTo),
+                    getDotPainter: (_, _, _, _) =>
+                        FlDotCirclePainter(radius: 4.5, color: p.accent, strokeWidth: 2.5, strokeColor: p.card),
+                  ),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [p.accent.withValues(alpha: 0.25), p.accent.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+                if (prev.isNotEmpty)
+                  LineChartBarData(
+                    spots: prev,
+                    isCurved: true,
+                    preventCurveOverShooting: true,
+                    color: prevColor.withValues(alpha: 0.7),
+                    barWidth: 2,
+                    dashArray: const [5, 4],
+                    dotData: const FlDotData(show: false),
+                  ),
+              ],
+            ),
+            duration: const Duration(milliseconds: 350),
+          ),
+        ),
+      ],
     );
   }
 }

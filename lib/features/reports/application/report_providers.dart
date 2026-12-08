@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/models/currency.dart';
 import '../../../core/models/year_month.dart';
 import '../../expenses/application/expense_providers.dart';
+import '../../expenses/data/expense_repository.dart';
 
 class CategorySlice {
   const CategorySlice(this.category, this.amount, this.count);
@@ -13,7 +14,13 @@ class CategorySlice {
 }
 
 class MonthReport {
-  const MonthReport({required this.total, required this.slices, required this.daily, required this.previousTotal});
+  const MonthReport({
+    required this.total,
+    required this.slices,
+    required this.daily,
+    required this.previousTotal,
+    this.previousDaily = const [],
+  });
 
   final int total;
 
@@ -23,6 +30,9 @@ class MonthReport {
   /// Index 0 = day 1 of the month.
   final List<int> daily;
   final int previousTotal;
+
+  /// Last month's spending per day (index 0 = day 1).
+  final List<int> previousDaily;
 
   /// Change vs previous month, null when there is no previous data.
   double? get changeRatio => previousTotal == 0 ? null : (total - previousTotal) / previousTotal;
@@ -51,6 +61,10 @@ final monthReportProvider = Provider.family<AsyncValue<MonthReport>, ReportKey>(
     final prevTotal = (previous.value ?? const [])
         .where((e) => e.expense.currency == key.currency && e.expense.spentAt.day <= cutoffDay)
         .fold<int>(0, (s, e) => s + e.expense.amount);
-    return MonthReport(total: total, slices: slices, daily: daily, previousTotal: prevTotal);
+    final prevDaily = List<int>.filled(key.month.previous.daysInMonth, 0);
+    for (final e in previous.value ?? const <ExpenseWithCategory>[]) {
+      if (e.expense.currency == key.currency) prevDaily[e.expense.spentAt.day - 1] += e.expense.amount;
+    }
+    return MonthReport(total: total, slices: slices, daily: daily, previousTotal: prevTotal, previousDaily: prevDaily);
   });
 });
