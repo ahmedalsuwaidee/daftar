@@ -36,6 +36,8 @@
   "pickCategoryToSave": "Enter an amount and pick a category",
   "enterAmountFirst": "Enter the amount first",
   "last7Days": "Last 7 days",
+  "distribution": "Distribution",
+  "dragToReorder": "Drag ☰ to reorder; the chart follows. Long-press to edit.",
   "change": "Change",
   "thisWeek": "This week",
   "currencyIqd": "Iraqi dinar",

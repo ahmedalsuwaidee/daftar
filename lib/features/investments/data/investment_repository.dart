@@ -71,6 +71,16 @@ class InvestmentRepository {
     );
   }
 
+  /// Saves a new order of types: the first id gets sortOrder 0, and so on.
+  Future<void> reorderTypes(List<String> ids) => _db.transaction(() async {
+    final now = DateTime.now();
+    for (var i = 0; i < ids.length; i++) {
+      await (_db.update(
+        _db.investmentTypes,
+      )..where((t) => t.id.equals(ids[i]))).write(InvestmentTypesCompanion(sortOrder: Value(i), updatedAt: Value(now)));
+    }
+  });
+
   /// Types already used are archived, unused ones removed.
   Future<void> deleteType(String id) async {
     final used =

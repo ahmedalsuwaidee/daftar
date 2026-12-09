@@ -118,6 +118,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get last7Days => 'Last 7 days';
 
   @override
+  String get distribution => 'Distribution';
+
+  @override
+  String get dragToReorder => 'Drag ☰ to reorder; the chart follows. Long-press to edit.';
+
+  @override
   String get change => 'Change';
 
   @override

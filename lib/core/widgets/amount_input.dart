@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/currency.dart';
 import '../theme/app_theme.dart';
 import '../utils/amount_formatter.dart';
+import '../utils/amount_words.dart';
 import '../utils/digits.dart';
 import '../utils/formatters.dart';
 import '../utils/l10n_ext.dart';
@@ -212,6 +213,7 @@ class _AmountInputState extends State<AmountInput> with SingleTickerProviderStat
             ],
           ),
         ),
+        AmountWords(minor: parseAmount(widget.controller.text, widget.currency) ?? 0, currency: widget.currency),
         if (widget.showQuickAmounts) ...[
           const SizedBox(height: 10),
           QuickAmountGrid(
@@ -271,6 +273,61 @@ class QuickAmountGrid extends StatelessWidget {
               ),
             ),
       ],
+    );
+  }
+}
+
+/// The amount written in words under the field, updated with every keystroke
+/// with a soft fade/slide, so a missing or extra zero is easy to spot.
+class AmountWords extends StatelessWidget {
+  const AmountWords({super.key, required this.minor, required this.currency});
+  final int minor;
+  final AppCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final words = amountInWords(minor, currency, context.langCode);
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: words.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeIn,
+                layoutBuilder: (cur, prev) => Stack(alignment: Alignment.center, children: [...prev, ?cur]),
+                transitionBuilder: (child, a) => FadeTransition(
+                  opacity: a,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 0.35), end: Offset.zero).animate(a),
+                    child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(a), child: child),
+                  ),
+                ),
+                child: Container(
+                  key: ValueKey(words),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [p.accent.withValues(alpha: 0.10), AppColors.pink.withValues(alpha: 0.08)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    words,
+                    key: const Key('amountWords'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: p.accent, fontWeight: FontWeight.w600, height: 1.35),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

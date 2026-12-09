@@ -158,8 +158,8 @@ Future<void> seedDemoData(AppDatabase db) async {
   );
   await inv.add(
     typeId: typeOf('silver'),
-    amount: 15000,
-    currency: AppCurrency.usd,
+    amount: 210000,
+    currency: AppCurrency.iqd,
     source: FundSource.none,
     quantity: 100,
     date: now.subtract(const Duration(days: 9)),

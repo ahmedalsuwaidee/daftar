@@ -305,6 +305,18 @@ abstract class AppLocalizations {
   /// **'آخر 7 أيام'**
   String get last7Days;
 
+  /// No description provided for @distribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع'**
+  String get distribution;
+
+  /// No description provided for @dragToReorder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب ☰ لترتيب الأنواع، والرسم يتبع الترتيب. اضغط مطولاً للتعديل.'**
+  String get dragToReorder;
+
   /// No description provided for @change.
   ///
   /// In ar, this message translates to:

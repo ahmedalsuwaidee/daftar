@@ -11,18 +11,28 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/currency_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/investment_repository.dart';
 import 'investment_sheet.dart';
+import 'investment_distribution.dart';
 import 'investment_type_editor.dart';
 import 'investment_ui.dart';
 
 /// Gold, silver and other holdings: total, a card per type and the history.
-class InvestmentsTab extends ConsumerWidget {
+class InvestmentsTab extends ConsumerStatefulWidget {
   const InvestmentsTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InvestmentsTab> createState() => _InvestmentsTabState();
+}
+
+class _InvestmentsTabState extends ConsumerState<InvestmentsTab> {
+  /// Currency picked for the chart when both currencies have holdings.
+  AppCurrency? _picked;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = Theme.of(context).textTheme;
     final p = context.palette;
@@ -34,13 +44,17 @@ class InvestmentsTab extends ConsumerWidget {
     int total(AppCurrency c, [String? typeId]) => items
         .where((i) => i.investment.currency == c && (typeId == null || i.type.id == typeId))
         .fold(0, (s, i) => s + i.investment.amount);
-    double qty(String typeId) => items
-        .where((i) => i.type.id == typeId && i.investment.quantity != null)
-        .fold(0.0, (s, i) => s + i.investment.quantity!);
-
-    // Types with holdings first, then the rest (so they can be added to).
-    final used = {for (final i in items) i.type.id};
-    final cards = [...types.where((x) => used.contains(x.id)), ...types.where((x) => !used.contains(x.id))];
+    // The chart uses the default currency, or the other one if only it is
+    // used; with both, a switch above the chart picks one.
+    final bothUsed = total(currency) != 0 && total(other) != 0;
+    final chartCurrency = bothUsed
+        ? (_picked ?? currency)
+        : total(currency) == 0 && total(other) != 0
+        ? other
+        : currency;
+    final otherOfChart = chartCurrency == currency ? other : currency;
+    // In the user's own order (drag to change it).
+    final shares = typeShares(types, items, chartCurrency);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,7 +118,7 @@ class InvestmentsTab extends ConsumerWidget {
           ),
         ),
         SectionHeader(
-          l10n.byType,
+          l10n.distribution,
           trailing: TextButton.icon(
             key: const Key('addInvestmentType'),
             onPressed: () => showInvestmentTypeEditor(context),
@@ -112,85 +126,26 @@ class InvestmentsTab extends ConsumerWidget {
             label: Text(l10n.addInvestmentType),
           ),
         ),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.55,
-          children: [
-            for (final ty in cards)
-              Pressable(
-                key: Key('invCard_${ty.builtInKey ?? ty.id}'),
-                scale: 0.95,
-                onTap: () => showInvestmentSheet(context, typeId: ty.id),
-                onLongPress: () => showInvestmentTypeEditor(context, type: ty),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: cardDecoration(context, radius: 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: ty.colorValue.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                            child: AppEmoji(ty.emoji, size: 20),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              investmentTypeName(ty, l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      if (used.contains(ty.id)) ...[
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            total(currency, ty.id) != 0 || total(other, ty.id) == 0
-                                ? formatMoney(total(currency, ty.id), currency, l10n)
-                                : formatMoney(total(other, ty.id), other, l10n),
-                            style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          [
-                            if (total(other, ty.id) != 0 && total(currency, ty.id) != 0)
-                              '+ ${formatMoney(total(other, ty.id), other, l10n)}',
-                            if (qty(ty.id) > 0) '${formatMajor(qty(ty.id))} ${ty.unit ?? ''}'.trim(),
-                          ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.bodySmall?.copyWith(color: ty.colorValue, fontWeight: FontWeight.w600),
-                        ),
-                      ] else
-                        Row(
-                          children: [
-                            Icon(CupertinoIcons.add_circled, size: 16, color: p.tertiaryLabel),
-                            const SizedBox(width: 4),
-                            Text(l10n.confirmAdd, style: t.bodySmall?.copyWith(color: p.tertiaryLabel)),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+        if (shares.any((x) => x.amount > 0)) ...[
+          AppCard(
+            child: Column(
+              children: [
+                if (bothUsed)
+                  CurrencySelector(dense: true, value: chartCurrency, onChanged: (c) => setState(() => _picked = c)),
+                InvestmentDonut(shares: shares, currency: chartCurrency),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        InvestmentTypeList(
+          shares: shares,
+          currency: chartCurrency,
+          other: {for (final ty in types) ty.id: total(otherOfChart, ty.id)},
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+          child: Text(l10n.dragToReorder, style: t.bodySmall?.copyWith(color: p.secondaryLabel)),
         ),
         SectionHeader(l10n.records),
         if (items.isEmpty)

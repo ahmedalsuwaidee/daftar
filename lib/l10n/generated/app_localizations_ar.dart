@@ -118,6 +118,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get last7Days => 'آخر 7 أيام';
 
   @override
+  String get distribution => 'التوزيع';
+
+  @override
+  String get dragToReorder => 'اسحب ☰ لترتيب الأنواع، والرسم يتبع الترتيب. اضغط مطولاً للتعديل.';
+
+  @override
   String get change => 'تغيير';
 
   @override

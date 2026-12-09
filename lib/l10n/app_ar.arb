@@ -36,6 +36,8 @@
   "pickCategoryToSave": "أدخل المبلغ واختر الصنف",
   "enterAmountFirst": "أدخل المبلغ أولاً",
   "last7Days": "آخر 7 أيام",
+  "distribution": "التوزيع",
+  "dragToReorder": "اسحب ☰ لترتيب الأنواع، والرسم يتبع الترتيب. اضغط مطولاً للتعديل.",
   "change": "تغيير",
   "thisWeek": "هذا الأسبوع",
   "currencyIqd": "دينار عراقي",
