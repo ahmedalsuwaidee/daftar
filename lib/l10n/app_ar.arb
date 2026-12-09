@@ -1,0 +1,303 @@
+{
+  "@@locale": "ar",
+  "appTitle": "حصّالة",
+  "navHome": "الرئيسية",
+  "navReports": "التقارير",
+  "navWallet": "المحفظة",
+  "navDebts": "الديون",
+  "navPurchases": "المشتريات",
+  "settings": "الإعدادات",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "todaySpending": "مصروف اليوم",
+  "monthSpending": "مصروف الشهر",
+  "carryOverHint": "ما تبقى من الشهر السابق يُضاف تلقائياً",
+  "remainingFromSalary": "المتبقي من الراتب",
+  "recentExpenses": "أحدث المصاريف",
+  "seeAll": "عرض الكل",
+  "allExpenses": "كل المصاريف",
+  "noExpensesYet": "لا توجد مصاريف بعد",
+  "noExpensesHint": "اضغط على + لإضافة أول مصروف",
+  "quickAdd": "إضافة سريعة",
+  "addExpense": "مصروف",
+  "newExpense": "مصروف جديد",
+  "editExpense": "تعديل المصروف",
+  "amount": "المبلغ",
+  "category": "الصنف",
+  "noteOptional": "ملاحظة (اختياري)",
+  "date": "التاريخ",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "edit": "تعديل",
+  "undo": "تراجع",
+  "expenseSaved": "تم حفظ المصروف",
+  "deleted": "تم الحذف",
+  "pickCategoryToSave": "أدخل المبلغ واختر الصنف",
+  "enterAmountFirst": "أدخل المبلغ أولاً",
+  "last7Days": "آخر 7 أيام",
+  "distribution": "التوزيع",
+  "dragToReorder": "اسحب ☰ لترتيب الأنواع، والرسم يتبع الترتيب. اضغط مطولاً للتعديل.",
+  "change": "تغيير",
+  "thisWeek": "هذا الأسبوع",
+  "currencyIqd": "دينار عراقي",
+  "currencyUsd": "دولار أمريكي",
+  "currencyIqdSymbol": "د.ع",
+  "currencyUsdSymbol": "$",
+  "categories": "الأصناف",
+  "addCategory": "صنف جديد",
+  "editCategory": "تعديل الصنف",
+  "categoryName": "اسم الصنف",
+  "emoji": "الإيموجي",
+  "emojiHint": "اختر أو اكتب إيموجي",
+  "color": "اللون",
+  "deleteCategoryConfirm": "هل تريد حذف هذا الصنف؟ ستبقى المصاريف السابقة محفوظة.",
+  "catFood": "طعام",
+  "catFuel": "بنزين",
+  "catGenerator": "مولّدة",
+  "catInternet": "إنترنت",
+  "catTopup": "بطاقة شحن",
+  "catBills": "فواتير",
+  "catInstallments": "أقساط",
+  "catOther": "أخرى",
+  "byCategory": "حسب الصنف",
+  "dailySpending": "المصروف اليومي",
+  "total": "المجموع",
+  "noDataForMonth": "لا توجد مصاريف في هذا الشهر",
+  "dailyAverage": "المعدل اليومي",
+  "topCategory": "الصنف الأعلى",
+  "salaries": "الرواتب",
+  "savingsVault": "الادخار",
+  "addSalary": "إضافة راتب",
+  "editSalary": "تعديل الراتب",
+  "salaryTitle": "الاسم (اختياري)",
+  "income": "الدخل",
+  "expenses": "المصاريف",
+  "savedToVault": "إلى الادخار",
+  "remaining": "المتبقي",
+  "inDinar": "بالدينار العراقي",
+  "inDollar": "بالدولار الأمريكي",
+  "noSalaries": "لم يُضف راتب لهذا الشهر",
+  "vaultBalance": "رصيد الادخار",
+  "deposit": "إيداع",
+  "withdraw": "سحب",
+  "deductFromSalary": "الخصم من راتب الشهر",
+  "returnToSalary": "الإرجاع إلى رصيد الشهر",
+  "noSavingsYet": "صندوق الادخار فارغ، ابدأ الادخار الآن",
+  "notEnoughInVault": "رصيد الادخار غير كافٍ",
+  "history": "السجل",
+  "fromSalary": "من الراتب",
+  "toSalary": "إلى الراتب",
+  "netBalance": "الصافي",
+  "people": "الأشخاص",
+  "totalPurchases": "مجموع المشتريات",
+  "call": "اتصال",
+  "owedToMe": "ديون لي",
+  "iOwe": "ديون عليّ",
+  "all": "الكل",
+  "addPerson": "إضافة شخص",
+  "editPerson": "تعديل الشخص",
+  "personName": "الاسم",
+  "phoneOptional": "رقم الهاتف (اختياري)",
+  "noPeopleYet": "لم يُضف أي شخص بعد",
+  "noDebtsHint": "أضف شخصاً لتسجيل الديون بينكما",
+  "noPurchasesHint": "أضف شخصاً لتسجيل مشترياته",
+  "debtLent": "أقرضتُه",
+  "debtBorrowed": "اقترضتُ منه",
+  "debtTheyRepaid": "سدّد لي",
+  "debtIRepaid": "سدّدتُ له",
+  "settled": "لا ديون",
+  "owesYou": "مدين لك",
+  "youOwe": "أنت مدين له",
+  "deletePerson": "حذف الشخص",
+  "deletePersonConfirm": "سيُحذف هذا الشخص وجميع سجلاته. هل أنت متأكد؟",
+  "noEntries": "لا توجد سجلات بعد",
+  "addPurchase": "إضافة مشتريات",
+  "editPurchase": "تعديل المشتريات",
+  "itemName": "ماذا اشترى؟",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "defaultCurrency": "العملة الافتراضية",
+  "theme": "المظهر",
+  "themeSystem": "تلقائي",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "manageCategories": "إدارة الأصناف",
+  "about": "حول التطبيق",
+  "aboutText": "حصّالة — مصاريفك وادخارك واستثماراتك في مكان واحد.",
+  "required": "مطلوب",
+  "invalidAmount": "مبلغ غير صحيح",
+  "balance": "الرصيد",
+  "confirm": "تأكيد",
+  "currency": "العملة",
+  "comingSoon": "قريباً",
+  "fingerprintLock": "قفل بالبصمة",
+  "cloudSync": "المزامنة السحابية",
+  "splashTagline": "مصاريفك · ادخارك · استثماراتك",
+  "goodMorning": "صباح الخير",
+  "goodEvening": "مساء الخير",
+  "investments": "الاستثمار",
+  "addInvestment": "استثمار جديد",
+  "editInvestment": "تعديل الاستثمار",
+  "investmentType": "نوع الاستثمار",
+  "addInvestmentType": "نوع جديد",
+  "editInvestmentType": "تعديل النوع",
+  "typeName": "اسم النوع",
+  "quantityOptional": "الكمية (اختياري)",
+  "unitOptional": "الوحدة، مثل غرام (اختياري)",
+  "noInvestments": "لا توجد استثمارات بعد",
+  "noInvestmentsHint": "سجّل الذهب والفضة وغيرها، وحدّد هل المبلغ من القاصة أو من الراتب.",
+  "totalInvested": "مجموع الاستثمارات",
+  "deleteInvestmentTypeConfirm": "هل تريد حذف هذا النوع؟ إذا كانت عليه استثمارات سيُخفى فقط.",
+  "invGold": "ذهب",
+  "invSilver": "فضة",
+  "invDollar": "دولار",
+  "invStocks": "أسهم",
+  "invCrypto": "عملات رقمية",
+  "invRealestate": "عقار",
+  "invBusiness": "مشروع",
+  "fundSource": "من أين المبلغ؟",
+  "fundDestination": "أين يذهب المبلغ؟",
+  "sourceNone": "لا شيء",
+  "sourceVault": "القاصة",
+  "sourceSalary": "الراتب",
+  "fromVault": "من القاصة",
+  "toVault": "إلى القاصة",
+  "sourceNoneHint": "لن يؤثر على الراتب ولا على القاصة.",
+  "sourceVaultOutHint": "سيُخصم المبلغ من رصيد القاصة.",
+  "sourceSalaryOutHint": "سيُخصم المبلغ من متبقي راتب هذا الشهر.",
+  "sourceVaultInHint": "سيُضاف المبلغ إلى رصيد القاصة.",
+  "sourceSalaryInHint": "سيُضاف المبلغ إلى متبقي راتب هذا الشهر.",
+  "whatsapp": "واتساب",
+  "cannotOpen": "تعذّر فتح التطبيق",
+  "debtLentDesc": "أعطيته مبلغاً ديناً",
+  "debtBorrowedDesc": "أخذت منه مبلغاً ديناً",
+  "debtTheyRepaidDesc": "أرجع لي جزءاً من الدين",
+  "debtIRepaidDesc": "أرجعت له جزءاً من الدين",
+  "netDebts": "صافي الديون",
+  "chooseCategory": "اختر الصنف",
+  "confirmAdd": "إضافة",
+  "tapCategoryHint": "اضغط على أي صنف لعرض مصاريفه وتعديلها أو حذفها.",
+  "monthExpenses": "مصاريف الشهر",
+  "cumulativeSpending": "الصرف خلال الشهر",
+  "lastMonth": "الشهر الماضي",
+  "thisMonth": "هذا الشهر",
+  "deleteInvestmentConfirm": "هل تريد حذف هذا الاستثمار؟",
+  "investmentSaved": "تم حفظ الاستثمار",
+  "byType": "حسب النوع",
+  "records": "السجل",
+  "debtsAndInvestments": "ديون واستثمارات",
+  "addPhone": "أضف رقم الهاتف للاتصال أو واتساب",
+  "whatToRecord": "ماذا تريد أن تسجّل؟",
+  "fontLabel": "الخط",
+  "actionExpense": "مصروف",
+  "actionSalary": "راتب",
+  "actionSave": "ادخار",
+  "actionInvest": "استثمار",
+  "budgetUsed": "من الراتب",
+  "repeatExpense": "تكرار اليوم",
+  "expenseRepeated": "تم تكرار المصروف",
+  "deleteExpense": "حذف المصروف",
+  "deleteMonthExpenses": "حذف مصاريف الشهر",
+  "monthExpensesDeleted": "تم حذف مصاريف الشهر",
+  "more": "المزيد",
+  "clear": "مسح",
+  "swipeHint": "اسحب أي مصروف لتعديله أو حذفه، أو اضغط عليه مطولاً لمزيد من الخيارات.",
+  "appLock": "قفل التطبيق",
+  "appLockSubtitle": "Face ID أو البصمة عند فتح التطبيق",
+  "unlock": "فتح القفل",
+  "lockedTitle": "حصّالة مقفلة",
+  "unlockReason": "افتح حصّالة للمتابعة",
+  "biometricUnavailable": "القفل الحيوي غير متاح على هذا الجهاز. فعّل Face ID أو البصمة من إعدادات الجهاز أولاً.",
+  "backup": "النسخ الاحتياطي",
+  "exportBackup": "تصدير نسخة احتياطية",
+  "importBackup": "استعادة نسخة احتياطية",
+  "backupFooter": "احفظ ملف النسخة في iCloud أو Google Drive أو أرسله لنفسك، واستعده عند تغيير الهاتف.",
+  "importConfirm": "ستُستبدل كل البيانات الحالية بمحتوى النسخة الاحتياطية. هل تريد المتابعة؟",
+  "restore": "استعادة",
+  "backupImported": "تمت استعادة البيانات بنجاح",
+  "backupInvalid": "الملف ليس نسخة احتياطية صالحة من حصّالة",
+  "dataSection": "البيانات",
+  "security": "الأمان",
+  "general": "عام",
+  "version": "الإصدار",
+  "salaryNumbered": "راتب {n}",
+  "@salaryNumbered": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "carriedFrom": "متبقي من {month}",
+  "@carriedFrom": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryOfMonth": "راتب شهر {month}",
+  "@salaryOfMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debtReminder": "مرحباً {name}، تذكير بسيط بخصوص المبلغ: {amount}. شكراً لك 🌷",
+  "@debtReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMonthConfirm": "سيتم حذف جميع مصاريف {month} (عددها {count}). يمكنك التراجع مباشرةً بعد الحذف.",
+  "@deleteMonthConfirm": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expensesCount": "{count, plural, =0{لا توجد مصاريف} =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} other{{count} مصروفاً}}",
+  "@expensesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesCount": "{count, plural, =0{لا توجد مشتريات} =1{غرض واحد} =2{غرضان} few{{count} أغراض} other{{count} غرضاً}}",
+  "@purchasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vsLastMonth": "{percent} مقارنةً بالشهر الماضي",
+  "@vsLastMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "percentOfTotal": "{percent}% من المجموع",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
+}
