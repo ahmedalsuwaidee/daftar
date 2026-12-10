@@ -5,6 +5,7 @@ import 'emoji.dart';
 import '../theme/app_theme.dart';
 import '../utils/l10n_ext.dart';
 import 'ios.dart';
+import 'motion.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.emoji, required this.title, this.subtitle});
@@ -20,8 +21,8 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppEmoji(emoji, size: 50),
-          const SizedBox(height: 12),
+          FloatingEmoji(emoji, size: 72),
+          const SizedBox(height: 14),
           Text(title, style: t.titleMedium, textAlign: TextAlign.center),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
@@ -176,3 +177,51 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
     child: child,
   ),
 );
+
+/// A big tappable row that opens another page (e.g. investments inside the
+/// wallet), so the tab bar can stay short.
+class EntryCard extends StatelessWidget {
+  const EntryCard({
+    super.key,
+    required this.emoji,
+    required this.color,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+  final String emoji;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      scale: 0.97,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: cardDecoration(context, radius: 20),
+        child: Row(
+          children: [
+            EmojiAvatar(emoji: emoji, color: color, size: 48),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  if (subtitle != null)
+                    Text(subtitle!, style: t.bodySmall?.copyWith(color: context.palette.secondaryLabel)),
+                ],
+              ),
+            ),
+            const Chevron(),
+          ],
+        ),
+      ),
+    );
+  }
+}

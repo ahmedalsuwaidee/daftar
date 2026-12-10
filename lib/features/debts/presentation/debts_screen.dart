@@ -10,9 +10,11 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/contact_buttons.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/motion.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
 import '../application/debt_providers.dart';
+import '../../purchases/presentation/purchases_screen.dart';
 import 'debt_person_screen.dart';
 
 class DebtsScreen extends ConsumerStatefulWidget {
@@ -112,6 +114,15 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            EntryCard(
+              key: const Key('openPurchases'),
+              emoji: '🛍️',
+              color: AppColors.pink,
+              title: l10n.navPurchases,
+              subtitle: l10n.purchasesEntryHint,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PurchasesScreen())),
+            ),
             if (people.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
@@ -162,12 +173,15 @@ class _TotalCard extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                formatMoney(amounts[c]!, c, l10n),
-                style: t.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: list.length > 1 ? 17 : 21,
-                  color: color,
+              child: CountUp(
+                value: amounts[c]!,
+                builder: (context, v) => Text(
+                  formatMoney(v, c, l10n),
+                  style: t.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: list.length > 1 ? 17 : 21,
+                    color: color,
+                  ),
                 ),
               ),
             ),

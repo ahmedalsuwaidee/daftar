@@ -677,6 +677,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get version => 'الإصدار';
 
   @override
+  String get todayExpenses => 'مصاريف اليوم';
+
+  @override
+  String get addNote => 'ملاحظة';
+
+  @override
+  String get typeAmountThenCategory => 'اكتب المبلغ ثم اختر الصنف';
+
+  @override
+  String get addSalaryToSeeRemaining => 'أضف راتبك لترى المتبقي';
+
+  @override
+  String get noExpensesToday => 'لا مصاريف اليوم بعد';
+
+  @override
+  String get noExpensesTodayHint => 'يوم هادئ، محفظتك مرتاحة';
+
+  @override
+  String get investmentsEntryHint => 'الذهب والفضة والأسهم وغيرها';
+
+  @override
+  String get purchasesEntryHint => 'أغراض تشتريها لغيرك';
+
+  @override
+  String get noDataHint => 'شهر نظيف تماماً، استمر!';
+
+  @override
+  String get noEntriesHint => 'ابدأ بأول سجل من الزر في الأعلى';
+
+  @override
+  String get noSalariesHint => 'أضف راتبك ليبدأ العدّ';
+
+  @override
+  String get noSavingsHint => 'كل دينار تدّخره اليوم يفرحك غداً';
+
+  @override
   String salaryNumbered(String n) {
     return 'راتب $n';
   }

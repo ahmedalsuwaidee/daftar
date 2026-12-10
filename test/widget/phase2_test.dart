@@ -3,7 +3,7 @@ import 'package:daftar/features/expenses/application/expense_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_flow_test.dart' show pumpApp, disposeApp, confirmExpense;
+import 'app_flow_test.dart' show pumpApp, disposeApp;
 
 void main() {
   test('the week runs Saturday to Friday', () {
@@ -14,22 +14,6 @@ void main() {
     expect(w.end, DateTime(2026, 12, 12));
     expect(currentWeekRange(DateTime(2026, 12, 5)).start, DateTime(2026, 12, 5));
     expect(currentWeekRange(DateTime(2026, 12, 11, 23)).start, DateTime(2026, 12, 5));
-  });
-
-  testWidgets('one tap on a home category, type the amount, confirm', (tester) async {
-    final db = await pumpApp(tester);
-    await tester.ensureVisible(find.byKey(const Key('homeCat_food')));
-    await tester.tap(find.byKey(const Key('homeCat_food')));
-    await tester.pumpAndSettle();
-    // The grid is folded: the chosen category is shown instead.
-    expect(find.byKey(const Key('changeCategory')), findsOneWidget);
-    expect(find.byKey(const Key('cat_food')), findsNothing);
-    await tester.enterText(find.byKey(const Key('amountField')), '٧٥٠٠');
-    await tester.pumpAndSettle();
-    await confirmExpense(tester);
-    final rows = (await tester.runAsync(() => db.select(db.expenses).get()))!;
-    expect(rows.single.amount, 7500);
-    await disposeApp(tester, db);
   });
 
   testWidgets('quick amounts sit in two rows, smallest first', (tester) async {

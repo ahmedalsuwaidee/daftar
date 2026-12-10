@@ -2,18 +2,16 @@ import 'package:daftar/features/investments/data/investment_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_flow_test.dart' show pumpApp, disposeApp;
+import 'app_flow_test.dart' show pumpApp, disposeApp, reveal;
 
 void main() {
   testWidgets('the amount is written in words while typing', (tester) async {
     final db = await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('addExpenseFab')));
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('amountWords')), findsNothing);
-    await tester.enterText(find.byKey(const Key('amountField')), '250000');
+    await tester.enterText(find.byKey(const Key('homeAmount')), '250000');
     await tester.pumpAndSettle();
     expect(find.text('مئتان وخمسون ألف دينار'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('amountField')), '2500');
+    await tester.enterText(find.byKey(const Key('homeAmount')), '2500');
     await tester.pumpAndSettle();
     expect(find.text('ألفان وخمسمئة دينار'), findsOneWidget);
     await disposeApp(tester, db);
@@ -21,7 +19,7 @@ void main() {
 
   testWidgets('tapping a category bounces without errors', (tester) async {
     final db = await pumpApp(tester);
-    await tester.ensureVisible(find.byKey(const Key('homeCat_food')));
+    await reveal(tester, find.byKey(const Key('homeCat_food')));
     await tester.tap(find.byKey(const Key('homeCat_food')));
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
@@ -39,7 +37,9 @@ void main() {
 
     await tester.tap(find.text('المحفظة').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('الاستثمار'));
+    await reveal(tester, find.byKey(const Key('openInvestments')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('openInvestments')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('invDrag_silver')));
     await tester.pumpAndSettle();

@@ -678,6 +678,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get version => 'Version';
 
   @override
+  String get todayExpenses => 'Today\'s expenses';
+
+  @override
+  String get addNote => 'Note';
+
+  @override
+  String get typeAmountThenCategory => 'Type the amount, then tap a category';
+
+  @override
+  String get addSalaryToSeeRemaining => 'Add your salary to see what\'s left';
+
+  @override
+  String get noExpensesToday => 'Nothing spent today yet';
+
+  @override
+  String get noExpensesTodayHint => 'A calm day — your wallet is relaxing';
+
+  @override
+  String get investmentsEntryHint => 'Gold, silver, stocks and more';
+
+  @override
+  String get purchasesEntryHint => 'Things you buy for others';
+
+  @override
+  String get noDataHint => 'A spotless month — keep it up!';
+
+  @override
+  String get noEntriesHint => 'Add the first record with the button above';
+
+  @override
+  String get noSalariesHint => 'Add your salary to start counting';
+
+  @override
+  String get noSavingsHint => 'What you save today makes tomorrow happier';
+
+  @override
   String salaryNumbered(String n) {
     return 'Salary $n';
   }

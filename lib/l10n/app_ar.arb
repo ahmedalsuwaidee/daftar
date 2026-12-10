@@ -222,6 +222,18 @@
   "security": "الأمان",
   "general": "عام",
   "version": "الإصدار",
+  "todayExpenses": "مصاريف اليوم",
+  "addNote": "ملاحظة",
+  "typeAmountThenCategory": "اكتب المبلغ ثم اختر الصنف",
+  "addSalaryToSeeRemaining": "أضف راتبك لترى المتبقي",
+  "noExpensesToday": "لا مصاريف اليوم بعد",
+  "noExpensesTodayHint": "يوم هادئ، محفظتك مرتاحة",
+  "investmentsEntryHint": "الذهب والفضة والأسهم وغيرها",
+  "purchasesEntryHint": "أغراض تشتريها لغيرك",
+  "noDataHint": "شهر نظيف تماماً، استمر!",
+  "noEntriesHint": "ابدأ بأول سجل من الزر في الأعلى",
+  "noSalariesHint": "أضف راتبك ليبدأ العدّ",
+  "noSavingsHint": "كل دينار تدّخره اليوم يفرحك غداً",
   "salaryNumbered": "راتب {n}",
   "@salaryNumbered": {
     "placeholders": {

@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/investment_repository.dart';
@@ -87,10 +88,13 @@ class _InvestmentsTabState extends ConsumerState<InvestmentsTab> {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        formatMoney(total(currency), currency, l10n),
-                        key: const Key('investTotal'),
-                        style: t.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                      child: CountUp(
+                        value: total(currency),
+                        builder: (context, v) => Text(
+                          formatMoney(v, currency, l10n),
+                          key: const Key('investTotal'),
+                          style: t.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                     if (total(other) != 0)

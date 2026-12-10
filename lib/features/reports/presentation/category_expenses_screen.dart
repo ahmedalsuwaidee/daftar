@@ -71,7 +71,7 @@ class CategoryExpensesScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             if (items.isEmpty)
               AppCard(
-                child: EmptyState(emoji: category.emoji, title: l10n.noDataForMonth),
+                child: EmptyState(emoji: category.emoji, title: l10n.noDataForMonth, subtitle: l10n.noDataHint),
               )
             else ...[
               ExpenseList(items: items),

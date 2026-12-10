@@ -5,15 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/l10n_ext.dart';
 import '../core/widgets/ios.dart';
+import '../core/widgets/motion.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/expenses/presentation/home_screen.dart';
 import '../features/income/presentation/wallet_screen.dart';
-import '../features/purchases/presentation/purchases_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
 
-const kTabBarHeight = 50.0;
+const kTabBarHeight = 56.0;
 
-/// The five main sections under a frosted iOS-style tab bar.
+/// The four main sections (investments, purchases and settings live inside
+/// them) under a frosted iOS-style tab bar.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.initialIndex = 0});
   final int initialIndex;
@@ -22,23 +23,31 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
+  // Each newly shown tab slides in softly.
+  late final _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: 1);
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
   late int _index = widget.initialIndex;
   // Tabs are built the first time they are opened, so startup only pays for
   // the first one; afterwards they stay alive to keep their scroll position.
   late final Set<int> _visited = {_index};
 
-  static const _pages = <Widget>[HomeScreen(), ReportsScreen(), WalletScreen(), DebtsScreen(), PurchasesScreen()];
+  static const _pages = <Widget>[HomeScreen(), WalletScreen(), DebtsScreen(), ReportsScreen()];
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = [
       (CupertinoIcons.house, CupertinoIcons.house_fill, l10n.navHome),
-      (CupertinoIcons.chart_pie, CupertinoIcons.chart_pie_fill, l10n.navReports),
       (CupertinoIcons.creditcard, CupertinoIcons.creditcard_fill, l10n.navWallet),
       (CupertinoIcons.person_2, CupertinoIcons.person_2_fill, l10n.navDebts),
-      (CupertinoIcons.bag, CupertinoIcons.bag_fill, l10n.navPurchases),
+      (CupertinoIcons.chart_pie, CupertinoIcons.chart_pie_fill, l10n.navReports),
     ];
     return Scaffold(
       extendBody: true,
@@ -53,12 +62,23 @@ class _HomeShellState extends State<HomeShell> {
               padding: pad,
               viewPadding: mq.viewPadding.copyWith(bottom: pad.bottom),
             ),
-            child: IndexedStack(
-              index: _index,
-              children: [
-                for (var i = 0; i < _pages.length; i++)
-                  TickerMode(enabled: i == _index, child: _visited.contains(i) ? _pages[i] : const SizedBox.shrink()),
-              ],
+            child: AnimatedBuilder(
+              animation: _enter,
+              builder: (context, child) {
+                final v = Curves.easeOutCubic.transform(_enter.value);
+                final dir = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+                return Opacity(
+                  opacity: 0.4 + 0.6 * v,
+                  child: Transform.translate(offset: Offset(dir * 28 * (1 - v), 0), child: child),
+                );
+              },
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  for (var i = 0; i < _pages.length; i++)
+                    TickerMode(enabled: i == _index, child: _visited.contains(i) ? _pages[i] : const SizedBox.shrink()),
+                ],
+              ),
             ),
           );
         },
@@ -73,6 +93,7 @@ class _HomeShellState extends State<HomeShell> {
             _index = i;
             _visited.add(i);
           });
+          if (!reduceMotion(context)) _enter.forward(from: 0);
         },
       ),
     );
@@ -141,11 +162,17 @@ class _TabItem extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        AnimatedScale(
-          scale: selected ? 1.08 : 1,
-          duration: const Duration(milliseconds: 220),
+        // The chosen tab's icon rises and grows a little.
+        AnimatedSlide(
+          offset: Offset(0, selected ? -0.14 : 0),
+          duration: motion(context, const Duration(milliseconds: 300)),
           curve: Curves.easeOutBack,
-          child: Icon(icon, color: color, size: 25),
+          child: AnimatedScale(
+            scale: selected ? 1.18 : 1,
+            duration: motion(context, const Duration(milliseconds: 300)),
+            curve: Curves.easeOutBack,
+            child: Icon(icon, color: color, size: 26),
+          ),
         ),
         const SizedBox(height: 2),
         Text(

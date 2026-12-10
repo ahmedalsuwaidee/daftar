@@ -98,7 +98,7 @@ class AllExpensesScreen extends ConsumerWidget {
               ),
             if (groups.isEmpty)
               AppCard(
-                child: EmptyState(emoji: '📭', title: l10n.noDataForMonth),
+                child: EmptyState(emoji: '🧘', title: l10n.noDataForMonth, subtitle: l10n.noDataHint),
               ),
             for (final entry in groups.entries) ...[
               Padding(

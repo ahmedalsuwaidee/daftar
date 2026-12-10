@@ -128,7 +128,7 @@ class DebtPersonScreen extends ConsumerWidget {
             SectionHeader(l10n.history),
             if (entries.isEmpty)
               AppCard(
-                child: EmptyState(emoji: '📒', title: l10n.noEntries),
+                child: EmptyState(emoji: '📒', title: l10n.noEntries, subtitle: l10n.noEntriesHint),
               )
             else
               InsetSection(

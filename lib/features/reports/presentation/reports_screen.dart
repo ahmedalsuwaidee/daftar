@@ -21,6 +21,7 @@ import '../../expenses/application/expense_providers.dart';
 import '../../expenses/presentation/all_expenses_screen.dart';
 import '../../expenses/presentation/expense_tile.dart';
 import '../application/report_providers.dart';
+import '../../expenses/presentation/week_chart.dart';
 import 'category_expenses_screen.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -45,6 +46,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       slivers: [
         PageBody(
           children: [
+            // This week first (moved here from the home screen).
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 0, 8),
+              child: Text(
+                l10n.thisWeek,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
+              child: WeekChart(currency: currency),
+            ),
+            const SizedBox(height: 20),
             const MonthSelector(),
             const SizedBox(height: 12),
             CurrencySelector(value: currency, onChanged: (c) => setState(() => _currency = c)),
@@ -53,7 +67,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               AsyncData(:final value) when value.total == 0 => Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: AppCard(
-                  child: EmptyState(emoji: '📊', title: l10n.noDataForMonth),
+                  child: EmptyState(emoji: '🧘', title: l10n.noDataForMonth, subtitle: l10n.noDataHint),
                 ),
               ),
               AsyncData(:final value) => _ReportBody(report: value, currency: currency, month: month),

@@ -1,8 +1,7 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_flow_test.dart' show pumpApp, disposeApp;
+import 'app_flow_test.dart' show pumpApp, disposeApp, openExpenseSheet, reveal;
 
 /// Simulates an on-screen keyboard and checks a focused field stays above it.
 Future<void> expectVisibleAboveKeyboard(WidgetTester tester, Finder field) async {
@@ -21,10 +20,19 @@ Future<void> expectVisibleAboveKeyboard(WidgetTester tester, Finder field) async
 }
 
 void main() {
-  testWidgets('expense note field stays above the keyboard', (tester) async {
+  testWidgets('home amount field stays above the keyboard', (tester) async {
     final db = await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('addExpenseFab')));
+    await expectVisibleAboveKeyboard(tester, find.byKey(const Key('homeAmount')));
+    await reveal(tester, find.byKey(const Key('toggleNote')));
+    await tester.tap(find.byKey(const Key('toggleNote')));
     await tester.pumpAndSettle();
+    await expectVisibleAboveKeyboard(tester, find.byKey(const Key('homeNote')));
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('expense sheet fields stay above the keyboard', (tester) async {
+    final db = await pumpApp(tester);
+    await openExpenseSheet(tester);
     await expectVisibleAboveKeyboard(tester, find.byKey(const Key('noteField')));
     await expectVisibleAboveKeyboard(tester, find.byKey(const Key('amountField')));
     await disposeApp(tester, db);

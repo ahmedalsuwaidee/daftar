@@ -6,14 +6,16 @@ import '../../../core/database/tables.dart';
 import '../../../core/providers/selected_month.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/ios.dart';
-import '../../investments/presentation/investment_sheet.dart';
-import '../../investments/presentation/investments_tab.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/common.dart';
+import '../../investments/presentation/investments_screen.dart';
 import '../../savings/presentation/savings_sheet.dart';
 import '../../savings/presentation/savings_tab.dart';
 import 'add_income_sheet.dart';
 import 'salaries_tab.dart';
 
-/// Salary & savings box, switched with a segmented control.
+/// Salary & savings box, switched with a segmented control; investments
+/// open on their own page from the card at the top.
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
 
@@ -34,16 +36,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         key: const Key('walletAdd'),
         icon: CupertinoIcons.add,
         filled: true,
-        tooltip: switch (_segment) {
-          0 => l10n.addSalary,
-          1 => l10n.deposit,
-          _ => l10n.addInvestment,
-        },
-        onTap: () => switch (_segment) {
-          0 => showIncomeSheet(context, month: ref.read(selectedMonthProvider)),
-          1 => showSavingsSheet(context, SavingsType.deposit),
-          _ => showInvestmentSheet(context),
-        },
+        tooltip: salaries ? l10n.addSalary : l10n.deposit,
+        onTap: () => salaries
+            ? showIncomeSheet(context, month: ref.read(selectedMonthProvider))
+            : showSavingsSheet(context, SavingsType.deposit),
       ),
       bottomPadding: salaries ? 96 : 32,
       floatingActionButton: salaries
@@ -57,11 +53,21 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       slivers: [
         PageBody(
           children: [
+            EntryCard(
+              key: const Key('openInvestments'),
+              emoji: '🥇',
+              color: AppColors.invest,
+              title: l10n.investments,
+              subtitle: l10n.investmentsEntryHint,
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const InvestmentsScreen())),
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: Segmented<int>(
                 value: _segment,
-                items: {0: l10n.salaries, 1: l10n.savingsVault, 2: l10n.investments},
+                items: {0: l10n.salaries, 1: l10n.savingsVault},
                 onChanged: (v) => setState(() => _segment = v),
               ),
             ),
@@ -77,11 +83,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   ?current,
                 ],
               ),
-              child: switch (_segment) {
-                0 => const SalariesTab(key: ValueKey('sal')),
-                1 => const SavingsTab(key: ValueKey('sav')),
-                _ => const InvestmentsTab(key: ValueKey('inv')),
-              },
+              child: salaries ? const SalariesTab(key: ValueKey('sal')) : const SavingsTab(key: ValueKey('sav')),
             ),
           ],
         ),

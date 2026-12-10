@@ -12,6 +12,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/motion.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../debts/presentation/debt_ui.dart';
 import '../../investments/presentation/investment_ui.dart';
@@ -85,12 +86,15 @@ class SavingsTab extends ConsumerWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        formatMoney(main, preferred, l10n),
-                        key: const Key('vaultBalance'),
-                        style: t.displaySmall?.copyWith(
-                          color: main < 0 ? const Color(0xFFFECDD3) : Colors.white,
-                          fontWeight: FontWeight.w700,
+                      child: CountUp(
+                        value: main,
+                        builder: (context, v) => Text(
+                          formatMoney(v, preferred, l10n),
+                          key: const Key('vaultBalance'),
+                          style: t.displaySmall?.copyWith(
+                            color: main < 0 ? const Color(0xFFFECDD3) : Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -142,7 +146,7 @@ class SavingsTab extends ConsumerWidget {
         SectionHeader(l10n.history),
         if (entries.isEmpty)
           AppCard(
-            child: EmptyState(emoji: '🏦', title: l10n.noSavingsYet),
+            child: EmptyState(emoji: '🐷', title: l10n.noSavingsYet, subtitle: l10n.noSavingsHint),
           )
         else
           InsetSection(

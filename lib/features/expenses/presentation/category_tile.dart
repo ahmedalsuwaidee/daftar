@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/emoji.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/motion.dart';
 
 /// A round emoji + label used to pick a category. Every tap gives a light
 /// vibration and a springy bounce with a small wiggle of the emoji.
@@ -16,6 +17,7 @@ class CategoryTile extends StatefulWidget {
     required this.color,
     required this.selected,
     required this.onTap,
+    this.size = 46,
   });
 
   final String emoji;
@@ -23,6 +25,7 @@ class CategoryTile extends StatefulWidget {
   final Color color;
   final bool selected;
   final VoidCallback onTap;
+  final double size;
 
   @override
   State<CategoryTile> createState() => _CategoryTileState();
@@ -46,7 +49,7 @@ class _CategoryTileState extends State<CategoryTile> with SingleTickerProviderSt
 
   void _tap() {
     HapticFeedback.lightImpact();
-    _c.forward(from: 0);
+    if (!reduceMotion(context)) _c.forward(from: 0);
     widget.onTap();
   }
 
@@ -63,9 +66,10 @@ class _CategoryTileState extends State<CategoryTile> with SingleTickerProviderSt
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedScale(
-            scale: selected ? 1.12 : 1,
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutBack,
+            scale: selected ? 1.15 : 1,
+            // A springy pulse when chosen.
+            duration: motion(context, Duration(milliseconds: selected ? 600 : 260)),
+            curve: selected ? Curves.elasticOut : Curves.easeOutBack,
             child: AnimatedBuilder(
               animation: _c,
               builder: (context, child) => Transform.scale(
@@ -76,15 +80,15 @@ class _CategoryTileState extends State<CategoryTile> with SingleTickerProviderSt
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
-                width: 46,
-                height: 46,
+                width: widget.size,
+                height: widget.size,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: color.withValues(alpha: selected ? 0.28 : 0.14),
                   border: Border.all(color: selected ? color : Colors.transparent, width: 2),
                 ),
-                child: AppEmoji(widget.emoji, size: 23, color: widget.emoji == '+' ? color : null),
+                child: AppEmoji(widget.emoji, size: widget.size * 0.5, color: widget.emoji == '+' ? color : null),
               ),
             ),
           ),

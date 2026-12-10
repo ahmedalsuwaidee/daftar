@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/month_balance.dart';
@@ -45,7 +46,7 @@ class SalariesTab extends ConsumerWidget {
         SectionHeader(l10n.salaries),
         if (incomes.isEmpty && !balances.values.any((b) => b.carryOver > 0))
           AppCard(
-            child: EmptyState(emoji: '💵', title: l10n.noSalaries),
+            child: EmptyState(emoji: '💵', title: l10n.noSalaries, subtitle: l10n.noSalariesHint),
           ),
         // Salaries sorted and grouped by currency.
         for (final c in AppCurrency.values)
@@ -153,9 +154,12 @@ class _BalanceCard extends StatelessWidget {
               style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, fontSize: bold ? 17 : 15),
             ),
           ),
-          Text(
-            formatMoney(value, currency, l10n, sign: sign),
-            style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, fontSize: bold ? 18 : 15),
+          CountUp(
+            value: value,
+            builder: (context, v) => Text(
+              formatMoney(v, currency, l10n, sign: sign),
+              style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, fontSize: bold ? 18 : 15),
+            ),
           ),
         ],
       ),

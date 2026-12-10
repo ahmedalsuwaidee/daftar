@@ -1421,6 +1421,78 @@ abstract class AppLocalizations {
   /// **'الإصدار'**
   String get version;
 
+  /// No description provided for @todayExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريف اليوم'**
+  String get todayExpenses;
+
+  /// No description provided for @addNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get addNote;
+
+  /// No description provided for @typeAmountThenCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ ثم اختر الصنف'**
+  String get typeAmountThenCategory;
+
+  /// No description provided for @addSalaryToSeeRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف راتبك لترى المتبقي'**
+  String get addSalaryToSeeRemaining;
+
+  /// No description provided for @noExpensesToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مصاريف اليوم بعد'**
+  String get noExpensesToday;
+
+  /// No description provided for @noExpensesTodayHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم هادئ، محفظتك مرتاحة'**
+  String get noExpensesTodayHint;
+
+  /// No description provided for @investmentsEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهب والفضة والأسهم وغيرها'**
+  String get investmentsEntryHint;
+
+  /// No description provided for @purchasesEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغراض تشتريها لغيرك'**
+  String get purchasesEntryHint;
+
+  /// No description provided for @noDataHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر نظيف تماماً، استمر!'**
+  String get noDataHint;
+
+  /// No description provided for @noEntriesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بأول سجل من الزر في الأعلى'**
+  String get noEntriesHint;
+
+  /// No description provided for @noSalariesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف راتبك ليبدأ العدّ'**
+  String get noSalariesHint;
+
+  /// No description provided for @noSavingsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل دينار تدّخره اليوم يفرحك غداً'**
+  String get noSavingsHint;
+
   /// No description provided for @salaryNumbered.
   ///
   /// In ar, this message translates to:
