@@ -58,10 +58,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allExpenses => 'كل المصاريف';
 
   @override
-  String get noExpensesYet => 'لا توجد مصاريف بعد';
+  String get noExpensesYet => 'صفحة جديدة نظيفة';
 
   @override
-  String get noExpensesHint => 'اضغط على + لإضافة أول مصروف';
+  String get noExpensesHint => 'اكتب المبلغ واختر الصنف، وخلصت';
 
   @override
   String get quickAdd => 'إضافة سريعة';
@@ -199,7 +199,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get total => 'المجموع';
 
   @override
-  String get noDataForMonth => 'لا توجد مصاريف في هذا الشهر';
+  String get noDataForMonth => 'شهر خفيف على جيبك';
 
   @override
   String get dailyAverage => 'المعدل اليومي';
@@ -241,7 +241,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inDollar => 'بالدولار الأمريكي';
 
   @override
-  String get noSalaries => 'لم يُضف راتب لهذا الشهر';
+  String get noSalaries => 'بانتظار راتب هذا الشهر';
 
   @override
   String get vaultBalance => 'رصيد الادخار';
@@ -259,7 +259,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get returnToSalary => 'الإرجاع إلى رصيد الشهر';
 
   @override
-  String get noSavingsYet => 'صندوق الادخار فارغ، ابدأ الادخار الآن';
+  String get noSavingsYet => 'الحصّالة تنتظر أول دينار';
 
   @override
   String get notEnoughInVault => 'رصيد الادخار غير كافٍ';
@@ -307,7 +307,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneOptional => 'رقم الهاتف (اختياري)';
 
   @override
-  String get noPeopleYet => 'لم يُضف أي شخص بعد';
+  String get noPeopleYet => 'لا أحد هنا بعد، وهذا جميل';
 
   @override
   String get noDebtsHint => 'أضف شخصاً لتسجيل الديون بينكما';
@@ -343,7 +343,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deletePersonConfirm => 'سيُحذف هذا الشخص وجميع سجلاته. هل أنت متأكد؟';
 
   @override
-  String get noEntries => 'لا توجد سجلات بعد';
+  String get noEntries => 'صفحة نظيفة';
 
   @override
   String get addPurchase => 'إضافة مشتريات';
@@ -448,7 +448,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitOptional => 'الوحدة، مثل غرام (اختياري)';
 
   @override
-  String get noInvestments => 'لا توجد استثمارات بعد';
+  String get noInvestments => 'ازرع أول استثمار';
 
   @override
   String get noInvestmentsHint => 'سجّل الذهب والفضة وغيرها، وحدّد هل المبلغ من القاصة أو من الراتب.';
@@ -711,6 +711,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noSavingsHint => 'كل دينار تدّخره اليوم يفرحك غداً';
+
+  @override
+  String get moodGreat => 'ممتاز';
+
+  @override
+  String get moodGood => 'جيد';
+
+  @override
+  String get moodCareful => 'انتبه';
+
+  @override
+  String get moodAlmostOut => 'قارب النفاد';
+
+  @override
+  String get moodNegative => 'بالسالب';
+
+  @override
+  String get incomeSaved => 'تم حفظ الدخل';
+
+  @override
+  String get depositSaved => 'تم الإيداع في الحصّالة';
+
+  @override
+  String get withdrawSaved => 'تم السحب من الحصّالة';
+
+  @override
+  String get debtSaved => 'تم التسجيل';
+
+  @override
+  String get purchaseSaved => 'تم حفظ المشترى';
+
+  @override
+  String get personSaved => 'تمت إضافة الشخص';
+
+  @override
+  String get categorySaved => 'تم حفظ الصنف';
+
+  @override
+  String get changesSaved => 'تم حفظ التعديل';
+
+  @override
+  String leftAfterExpense(String amount) {
+    return 'المتبقي بعد هذا المصروف: $amount';
+  }
+
+  @override
+  String perDayLeft(String amount) {
+    return 'المتاح باليوم: $amount';
+  }
 
   @override
   String salaryNumbered(String n) {

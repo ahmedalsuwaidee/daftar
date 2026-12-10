@@ -1,6 +1,6 @@
 import 'package:daftar/core/models/currency.dart';
 import 'package:daftar/core/widgets/emoji.dart';
-import 'package:daftar/core/widgets/motion.dart';
+import 'package:daftar/core/motion/motion.dart';
 import 'package:daftar/features/expenses/data/expense_repository.dart';
 import 'package:daftar/features/income/data/income_repository.dart';
 import 'package:flutter/services.dart';
@@ -15,11 +15,13 @@ String emojiOf(WidgetTester tester, Key key) =>
 void main() {
   group('mood helpers', () {
     test('spend mood follows the share of the salary used', () {
-      expect(spendMood(usedRatio: 0.2, negative: false), '😄');
-      expect(spendMood(usedRatio: 0.6, negative: false), '🙂');
-      expect(spendMood(usedRatio: 0.85, negative: false), '😬');
-      expect(spendMood(usedRatio: 0.99, negative: false), '😱');
-      expect(spendMood(usedRatio: 1.3, negative: true), '🤯');
+      String m(double r, {bool negative = false}) => SpendMood.of(usedRatio: r, negative: negative).emoji;
+      expect(m(0.2), '😄');
+      expect(m(0.6), '🙂');
+      expect(m(0.75), '🙂');
+      expect(m(0.85), '😬');
+      expect(m(0.99), '😟');
+      expect(m(1.3, negative: true), '😱');
     });
 
     test('amount mood grows with the amount', () {
@@ -129,7 +131,8 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('homeAmount')), '700000');
     await homeAdd(tester, const [], 'homeCat_food');
-    expect(emojiOf(tester, const Key('moodFace')), '🤯');
+    expect(emojiOf(tester, const Key('moodFace')), '😱');
+    expect(find.text('بالسالب'), findsOneWidget);
     await disposeApp(tester, db);
   });
 

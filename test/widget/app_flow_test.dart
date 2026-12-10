@@ -200,7 +200,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('depositButton')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('quick_100000')));
+    await tester.enterText(find.byKey(const Key('amountField')), '100000');
     await tester.tap(find.byKey(const Key('saveSavings')));
     await tester.pumpAndSettle();
     final s = ((await tester.runAsync(() => db.select(db.savingsEntries).get()))!).single;
@@ -226,7 +226,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('debt_lent')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('quick_50000')));
+    await tester.tap(find.byKey(const Key('quick_25000')));
+    await tester.tap(find.byKey(const Key('quick_25000')));
     await tester.tap(find.byKey(const Key('saveDebt')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('balance_IQD')), findsOneWidget);

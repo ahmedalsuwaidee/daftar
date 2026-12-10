@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSwitch;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -190,7 +191,10 @@ class SettingsScreen extends ConsumerWidget {
                     key: const Key('lockSwitch'),
                     value: s.lockEnabled,
                     activeTrackColor: AppColors.income,
-                    onChanged: (v) => _toggleLock(context, ref, v),
+                    onChanged: (v) {
+                      HapticFeedback.selectionClick();
+                      _toggleLock(context, ref, v);
+                    },
                   ),
                 ),
               ],

@@ -81,7 +81,6 @@ class DebtPersonScreen extends ConsumerWidget {
                 for (final type in [DebtType.lent, DebtType.borrowed, DebtType.theyRepaid, DebtType.iRepaid])
                   Pressable(
                     key: Key('debt_${type.name}'),
-                    scale: 0.95,
                     onTap: () => showDebtEntrySheet(context, person: person, type: type),
                     child: Container(
                       padding: const EdgeInsets.all(12),
@@ -141,7 +140,7 @@ class DebtPersonScreen extends ConsumerWidget {
                       onDelete: () {
                         final repo = ref.read(debtRepositoryProvider);
                         repo.delete(r.id);
-                        showUndoSnack(context, l10n.deleted, () => repo.restore(r));
+                        showUndoSnack(context, l10n.deleted, () => repo.restore(r), emoji: '🗑️');
                       },
                       child: RowContent(
                         leading: Container(

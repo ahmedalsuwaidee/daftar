@@ -10,7 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/month_balance.dart';
@@ -81,7 +81,7 @@ class _IncomeRow extends ConsumerWidget {
       onDelete: () {
         final repo = ref.read(incomeRepositoryProvider);
         repo.delete(income.id);
-        showUndoSnack(context, l10n.deleted, () => repo.restore(income));
+        showUndoSnack(context, l10n.deleted, () => repo.restore(income), emoji: '🗑️');
       },
       child: RowContent(
         leading: EmojiAvatar(

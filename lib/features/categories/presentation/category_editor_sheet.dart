@@ -6,6 +6,8 @@ import '../../../core/widgets/emoji.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/motion/motion.dart';
+import '../../../core/widgets/amount_input.dart' show WarnText;
 import '../../../core/widgets/common.dart';
 import '../data/category_repository.dart';
 import 'category_ui.dart';
@@ -28,6 +30,8 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
   final _emoji = TextEditingController();
   late int _color;
   String? _nameError;
+  final _saveKey = GlobalKey();
+  int _shake = 0;
   bool _initialized = false;
 
   @override
@@ -56,7 +60,10 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
   Future<void> _save() async {
     final l10n = context.l10n;
     if (_name.text.trim().isEmpty) {
-      setState(() => _nameError = l10n.required);
+      setState(() {
+        _nameError = l10n.required;
+        _shake++;
+      });
       return;
     }
     final repo = ref.read(categoryRepositoryProvider);
@@ -68,114 +75,115 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
       await repo.update(c, name: _name.text, emoji: _emojiValue, color: _color, displayedName: categoryName(c, l10n));
       id = c.id;
     }
-    if (mounted) Navigator.pop(context, id);
+    if (!mounted) return;
+    celebrate(_saveKey, _emojiValue);
+    Navigator.pop(context, id);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            widget.category == null ? l10n.addCategory : l10n.editCategory,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              ValueListenableBuilder(
-                valueListenable: _emoji,
-                builder: (_, _, _) => EmojiAvatar(emoji: _emojiValue, color: Color(_color), size: 56),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('categoryNameField'),
-                  controller: _name,
-                  autofocus: widget.category == null,
-                  maxLength: 40,
-                  decoration: InputDecoration(labelText: l10n.categoryName, errorText: _nameError, counterText: ''),
-                  onChanged: (_) => setState(() => _nameError = null),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 72,
-                child: TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('emojiField'),
-                  controller: _emoji,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22),
-                  decoration: InputDecoration(labelText: l10n.emoji),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.emojiHint, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final e in suggestedEmojis)
-                InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => setState(() => _emoji.text = e),
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: _emoji.text == e ? Color(_color).withValues(alpha: 0.2) : null,
-                    ),
-                    child: AppEmoji(e, size: 26),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.color, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final col in categoryColors)
-                GestureDetector(
-                  onTap: () => setState(() => _color = col),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Color(col),
-                      shape: BoxShape.circle,
-                      border: Border.all(width: _color == col ? 3 : 0, color: Theme.of(context).colorScheme.onSurface),
-                    ),
-                    child: _color == col ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            key: const Key('saveCategory'),
-            onPressed: _save,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(l10n.save),
-          ),
-        ],
+    return AppSheet(
+      title: widget.category == null ? l10n.addCategory : l10n.editCategory,
+      shake: _shake,
+      footerKey: _saveKey,
+      footer: FilledButton(
+        key: const Key('saveCategory'),
+        onPressed: _save,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        child: Text(l10n.save),
       ),
+      children: [
+        Row(
+          children: [
+            ValueListenableBuilder(
+              valueListenable: _emoji,
+              builder: (_, _, _) => EmojiAvatar(emoji: _emojiValue, color: Color(_color), size: 56),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                inputFormatters: const [EnglishDigitsFormatter()],
+                scrollPadding: kFieldScrollPadding,
+                key: const Key('categoryNameField'),
+                controller: _name,
+                autofocus: widget.category == null,
+                maxLength: 40,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: l10n.categoryName,
+                  error: _nameError == null ? null : WarnText(_nameError!),
+                  counterText: '',
+                ),
+                onChanged: (_) => setState(() => _nameError = null),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 72,
+              child: TextField(
+                inputFormatters: const [EnglishDigitsFormatter()],
+                scrollPadding: kFieldScrollPadding,
+                key: const Key('emojiField'),
+                controller: _emoji,
+                textInputAction: TextInputAction.done,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 22),
+                decoration: InputDecoration(labelText: l10n.emoji),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.emojiHint, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final e in suggestedEmojis)
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => setState(() => _emoji.text = e),
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: _emoji.text == e ? Color(_color).withValues(alpha: 0.2) : null,
+                  ),
+                  child: AppEmoji(e, size: 26),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.color, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final col in categoryColors)
+              GestureDetector(
+                onTap: () => setState(() => _color = col),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: Color(col),
+                    shape: BoxShape.circle,
+                    border: Border.all(width: _color == col ? 3 : 0, color: Theme.of(context).colorScheme.onSurface),
+                  ),
+                  child: _color == col ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

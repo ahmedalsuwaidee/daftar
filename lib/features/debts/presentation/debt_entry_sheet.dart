@@ -11,6 +11,7 @@ import '../../../core/models/currency.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
@@ -47,18 +48,26 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
   late DateTime _date = widget.existing?.date ?? DateTime.now();
   late FundSource _source = widget.existing?.source ?? FundSource.none;
   String? _error;
+  final _saveKey = GlobalKey();
+  final _noteFocus = FocusNode();
+  int _shake = 0;
 
   @override
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _noteFocus.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final amount = parseAmount(_amount.text, _currency);
     if (amount == null) {
-      setState(() => _error = context.l10n.invalidAmount);
+      setState(() {
+        _error = _amount.text.trim().isEmpty ? l10n.enterAmountFirst : l10n.invalidAmount;
+        _shake++;
+      });
       return;
     }
     final repo = ref.read(debtRepositoryProvider);
@@ -67,7 +76,7 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
       await repo.update(
         e.copyWith(amount: amount, currency: _currency, date: _date, source: _source, note: Value(_note.text)),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) _done(l10n.changesSaved);
       return;
     }
     await repo.add(
@@ -79,7 +88,16 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
       source: _source,
       note: _note.text,
     );
-    if (mounted) Navigator.pop(context);
+    if (mounted) _done(l10n.debtSaved);
+  }
+
+  /// Emojis fly out of the save button, the sheet closes, a note confirms.
+  void _done(String message) {
+    final emoji = debtTypeEmoji(widget.type);
+    celebrate(_saveKey, emoji);
+    final messenger = Navigator.of(context).context;
+    Navigator.pop(context);
+    showSavedSnack(messenger, message, emoji);
   }
 
   @override
@@ -90,88 +108,76 @@ class _DebtEntrySheetState extends ConsumerState<DebtEntrySheet> {
     final color = debtTypeColor(widget.type);
     final vault = ref.watch(savingsBalanceProvider)[_currency] ?? 0;
     final amount = parseAmount(_amount.text, _currency);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: AppEmoji(debtTypeEmoji(widget.type), size: 24),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            debtTypeLabel(widget.type, l10n),
-                            style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: color),
-                          ),
-                          Text(
-                            '${debtTypeDesc(widget.type, l10n)} · ${widget.person.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.bodySmall?.copyWith(color: p.secondaryLabel),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
-                const SizedBox(height: 8),
-                AmountInput(
-                  controller: _amount,
-                  currency: _currency,
-                  errorText: _error,
-                  onChanged: () => setState(() => _error = null),
-                ),
-                const SizedBox(height: 16),
-                FundSourcePicker(
-                  value: _source,
-                  outgoing: debtIsOutgoing(widget.type),
-                  vaultBalance: formatMoney(vault, _currency, l10n),
-                  onChanged: (s) => setState(() => _source = s),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  controller: _note,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteOptional,
-                    prefixIcon: Icon(CupertinoIcons.text_bubble, size: 20, color: p.secondaryLabel),
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return AppSheet(
+      shake: _shake,
+      footerKey: _saveKey,
+      footer: FilledButton(
+        key: const Key('saveDebt'),
+        onPressed: _save,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: color),
+        child: Text(
+          amount == null || amount <= 0 ? l10n.save : '${l10n.save} · ${formatMoney(amount, _currency, l10n)}',
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-          child: FilledButton(
-            key: const Key('saveDebt'),
-            onPressed: _save,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: color),
-            child: Text(
-              amount == null || amount <= 0 ? l10n.save : '${l10n.save} · ${formatMoney(amount, _currency, l10n)}',
+      ),
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(14)),
+              child: AppEmoji(debtTypeEmoji(widget.type), size: 24),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    debtTypeLabel(widget.type, l10n),
+                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: color),
+                  ),
+                  Text(
+                    '${debtTypeDesc(widget.type, l10n)} · ${widget.person.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.bodySmall?.copyWith(color: p.secondaryLabel),
+                  ),
+                ],
+              ),
+            ),
+            DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+          ],
+        ),
+        const SizedBox(height: 14),
+        CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
+        const SizedBox(height: 8),
+        AmountInput(
+          controller: _amount,
+          currency: _currency,
+          errorText: _error,
+          onSubmitted: (_) => _noteFocus.requestFocus(),
+          onChanged: () => setState(() => _error = null),
+        ),
+        const SizedBox(height: 16),
+        FundSourcePicker(
+          value: _source,
+          outgoing: debtIsOutgoing(widget.type),
+          vaultBalance: formatMoney(vault, _currency, l10n),
+          onChanged: (s) => setState(() => _source = s),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          key: const Key('debtNote'),
+          controller: _note,
+          focusNode: _noteFocus,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            hintText: l10n.noteOptional,
+            prefixIcon: Icon(CupertinoIcons.text_bubble, size: 20, color: p.secondaryLabel),
           ),
         ),
       ],

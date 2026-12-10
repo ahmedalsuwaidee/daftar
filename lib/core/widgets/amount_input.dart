@@ -1,18 +1,19 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/currency.dart';
+import '../motion/motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/amount_formatter.dart';
 import '../utils/amount_words.dart';
-import '../utils/digits.dart';
 import '../utils/formatters.dart';
 import '../utils/l10n_ext.dart';
+import 'amount_field.dart';
+import 'emoji.dart';
 import 'ios.dart';
 
-/// Big centered amount (Apple Pay style) with live thousands separators and
-/// quick-amount chips that ADD to the current value on every tap.
+/// Big amount field with a mood emoji that grows with the amount, the
+/// amount in words underneath, and quick amounts that ADD to it.
 class AmountInput extends StatefulWidget {
   const AmountInput({
     super.key,
@@ -22,6 +23,11 @@ class AmountInput extends StatefulWidget {
     this.onChanged,
     this.showQuickAmounts = true,
     this.errorText,
+    this.focusNode,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
+    this.fieldKey = const Key('amountField'),
+    this.below,
   });
 
   final TextEditingController controller;
@@ -31,21 +37,25 @@ class AmountInput extends StatefulWidget {
 
   /// Called after typing or a quick-amount tap.
   final VoidCallback? onChanged;
+
+  /// Shown under the field with a ⚠️; the field shakes when it appears.
   final String? errorText;
+  final FocusNode? focusNode;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Key fieldKey;
+
+  /// Extra line under the words (e.g. what is left after this expense).
+  final Widget? below;
 
   @override
   State<AmountInput> createState() => _AmountInputState();
 }
 
-class _AmountInputState extends State<AmountInput> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
-  late final _scale = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween<double>(begin: 1, end: 1.08).chain(CurveTween(curve: Curves.easeOut)), weight: 40),
-    TweenSequenceItem(
-      tween: Tween<double>(begin: 1.08, end: 1).chain(CurveTween(curve: Curves.easeOutBack)),
-      weight: 60,
-    ),
-  ]).animate(_pulse);
+class _AmountInputState extends State<AmountInput> {
+  final _shaker = GlobalKey<ShakerState>();
+  FocusNode? _own;
+  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
 
   /// The last quick amount added, shown briefly as "+250".
   num? _lastAdded;
@@ -64,40 +74,44 @@ class _AmountInputState extends State<AmountInput> with SingleTickerProviderStat
       old.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
     }
+    if (old.errorText == null && widget.errorText != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _shaker.currentState?.shake());
+    }
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onText);
-    _pulse.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
   void _onText() => setState(() {});
 
-  AmountInputFormatter get _formatter => AmountInputFormatter(decimals: widget.currency.decimals);
-
-  void _add(num a) {
-    HapticFeedback.lightImpact();
+  void _add(BuildContext chip, num a) {
+    tapHaptic();
     final current = parseAmount(widget.controller.text, widget.currency) ?? 0;
     final next = widget.currency.toMajor(current) + a;
-    final text = AmountInputFormatter.group(_formatter.normalize(formatMajor(next)));
+    final f = AmountInputFormatter(decimals: widget.currency.decimals);
+    final text = AmountInputFormatter.group(f.normalize(formatMajor(next)));
     widget.controller.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
+    burstFrom(chip, amountMood(next, widget.currency), small: true);
     setState(() {
       _lastAdded = a;
       _addCount++;
     });
-    _pulse.forward(from: 0);
     widget.onChanged?.call();
   }
 
   void _clear() {
-    HapticFeedback.selectionClick();
+    tapHaptic();
     widget.controller.clear();
     setState(() => _lastAdded = null);
+    // Ready to type straight away.
+    _focus.requestFocus();
     widget.onChanged?.call();
   }
 
@@ -110,136 +124,149 @@ class _AmountInputState extends State<AmountInput> with SingleTickerProviderStat
     final t = Theme.of(context).textTheme;
     final hasText = widget.controller.text.isNotEmpty;
     final error = widget.errorText;
+    final minor = parseAmount(widget.controller.text, widget.currency) ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-          decoration: BoxDecoration(
-            color: p.card,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: error != null ? AppColors.expense : Colors.transparent, width: 1.2),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const SizedBox(width: 32),
-                  Expanded(
-                    child: ScaleTransition(
-                      scale: _scale,
-                      child: TextField(
-                        key: const Key('amountField'),
+        Shaker(
+          key: _shaker,
+          child: AnimatedContainer(
+            duration: motion(context, const Duration(milliseconds: 200)),
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 14, 10),
+            decoration: cardDecoration(context).copyWith(
+              border: Border.all(
+                color: error != null ? AppColors.expense : p.separator,
+                width: error != null ? 1.4 : 0.8,
+              ),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 44,
+                      height: 48,
+                      child: Center(
+                        child: JumpingEmoji(
+                          amountMood(widget.currency.toMajor(minor), widget.currency),
+                          key: const Key('amountMood'),
+                          size: 30,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: AmountField(
+                        fieldKey: widget.fieldKey,
                         controller: widget.controller,
+                        currency: widget.currency,
+                        focusNode: _focus,
                         autofocus: widget.autofocus,
-                        textAlign: TextAlign.center,
-                        // Digits always read left-to-right, even in Arabic.
-                        textDirection: TextDirection.ltr,
-                        keyboardType: TextInputType.numberWithOptions(decimal: widget.currency.decimals > 0),
-                        inputFormatters: [_formatter],
-                        scrollPadding: kFieldScrollPadding,
+                        textInputAction: widget.textInputAction,
+                        onSubmitted: widget.onSubmitted,
                         onChanged: (_) {
                           if (_lastAdded != null) setState(() => _lastAdded = null);
                           widget.onChanged?.call();
                         },
-                        style: t.displayLarge?.copyWith(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          isCollapsed: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          hintText: '0',
-                          hintStyle: t.displayLarge?.copyWith(fontSize: 44, color: p.tertiaryLabel),
+                        style: t.displayLarge?.copyWith(fontSize: 40, fontWeight: FontWeight.w700),
+                        hintStyle: t.displayLarge?.copyWith(fontSize: 40, color: p.tertiaryLabel),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 40,
+                      child: AnimatedOpacity(
+                        opacity: hasText ? 1 : 0,
+                        duration: motion(context, const Duration(milliseconds: 180)),
+                        child: IgnorePointer(
+                          ignoring: !hasText,
+                          child: Pressable(
+                            key: const Key('clearAmount'),
+                            onTap: _clear,
+                            child: SizedBox(
+                              width: 40,
+                              height: 48,
+                              child: Icon(CupertinoIcons.xmark_circle_fill, color: p.tertiaryLabel, size: 24),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: 32,
-                    child: AnimatedOpacity(
-                      opacity: hasText ? 1 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: IgnorePointer(
-                        ignoring: !hasText,
-                        child: Pressable(
-                          key: const Key('clearAmount'),
-                          onTap: _clear,
-                          scale: 0.85,
-                          child: Icon(CupertinoIcons.xmark_circle_fill, color: p.tertiaryLabel, size: 24),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              SizedBox(
-                height: 20,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  transitionBuilder: (c, a) => FadeTransition(
-                    opacity: a,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(a),
-                      child: c,
-                    ),
-                  ),
-                  child: error != null
-                      ? Text(
-                          error,
-                          key: const ValueKey('err'),
-                          style: t.bodySmall?.copyWith(color: AppColors.expense),
-                        )
-                      : _lastAdded != null
-                      ? Text(
-                          _chipLabel(_lastAdded!),
-                          key: ValueKey('add$_addCount'),
-                          textDirection: TextDirection.ltr,
-                          style: t.bodySmall?.copyWith(color: AppColors.income, fontWeight: FontWeight.w700),
-                        )
-                      : Text(
-                          currencyName(widget.currency, l10n),
-                          key: const ValueKey('cur'),
-                          style: t.bodySmall?.copyWith(color: p.secondaryLabel),
-                        ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                SizedBox(
+                  height: 22,
+                  child: AnimatedSwitcher(
+                    duration: motion(context, const Duration(milliseconds: 200)),
+                    transitionBuilder: (c, a) => FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(
+                        position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(a),
+                        child: c,
+                      ),
+                    ),
+                    child: error != null
+                        ? WarnText(error, key: const ValueKey('err'))
+                        : _lastAdded != null
+                        ? Text(
+                            _chipLabel(_lastAdded!),
+                            key: ValueKey('add$_addCount'),
+                            textDirection: TextDirection.ltr,
+                            style: t.bodySmall?.copyWith(color: AppColors.income, fontWeight: FontWeight.w700),
+                          )
+                        : Text(
+                            currencyName(widget.currency, l10n),
+                            key: const ValueKey('cur'),
+                            style: t.bodySmall?.copyWith(color: p.secondaryLabel),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        AmountWords(minor: parseAmount(widget.controller.text, widget.currency) ?? 0, currency: widget.currency),
+        AmountWords(minor: minor, currency: widget.currency),
+        ?widget.below,
         if (widget.showQuickAmounts) ...[
           const SizedBox(height: 10),
           QuickAmountGrid(
             amounts: widget.currency.quickAmounts,
-            itemBuilder: (context, a) => Pressable(
-              key: Key('quick_$a'),
-              onTap: () => _add(a),
-              haptic: false,
-              scale: 0.9,
-              child: Container(
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(20)),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    _chipLabel(a),
-                    textDirection: TextDirection.ltr,
-                    style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: p.accent),
-                  ),
-                ),
-              ),
-            ),
+            itemBuilder: (context, a) =>
+                QuickAmountChip(key: Key('quick_$a'), label: _chipLabel(a), onTap: (chip) => _add(chip, a)),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A "+5,000" button: big enough for a thumb (48px).
+class QuickAmountChip extends StatelessWidget {
+  const QuickAmountChip({super.key, required this.label, required this.onTap});
+  final String label;
+
+  /// Gets the chip's own context, so a little emoji can fly out of it.
+  final void Function(BuildContext chip) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Pressable(
+      haptic: false,
+      onTap: () => onTap(context),
+      child: Container(
+        height: 48,
+        alignment: Alignment.center,
+        decoration: cardDecoration(context),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textDirection: TextDirection.ltr,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: p.accent),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -277,6 +304,25 @@ class QuickAmountGrid extends StatelessWidget {
   }
 }
 
+/// A warning line that starts with ⚠️ (drawn as an image, like every emoji).
+class WarnText extends StatelessWidget {
+  const WarnText(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        emojiSpan('⚠️', 15),
+        TextSpan(text: ' $text'),
+      ],
+    ),
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.expense, fontWeight: FontWeight.w600),
+  );
+}
+
 /// The amount written in words under the field, updated with every keystroke
 /// with a soft fade/slide, so a missing or extra zero is easy to spot.
 class AmountWords extends StatelessWidget {
@@ -289,7 +335,7 @@ class AmountWords extends StatelessWidget {
     final p = context.palette;
     final words = amountInWords(minor, currency, context.langCode);
     return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
+      duration: motion(context, const Duration(milliseconds: 220)),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
       child: words.isEmpty
@@ -297,7 +343,7 @@ class AmountWords extends StatelessWidget {
           : Padding(
               padding: const EdgeInsets.only(top: 8),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
+                duration: motion(context, const Duration(milliseconds: 260)),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeIn,
                 layoutBuilder: (cur, prev) => Stack(alignment: Alignment.center, children: [...prev, ?cur]),
@@ -305,17 +351,15 @@ class AmountWords extends StatelessWidget {
                   opacity: a,
                   child: SlideTransition(
                     position: Tween(begin: const Offset(0, 0.35), end: Offset.zero).animate(a),
-                    child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(a), child: child),
+                    child: child,
                   ),
                 ),
                 child: Container(
                   key: ValueKey(words),
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [p.accent.withValues(alpha: 0.10), AppColors.pink.withValues(alpha: 0.08)],
-                    ),
+                    color: p.accent.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(

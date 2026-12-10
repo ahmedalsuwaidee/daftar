@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+export 'app_sheet.dart';
+
 import 'emoji.dart';
 
 import '../theme/app_theme.dart';
 import '../utils/l10n_ext.dart';
 import 'ios.dart';
-import 'motion.dart';
+import '../motion/motion.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.emoji, required this.title, this.subtitle});
@@ -109,49 +111,69 @@ class InitialAvatar extends StatelessWidget {
 Future<bool> confirmDialog(BuildContext context, {required String message, String? confirmLabel}) =>
     confirmAlert(context, message: message, confirmLabel: confirmLabel);
 
-const kUndoDuration = Duration(seconds: 5);
+const kUndoDuration = Duration(seconds: 6);
 
-/// "Saved · Undo" bar that hides itself after five seconds, with a small
-/// countdown ring so it's clear it will go away.
-void showUndoSnack(BuildContext context, String message, VoidCallback onUndo) {
+/// "Saved 🍔 · Undo" bar that hides itself after six seconds, with a small
+/// countdown ring so it's clear it will go away. Without [onUndo] it is a
+/// plain "saved" note.
+void showUndoSnack(BuildContext context, String message, VoidCallback? onUndo, {String? emoji}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      content: _UndoContent(message: message),
+      content: _UndoContent(message: message, emoji: emoji, countdown: onUndo != null),
       behavior: SnackBarBehavior.floating,
-      duration: kUndoDuration,
+      duration: onUndo != null ? kUndoDuration : const Duration(milliseconds: 2500),
       // An action normally keeps the bar until dismissed; we want it to go.
       persist: false,
       dismissDirection: DismissDirection.horizontal,
-      action: SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
+      action: onUndo == null ? null : SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
     ),
   );
 }
 
+/// The friendly note after something is saved, ending with its emoji.
+void showSavedSnack(BuildContext context, String message, String emoji, {VoidCallback? onUndo}) =>
+    showUndoSnack(context, message, onUndo, emoji: emoji);
+
 class _UndoContent extends StatelessWidget {
-  const _UndoContent({required this.message});
+  const _UndoContent({required this.message, this.emoji, this.countdown = true});
   final String message;
+  final String? emoji;
+  final bool countdown;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: 1, end: 0),
-        duration: kUndoDuration,
-        builder: (context, v, _) => SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            value: v,
-            strokeWidth: 2.4,
-            color: Colors.white,
-            backgroundColor: Colors.white24,
+      if (countdown) ...[
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 1, end: 0),
+          duration: kUndoDuration,
+          builder: (context, v, _) => SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              value: v,
+              strokeWidth: 2.4,
+              color: Colors.white,
+              backgroundColor: Colors.white24,
+            ),
           ),
         ),
+        const SizedBox(width: 12),
+      ],
+      Expanded(
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: message),
+              if (emoji != null) ...[const TextSpan(text: ' '), emojiSpan(emoji!, 20)],
+            ],
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
-      const SizedBox(width: 12),
-      Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis)),
     ],
   );
 }
@@ -163,20 +185,6 @@ void showInfoSnack(BuildContext context, String message) {
     SnackBar(content: Text(message), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)),
   );
 }
-
-/// Opens a bottom sheet that resizes with the keyboard.
-Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  // The sheet rides on top of the keyboard.
-  // Not animated: the focused field scrolls into view right after the inset
-  // changes, so the sheet must already have its final size by then.
-  builder: (ctx) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-    child: child,
-  ),
-);
 
 /// A big tappable row that opens another page (e.g. investments inside the
 /// wallet), so the tab bar can stay short.
@@ -200,10 +208,9 @@ class EntryCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Pressable(
       onTap: onTap,
-      scale: 0.97,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: cardDecoration(context, radius: 20),
+        decoration: cardDecoration(context),
         child: Row(
           children: [
             EmojiAvatar(emoji: emoji, color: color, size: 48),

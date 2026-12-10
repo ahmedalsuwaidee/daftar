@@ -9,7 +9,13 @@ VoidCallback? listenKeyboardCover(void Function(double covered) onChange) {
   final vv = web.window.visualViewport;
   if (vv == null) return null;
   void update() {
-    final covered = web.window.innerHeight - (vv.height + vv.offsetTop);
+    // The layout height: Safari on iPhone keeps it when the keyboard opens and
+    // only shrinks the visual viewport, so the difference is the keyboard.
+    final layout = web.document.documentElement?.clientHeight ?? web.window.innerHeight;
+    final covered = layout - (vv.height + vv.offsetTop);
+    // Safari may scroll the whole page up to show the field; Flutter already
+    // lifts its own content, so put the page back.
+    if (vv.offsetTop > 0 || web.window.scrollY > 0) web.window.scrollTo(0.toJS, 0);
     onChange(covered < 0 ? 0 : covered.toDouble());
   }
 

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/emoji.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 
 /// A round emoji + label used to pick a category. Every tap gives a light
 /// vibration and a springy bounce with a small wiggle of the emoji.
@@ -48,7 +48,7 @@ class _CategoryTileState extends State<CategoryTile> with SingleTickerProviderSt
   }
 
   void _tap() {
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     if (!reduceMotion(context)) _c.forward(from: 0);
     widget.onTap();
   }
@@ -61,12 +61,11 @@ class _CategoryTileState extends State<CategoryTile> with SingleTickerProviderSt
     return Pressable(
       onTap: _tap,
       haptic: false,
-      scale: 0.88,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedScale(
-            scale: selected ? 1.15 : 1,
+            scale: selected ? Motion.selectedScale : 1,
             // A springy pulse when chosen.
             duration: motion(context, Duration(milliseconds: selected ? 600 : 260)),
             curve: selected ? Curves.elasticOut : Curves.easeOutBack,

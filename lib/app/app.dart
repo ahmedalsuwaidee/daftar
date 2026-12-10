@@ -30,7 +30,13 @@ class DaftarApp extends ConsumerWidget {
       // Above the navigator, so pushed pages are covered too.
       builder: (context, child) => SplashOverlay(
         enabled: showSplash,
-        child: KeyboardInsetScope(child: LockGate(child: child!)),
+        // A tap on any empty spot puts the keyboard away. Buttons and fields
+        // win their own taps, so this only fires on blank space.
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: KeyboardInsetScope(child: LockGate(child: child!)),
+        ),
       ),
       home: HomeShell(initialIndex: initialTab),
     );

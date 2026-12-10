@@ -13,7 +13,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/utils/money_math.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../income/application/month_balance.dart';
 import '../../income/presentation/add_income_sheet.dart';
 import '../../settings/data/settings_repository.dart';
@@ -111,10 +111,20 @@ class _BalanceCard extends ConsumerWidget {
     final hasSalary = balance != null && balance.available > 0;
     final used = hasSalary ? balance.usedRatio : 0.0;
     final negative = hasSalary && balance.remaining < 0;
-    final mood = hasSalary ? spendMood(usedRatio: used, negative: negative) : '🙂';
-    final ringColor = negative || used > 0.9
-        ? const Color(0xFFFDA4AF)
-        : used > 0.75
+    final m = SpendMood.of(usedRatio: used, negative: negative);
+    final mood = hasSalary ? m.emoji : '🙂';
+    final status = !hasSalary
+        ? null
+        : switch (m) {
+            SpendMood.great => l10n.moodGreat,
+            SpendMood.good => l10n.moodGood,
+            SpendMood.careful => l10n.moodCareful,
+            SpendMood.almostOut => l10n.moodAlmostOut,
+            SpendMood.negative => l10n.moodNegative,
+          };
+    final ringColor = hasSalary && m.isDanger
+        ? const Color(0xFFFF8A8F)
+        : m == SpendMood.careful
         ? const Color(0xFFFCD34D)
         : const Color(0xFF6EE7B7);
     const white = Colors.white;
@@ -180,7 +190,6 @@ class _BalanceCard extends ConsumerWidget {
                   Pressable(
                     key: const Key('homeAddSalary'),
                     onTap: () => showIncomeSheet(context, month: month),
-                    scale: 0.94,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
@@ -211,6 +220,7 @@ class _BalanceCard extends ConsumerWidget {
             color: ringColor,
             mood: mood,
             label: hasSalary ? '${(used * 100).clamp(0, 999).round()}%' : null,
+            status: status,
           ),
         ],
       ),
@@ -220,16 +230,37 @@ class _BalanceCard extends ConsumerWidget {
 
 /// Activity-style ring with a mood face in the middle.
 class _MoodRing extends StatelessWidget {
-  const _MoodRing({required this.value, required this.color, required this.mood, this.label});
+  const _MoodRing({required this.value, required this.color, required this.mood, this.label, this.status});
   final double value;
   final Color color;
   final String mood;
   final String? label;
+  final String? status;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _ring(context),
+      if (status != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: AnimatedSwitcher(
+            duration: motion(context, Motion.pop),
+            child: Text(
+              status!,
+              key: ValueKey(status),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _ring(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: value),
-    duration: motion(context, const Duration(milliseconds: 900)),
+    duration: motion(context, Motion.ring),
     curve: Curves.easeOutCubic,
     builder: (context, v, _) => SizedBox(
       width: 96,

@@ -10,17 +10,19 @@ import '../../../core/utils/amount_formatter.dart';
 import '../../../core/utils/digits.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/amount_field.dart';
 import '../../../core/widgets/amount_input.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../categories/presentation/category_editor_sheet.dart';
 import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/expense_providers.dart';
 import '../data/expense_repository.dart';
 import 'category_tile.dart';
+import 'spend_preview.dart';
 
 /// Add an expense right on the home screen: type the amount (or tap quick
 /// amounts), then tap a category. It is saved at once, with "undo".
@@ -60,8 +62,13 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
     super.dispose();
   }
 
-  void _addQuick(num a) {
+  void _addQuick(BuildContext chip, num a) {
     HapticFeedback.lightImpact();
+    burstFrom(
+      chip,
+      amountMood(_cur.toMajor((parseAmount(_amount.text, _cur) ?? 0) + _cur.toMinor(a)), _cur),
+      small: true,
+    );
     final current = parseAmount(_amount.text, _cur) ?? 0;
     final text = AmountInputFormatter.group(_formatter.normalize(formatMajor(_cur.toMajor(current) + a)));
     _amount.value = TextEditingValue(
@@ -111,11 +118,12 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
       _lastAdded = null;
     });
     widget.onSaved?.call(row);
-    showUndoSnack(
+    showSavedSnack(
       // ignore: use_build_context_synchronously
       messengerContext,
       '${l10n.expenseSaved} · ${formatMoney(row.amount, row.currency, l10n)}',
-      () => repo.delete(row.id),
+      emoji,
+      onUndo: () => repo.delete(row.id),
     );
     Future.delayed(const Duration(milliseconds: 650), () {
       if (mounted && _flash == categoryId) setState(() => _flash = null);
@@ -167,15 +175,13 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
                       ),
                     ),
                     Expanded(
-                      child: TextField(
-                        key: const Key('homeAmount'),
+                      child: AmountField(
+                        fieldKey: const Key('homeAmount'),
                         controller: _amount,
+                        currency: cur,
                         focusNode: _focus,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.ltr,
-                        keyboardType: TextInputType.numberWithOptions(decimal: cur.decimals > 0),
                         textInputAction: TextInputAction.done,
-                        inputFormatters: [_formatter],
+                        onSubmitted: (_) => _focus.unfocus(),
                         // Keep the quick amounts and categories in view above the keyboard.
                         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 300),
                         onChanged: (_) => setState(() {
@@ -187,15 +193,7 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
                           fontWeight: FontWeight.w700,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        decoration: InputDecoration(
-                          isCollapsed: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          hintText: '0',
-                          hintStyle: t.displayLarge?.copyWith(fontSize: 46, color: p.tertiaryLabel),
-                        ),
+                        hintStyle: t.displayLarge?.copyWith(fontSize: 46, color: p.tertiaryLabel),
                       ),
                     ),
                     SizedBox(
@@ -208,7 +206,6 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
                           child: Pressable(
                             key: const Key('homeClear'),
                             onTap: _clear,
-                            scale: 0.85,
                             child: Icon(CupertinoIcons.xmark_circle_fill, color: p.tertiaryLabel, size: 26),
                           ),
                         ),
@@ -271,7 +268,6 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
                     Pressable(
                       key: const Key('toggleNote'),
                       onTap: () => setState(() => _showNote = !_showNote),
-                      scale: 0.9,
                       child: Container(
                         height: 32,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -315,29 +311,13 @@ class _QuickExpensePanelState extends ConsumerState<QuickExpensePanel> {
           ),
         ),
         AmountWords(minor: minor, currency: cur),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         QuickAmountGrid(
           amounts: cur.quickAmounts,
-          itemBuilder: (context, a) => Pressable(
-            key: Key('homeQuick_$a'),
-            onTap: () => _addQuick(a),
-            haptic: false,
-            scale: 0.88,
-            child: Container(
-              height: 46,
-              alignment: Alignment.center,
-              decoration: cardDecoration(context, radius: 23),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  _chip(a),
-                  textDirection: TextDirection.ltr,
-                  style: t.bodyLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ),
+          itemBuilder: (context, a) =>
+              QuickAmountChip(key: Key('homeQuick_$a'), label: _chip(a), onTap: (chip) => _addQuick(chip, a)),
         ),
+        SpendPreview(minor: minor, currency: cur),
         const SizedBox(height: 12),
         _CategoryGrid(flash: _flash, onTap: _onCategory),
       ],
@@ -365,7 +345,7 @@ class _CategoryGridState extends ConsumerState<_CategoryGrid> {
     if (cats.isEmpty) return const SizedBox(height: 90);
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-      decoration: cardDecoration(context, radius: 22),
+      decoration: cardDecoration(context),
       child: GridView.count(
         crossAxisCount: 4,
         shrinkWrap: true,

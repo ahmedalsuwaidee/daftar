@@ -15,83 +15,54 @@ import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/l10n_ext.dart';
 
 export 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSliverRefreshControl;
 
-/// Shrinks slightly while pressed, like UIKit buttons and cards.
-class Pressable extends StatefulWidget {
-  const Pressable({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.onLongPress,
-    this.scale = 0.96,
-    this.haptic = true,
-  });
+/// Every tappable thing: shrinks to 0.97 while pressed, springs back, and
+/// gives a light tick.
+class Pressable extends StatelessWidget {
+  const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.haptic = true});
 
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final double scale;
   final bool haptic;
 
   @override
-  State<Pressable> createState() => _PressableState();
-}
-
-class _PressableState extends State<Pressable> {
-  bool _down = false;
-
-  void _set(bool v) {
-    if (_down != v) setState(() => _down = v);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final enabled = widget.onTap != null || widget.onLongPress != null;
+    final enabled = onTap != null || onLongPress != null;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: enabled ? (_) => _set(true) : null,
-      onTapUp: enabled ? (_) => _set(false) : null,
-      onTapCancel: enabled ? () => _set(false) : null,
-      onTap: widget.onTap == null
+      onTap: onTap == null
           ? null
           : () {
-              if (widget.haptic) HapticFeedback.selectionClick();
-              widget.onTap!();
+              if (haptic) tapHaptic();
+              onTap!();
             },
-      onLongPress: widget.onLongPress == null
+      onLongPress: onLongPress == null
           ? null
           : () {
-              _set(false);
               HapticFeedback.mediumImpact();
-              widget.onLongPress!();
+              onLongPress!();
             },
-      child: AnimatedScale(
-        scale: _down ? widget.scale : 1,
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOut,
-        child: AnimatedOpacity(
-          opacity: _down ? 0.85 : 1,
-          duration: const Duration(milliseconds: 140),
-          child: widget.child,
-        ),
-      ),
+      child: PressScale(enabled: enabled, child: child),
     );
   }
 }
 
-/// Rounded card with a very soft shadow in light mode.
-BoxDecoration cardDecoration(BuildContext context, {Color? color, double radius = 20}) {
-  final light = Theme.of(context).brightness == Brightness.light;
-  return BoxDecoration(
-    color: color ?? context.palette.card,
-    borderRadius: BorderRadius.circular(radius),
-    boxShadow: light ? const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 18, offset: Offset(0, 6))] : null,
-  );
-}
+/// Card corner radius used across the app.
+const kCardRadius = 18.0;
+
+/// Calm card: white (or dark) surface, 18px corners and a thin hairline
+/// border instead of a heavy shadow.
+BoxDecoration cardDecoration(BuildContext context, {Color? color, double radius = kCardRadius}) => BoxDecoration(
+  color: color ?? context.palette.card,
+  borderRadius: BorderRadius.circular(radius),
+  border: Border.all(color: context.palette.separator, width: 0.8),
+);
 
 /// A white rounded card on the grouped background.
 class AppCard extends StatelessWidget {
@@ -107,7 +78,7 @@ class AppCard extends StatelessWidget {
       decoration: cardDecoration(context, color: color),
       child: Padding(padding: padding, child: child),
     );
-    return onTap == null ? card : Pressable(onTap: onTap, scale: 0.98, child: card);
+    return onTap == null ? card : Pressable(onTap: onTap, child: card);
   }
 }
 
@@ -331,6 +302,7 @@ class LargeTitlePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: p.groupedBg,
       floatingActionButton: floatingActionButton,
       body: CustomScrollView(
@@ -383,12 +355,18 @@ class NavIconButton extends StatelessWidget {
     final p = context.palette;
     final btn = Pressable(
       onTap: onTap,
-      scale: 0.88,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(color: filled ? p.accent : p.fill, shape: BoxShape.circle),
-        child: Icon(icon, size: 20, color: filled ? Colors.white : p.accent),
+      // A 48px target around a 34px circle.
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: filled ? p.accent : p.fill, shape: BoxShape.circle),
+            child: Icon(icon, size: 20, color: filled ? Colors.white : p.accent),
+          ),
+        ),
       ),
     );
     return tooltip == null ? btn : Tooltip(message: tooltip!, child: btn);
@@ -420,7 +398,7 @@ class Segmented<T extends Object> extends StatelessWidget {
         for (final e in items.entries)
           e.key: Padding(
             key: ValueKey('seg_${e.key}'),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
             child: Text(e.value, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600), maxLines: 1),
           ),
       },
@@ -741,7 +719,6 @@ class FloatingPill extends StatelessWidget {
     final p = context.palette;
     return Pressable(
       onTap: onTap,
-      scale: 0.92,
       child: Container(
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 22),

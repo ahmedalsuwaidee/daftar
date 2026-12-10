@@ -8,6 +8,7 @@ import '../../../core/models/year_month.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
@@ -33,6 +34,9 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
   late AppCurrency _currency;
   late DateTime _date;
   String? _amountError;
+  final _titleFocus = FocusNode();
+  final _saveKey = GlobalKey();
+  int _shake = 0;
 
   static const _suggestionsAr = ['راتب الوظيفة', 'راتب إضافي', 'عمل حر', 'إيجار'];
   static const _suggestionsEn = ['Main job', 'Second job', 'Freelance', 'Rent'];
@@ -54,14 +58,20 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
   void dispose() {
     _title.dispose();
     _amount.dispose();
+    _titleFocus.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final l10n = context.l10n;
     final amount = parseAmount(_amount.text, _currency);
-    setState(() => _amountError = amount == null ? l10n.invalidAmount : null);
-    if (amount == null) return;
+    if (amount == null) {
+      setState(() {
+        _amountError = _amount.text.trim().isEmpty ? l10n.enterAmountFirst : l10n.invalidAmount;
+        _shake++;
+      });
+      return;
+    }
     final repo = ref.read(incomeRepositoryProvider);
     final e = widget.existing;
     final typed = _title.text.trim();
@@ -73,7 +83,12 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
         e.copyWith(title: typed.isEmpty ? e.title : typed, amount: amount, currency: _currency, receivedAt: _date),
       );
     }
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    celebrate(_saveKey, '💵');
+    final messenger = Navigator.of(context).context;
+    Navigator.pop(context);
+    // ignore: use_build_context_synchronously
+    showSavedSnack(messenger, e == null ? l10n.incomeSaved : l10n.changesSaved, '💵');
   }
 
   /// "Salary 1", "Salary 2", … in the order they are added within a month.
@@ -96,60 +111,57 @@ class _AddIncomeSheetState extends ConsumerState<AddIncomeSheet> {
         ? l10n.salaryNumbered('${(ref.watch(monthIncomesProvider(YearMonth.fromDate(_date))).value?.length ?? 0) + 1}')
         : null;
     final suggestions = context.isArabic ? _suggestionsAr : _suggestionsEn;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.existing == null ? l10n.addSalary : l10n.editSalary,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ),
-              DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
-          const SizedBox(height: 12),
-          AmountInput(
-            controller: _amount,
-            currency: _currency,
-            showQuickAmounts: false,
-            autofocus: isNew,
-            errorText: _amountError,
-            onChanged: () {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            inputFormatters: const [EnglishDigitsFormatter()],
-            scrollPadding: kFieldScrollPadding,
-            key: const Key('incomeTitle'),
-            controller: _title,
-            maxLength: 60,
-            decoration: InputDecoration(labelText: l10n.salaryTitle, hintText: nextAuto, counterText: ''),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final s in suggestions) ActionChip(label: Text(s), onPressed: () => setState(() => _title.text = s)),
-            ],
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            key: const Key('saveIncome'),
-            onPressed: _save,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(l10n.save),
-          ),
-        ],
+    return AppSheet(
+      title: widget.existing == null ? l10n.addSalary : l10n.editSalary,
+      trailing: DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+      shake: _shake,
+      footerKey: _saveKey,
+      footer: FilledButton(
+        key: const Key('saveIncome'),
+        onPressed: _save,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        child: Text(l10n.save),
       ),
+      children: [
+        CurrencySelector(value: _currency, onChanged: (c) => setState(() => _currency = c)),
+        const SizedBox(height: 12),
+        AmountInput(
+          controller: _amount,
+          currency: _currency,
+          showQuickAmounts: false,
+          autofocus: isNew,
+          errorText: _amountError,
+          onSubmitted: (_) => _titleFocus.requestFocus(),
+          onChanged: () {
+            if (_amountError != null) setState(() => _amountError = null);
+          },
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          key: const Key('incomeTitle'),
+          controller: _title,
+          focusNode: _titleFocus,
+          maxLength: 60,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(labelText: l10n.salaryTitle, hintText: nextAuto, counterText: ''),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final s in suggestions)
+              ActionChip(
+                label: Text(s),
+                onPressed: () {
+                  tapHaptic();
+                  setState(() => _title.text = s);
+                },
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

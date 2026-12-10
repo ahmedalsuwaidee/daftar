@@ -188,13 +188,13 @@ abstract class AppLocalizations {
   /// No description provided for @noExpensesYet.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد مصاريف بعد'**
+  /// **'صفحة جديدة نظيفة'**
   String get noExpensesYet;
 
   /// No description provided for @noExpensesHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على + لإضافة أول مصروف'**
+  /// **'اكتب المبلغ واختر الصنف، وخلصت'**
   String get noExpensesHint;
 
   /// No description provided for @quickAdd.
@@ -470,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDataForMonth.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد مصاريف في هذا الشهر'**
+  /// **'شهر خفيف على جيبك'**
   String get noDataForMonth;
 
   /// No description provided for @dailyAverage.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSalaries.
   ///
   /// In ar, this message translates to:
-  /// **'لم يُضف راتب لهذا الشهر'**
+  /// **'بانتظار راتب هذا الشهر'**
   String get noSalaries;
 
   /// No description provided for @vaultBalance.
@@ -590,7 +590,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSavingsYet.
   ///
   /// In ar, this message translates to:
-  /// **'صندوق الادخار فارغ، ابدأ الادخار الآن'**
+  /// **'الحصّالة تنتظر أول دينار'**
   String get noSavingsYet;
 
   /// No description provided for @notEnoughInVault.
@@ -686,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPeopleYet.
   ///
   /// In ar, this message translates to:
-  /// **'لم يُضف أي شخص بعد'**
+  /// **'لا أحد هنا بعد، وهذا جميل'**
   String get noPeopleYet;
 
   /// No description provided for @noDebtsHint.
@@ -758,7 +758,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEntries.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد سجلات بعد'**
+  /// **'صفحة نظيفة'**
   String get noEntries;
 
   /// No description provided for @addPurchase.
@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @noInvestments.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد استثمارات بعد'**
+  /// **'ازرع أول استثمار'**
   String get noInvestments;
 
   /// No description provided for @noInvestmentsHint.
@@ -1492,6 +1492,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل دينار تدّخره اليوم يفرحك غداً'**
   String get noSavingsHint;
+
+  /// No description provided for @moodGreat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز'**
+  String get moodGreat;
+
+  /// No description provided for @moodGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد'**
+  String get moodGood;
+
+  /// No description provided for @moodCareful.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتبه'**
+  String get moodCareful;
+
+  /// No description provided for @moodAlmostOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارب النفاد'**
+  String get moodAlmostOut;
+
+  /// No description provided for @moodNegative.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسالب'**
+  String get moodNegative;
+
+  /// No description provided for @incomeSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الدخل'**
+  String get incomeSaved;
+
+  /// No description provided for @depositSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإيداع في الحصّالة'**
+  String get depositSaved;
+
+  /// No description provided for @withdrawSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم السحب من الحصّالة'**
+  String get withdrawSaved;
+
+  /// No description provided for @debtSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسجيل'**
+  String get debtSaved;
+
+  /// No description provided for @purchaseSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المشترى'**
+  String get purchaseSaved;
+
+  /// No description provided for @personSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الشخص'**
+  String get personSaved;
+
+  /// No description provided for @categorySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصنف'**
+  String get categorySaved;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التعديل'**
+  String get changesSaved;
+
+  /// No description provided for @leftAfterExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي بعد هذا المصروف: {amount}'**
+  String leftAfterExpense(String amount);
+
+  /// No description provided for @perDayLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح باليوم: {amount}'**
+  String perDayLeft(String amount);
 
   /// No description provided for @salaryNumbered.
   ///

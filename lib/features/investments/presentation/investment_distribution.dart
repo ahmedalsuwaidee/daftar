@@ -184,7 +184,7 @@ class _InvestmentTypeListState extends ConsumerState<InvestmentTypeList> {
     final total = list.fold(0, (s, x) => s + x.amount);
 
     return DecoratedBox(
-      decoration: cardDecoration(context, radius: 20),
+      decoration: cardDecoration(context),
       child: ReorderableListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -210,7 +210,6 @@ class _InvestmentTypeListState extends ConsumerState<InvestmentTypeList> {
           final other = widget.other[ty.id] ?? 0;
           return Pressable(
             key: ValueKey(ty.id),
-            scale: 0.98,
             onTap: () => showInvestmentSheet(context, typeId: ty.id),
             onLongPress: () => showInvestmentTypeEditor(context, type: ty),
             child: Padding(

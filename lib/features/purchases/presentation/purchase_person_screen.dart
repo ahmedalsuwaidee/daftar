@@ -115,7 +115,7 @@ class PurchasePersonScreen extends ConsumerWidget {
                       onDelete: () {
                         final repo = ref.read(purchaseRepositoryProvider);
                         repo.delete(r.id);
-                        showUndoSnack(context, l10n.deleted, () => repo.restore(r));
+                        showUndoSnack(context, l10n.deleted, () => repo.restore(r), emoji: '🗑️');
                       },
                       child: RowContent(
                         leading: const EmojiAvatar(emoji: '🛍️', color: AppColors.pink, size: 38),

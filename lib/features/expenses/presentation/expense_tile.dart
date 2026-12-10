@@ -30,14 +30,14 @@ class ExpenseActions {
 
   Future<void> repeat() async {
     final row = await _repo.duplicate(item.expense);
-    if (context.mounted) showUndoSnack(context, context.l10n.expenseRepeated, () => _repo.delete(row.id));
+    if (context.mounted) showUndoSnack(context, context.l10n.expenseRepeated, () => _repo.delete(row.id), emoji: '🔁');
   }
 
   void delete() {
     HapticFeedback.mediumImpact();
     final e = item.expense;
     _repo.delete(e.id);
-    showUndoSnack(context, context.l10n.deleted, () => _repo.restore(e));
+    showUndoSnack(context, context.l10n.deleted, () => _repo.restore(e), emoji: '🗑️');
   }
 
   void menu() {

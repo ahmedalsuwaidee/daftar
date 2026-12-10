@@ -36,7 +36,8 @@ class AllExpensesScreen extends ConsumerWidget {
     if (!ok) return;
     final repo = ref.read(expenseRepositoryProvider);
     final removed = await repo.deleteBetween(month.start, month.end);
-    if (context.mounted) showUndoSnack(context, l10n.monthExpensesDeleted, () => repo.restoreAll(removed));
+    if (!context.mounted) return;
+    showUndoSnack(context, l10n.monthExpensesDeleted, () => repo.restoreAll(removed), emoji: '🗑️');
   }
 
   @override

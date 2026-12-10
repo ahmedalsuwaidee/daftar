@@ -14,6 +14,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/ios.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/month_selector.dart';
 import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
@@ -328,7 +329,6 @@ class _CategoryPieState extends State<_CategoryPie> {
         for (var i = 0; i < slices.length; i++)
           Pressable(
             key: Key('reportCat_${slices[i].category.builtInKey ?? slices[i].category.id}'),
-            scale: 0.98,
             onTap: () {
               setState(() => _touched = i);
               Navigator.of(context).push(
@@ -459,60 +459,64 @@ class _DailyBars extends StatelessWidget {
       ),
     );
 
-    return SizedBox(
-      height: 180,
-      child: BarChart(
-        BarChartData(
-          maxY: maxV == 0 ? interval : maxV * 1.1,
-          gridData: FlGridData(
-            drawVerticalLine: false,
-            horizontalInterval: interval,
-            getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
-          ),
-          borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(),
-            rightTitles: rtl ? amountAxis : const AxisTitles(),
-            leftTitles: rtl ? const AxisTitles() : amountAxis,
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 22,
-                getTitlesWidget: (v, meta) {
-                  final day = v.toInt() + 1;
-                  if (day != 1 && day % 5 != 0) return const SizedBox.shrink();
-                  return SideTitleWidget(
-                    meta: meta,
-                    child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
-                  );
-                },
+    // Bars grow up from the bottom the first time they show.
+    return GrowIn(
+      builder: (context, t) => SizedBox(
+        height: 180,
+        child: BarChart(
+          BarChartData(
+            maxY: maxV == 0 ? interval : maxV * 1.1,
+            gridData: FlGridData(
+              drawVerticalLine: false,
+              horizontalInterval: interval,
+              getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
+            ),
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(),
+              rightTitles: rtl ? amountAxis : const AxisTitles(),
+              leftTitles: rtl ? const AxisTitles() : amountAxis,
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 22,
+                  getTitlesWidget: (v, meta) {
+                    final day = v.toInt() + 1;
+                    if (day != 1 && day % 5 != 0) return const SizedBox.shrink();
+                    return SideTitleWidget(
+                      meta: meta,
+                      child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          barTouchData: BarTouchData(
-            touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => const Color(0xF21C1C1E),
-              tooltipBorderRadius: BorderRadius.circular(10),
-              getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-                '${group.x + 1} ${monthName(month.month, lang)}\n${formatMoney(daily[group.x], currency, l10n)}',
-                const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+            barTouchData: BarTouchData(
+              touchTooltipData: BarTouchTooltipData(
+                getTooltipColor: (_) => const Color(0xF21C1C1E),
+                tooltipBorderRadius: BorderRadius.circular(10),
+                getTooltipItem: (group, _, rod, _) => BarTooltipItem(
+                  '${group.x + 1} ${monthName(month.month, lang)}\n${formatMoney(daily[group.x], currency, l10n)}',
+                  const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
+            barGroups: [
+              for (final i in order)
+                BarChartGroupData(
+                  x: i,
+                  barRods: [
+                    BarChartRodData(
+                      toY: daily[i] * t.toDouble(),
+                      width: 6,
+                      borderRadius: BorderRadius.circular(3),
+                      color: month == YearMonth.fromDate(today) && i == today.day - 1 ? AppColors.warning : p.accent,
+                    ),
+                  ],
+                ),
+            ],
           ),
-          barGroups: [
-            for (final i in order)
-              BarChartGroupData(
-                x: i,
-                barRods: [
-                  BarChartRodData(
-                    toY: daily[i].toDouble(),
-                    width: 6,
-                    borderRadius: BorderRadius.circular(3),
-                    color: month == YearMonth.fromDate(today) && i == today.day - 1 ? AppColors.warning : p.accent,
-                  ),
-                ],
-              ),
-          ],
+          duration: Duration.zero,
         ),
       ),
     );
@@ -596,92 +600,98 @@ class _CumulativeChart extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
-          height: 190,
-          child: LineChart(
-            LineChartData(
-              minX: 1,
-              maxX: month.daysInMonth.toDouble(),
-              minY: 0,
-              maxY: maxY == 0 ? 1 : maxY * 1.1,
-              gridData: FlGridData(
-                drawVerticalLine: false,
-                horizontalInterval: interval,
-                getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
-              ),
-              borderData: FlBorderData(show: false),
-              titlesData: FlTitlesData(
-                topTitles: const AxisTitles(),
-                rightTitles: rtl ? amountAxis : const AxisTitles(),
-                leftTitles: rtl ? const AxisTitles() : amountAxis,
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 22,
-                    interval: 1,
-                    getTitlesWidget: (v, meta) {
-                      final day = dayAt(v);
-                      if (v != v.roundToDouble() || (day != 1 && day % 5 != 0)) return const SizedBox.shrink();
-                      return SideTitleWidget(
-                        meta: meta,
-                        child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
-                      );
-                    },
+        // The lines draw themselves from the start of the month.
+        GrowIn(
+          builder: (context, t) => SizedBox(
+            height: 190,
+            child: RevealX(
+              t: t,
+              child: LineChart(
+                LineChartData(
+                  minX: 1,
+                  maxX: month.daysInMonth.toDouble(),
+                  minY: 0,
+                  maxY: maxY == 0 ? 1 : maxY * 1.1,
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    horizontalInterval: interval,
+                    getDrawingHorizontalLine: (_) => FlLine(color: p.separator, strokeWidth: 0.5),
                   ),
-                ),
-              ),
-              lineTouchData: LineTouchData(
-                touchTooltipData: LineTouchTooltipData(
-                  getTooltipColor: (_) => const Color(0xF21C1C1E),
-                  tooltipBorderRadius: BorderRadius.circular(10),
-                  getTooltipItems: (spots) => [
-                    for (final s in spots)
-                      LineTooltipItem(
-                        '${s.barIndex == 0 ? l10n.thisMonth : l10n.lastMonth} · ${dayAt(s.x)}\n'
-                        '${formatMoney(s.y.round(), currency, l10n)}',
-                        TextStyle(
-                          color: s.barIndex == 0 ? Colors.white : const Color(0xFFCBD5E1),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(),
+                    rightTitles: rtl ? amountAxis : const AxisTitles(),
+                    leftTitles: rtl ? const AxisTitles() : amountAxis,
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 22,
+                        interval: 1,
+                        getTitlesWidget: (v, meta) {
+                          final day = dayAt(v);
+                          if (v != v.roundToDouble() || (day != 1 && day % 5 != 0)) return const SizedBox.shrink();
+                          return SideTitleWidget(
+                            meta: meta,
+                            child: Text('$day', style: TextStyle(fontSize: 10, color: p.secondaryLabel)),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipColor: (_) => const Color(0xF21C1C1E),
+                      tooltipBorderRadius: BorderRadius.circular(10),
+                      getTooltipItems: (spots) => [
+                        for (final s in spots)
+                          LineTooltipItem(
+                            '${s.barIndex == 0 ? l10n.thisMonth : l10n.lastMonth} · ${dayAt(s.x)}\n'
+                            '${formatMoney(s.y.round(), currency, l10n)}',
+                            TextStyle(
+                              color: s.barIndex == 0 ? Colors.white : const Color(0xFFCBD5E1),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: cur.isEmpty ? [FlSpot(x(1), 0)] : cur,
+                      isCurved: true,
+                      preventCurveOverShooting: true,
+                      color: p.accent,
+                      barWidth: 3,
+                      dotData: FlDotData(
+                        checkToShowDot: (s, _) => s.x == x(upTo),
+                        getDotPainter: (_, _, _, _) =>
+                            FlDotCirclePainter(radius: 4.5, color: p.accent, strokeWidth: 2.5, strokeColor: p.card),
+                      ),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [p.accent.withValues(alpha: 0.25), p.accent.withValues(alpha: 0)],
                         ),
+                      ),
+                    ),
+                    if (prev.isNotEmpty)
+                      LineChartBarData(
+                        spots: prev,
+                        isCurved: true,
+                        preventCurveOverShooting: true,
+                        color: prevColor.withValues(alpha: 0.7),
+                        barWidth: 2,
+                        dashArray: const [5, 4],
+                        dotData: const FlDotData(show: false),
                       ),
                   ],
                 ),
+                duration: const Duration(milliseconds: 350),
               ),
-              lineBarsData: [
-                LineChartBarData(
-                  spots: cur.isEmpty ? [FlSpot(x(1), 0)] : cur,
-                  isCurved: true,
-                  preventCurveOverShooting: true,
-                  color: p.accent,
-                  barWidth: 3,
-                  dotData: FlDotData(
-                    checkToShowDot: (s, _) => s.x == x(upTo),
-                    getDotPainter: (_, _, _, _) =>
-                        FlDotCirclePainter(radius: 4.5, color: p.accent, strokeWidth: 2.5, strokeColor: p.card),
-                  ),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [p.accent.withValues(alpha: 0.25), p.accent.withValues(alpha: 0)],
-                    ),
-                  ),
-                ),
-                if (prev.isNotEmpty)
-                  LineChartBarData(
-                    spots: prev,
-                    isCurved: true,
-                    preventCurveOverShooting: true,
-                    color: prevColor.withValues(alpha: 0.7),
-                    barWidth: 2,
-                    dashArray: const [5, 4],
-                    dotData: const FlDotData(show: false),
-                  ),
-              ],
             ),
-            duration: const Duration(milliseconds: 350),
           ),
         ),
       ],

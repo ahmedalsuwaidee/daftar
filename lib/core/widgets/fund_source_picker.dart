@@ -64,7 +64,6 @@ class FundSourcePicker extends StatelessWidget {
                 child: Pressable(
                   key: Key('source_${src.name}'),
                   haptic: false,
-                  scale: 0.94,
                   onTap: () {
                     if (src == value) return;
                     HapticFeedback.selectionClick();

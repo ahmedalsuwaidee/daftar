@@ -11,7 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/investment_repository.dart';
@@ -167,7 +167,7 @@ class _InvestmentsTabState extends ConsumerState<InvestmentsTab> {
                   onDelete: () {
                     final repo = ref.read(investmentRepositoryProvider);
                     repo.delete(i.investment.id);
-                    showUndoSnack(context, l10n.deleted, () => repo.restore(i.investment));
+                    showUndoSnack(context, l10n.deleted, () => repo.restore(i.investment), emoji: '🗑️');
                   },
                   child: RowContent(
                     leading: Container(

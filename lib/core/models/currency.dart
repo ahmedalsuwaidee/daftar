@@ -1,8 +1,8 @@
 /// Supported currencies. Amounts are stored as integers in the currency's
 /// minor unit (IQD has no fractional unit in practice, USD uses cents).
 enum AppCurrency {
-  iqd(code: 'IQD', decimals: 0, quickAmounts: [250, 500, 1000, 5000, 10000, 25000, 50000, 100000]),
-  usd(code: 'USD', decimals: 2, quickAmounts: [1, 5, 10, 20, 50, 100, 500, 1000]);
+  iqd(code: 'IQD', decimals: 0, quickAmounts: [250, 500, 1000, 5000, 10000, 25000]),
+  usd(code: 'USD', decimals: 2, quickAmounts: [5, 10, 50, 100]);
 
   const AppCurrency({required this.code, required this.decimals, required this.quickAmounts});
 

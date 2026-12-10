@@ -16,8 +16,8 @@
   "recentExpenses": "أحدث المصاريف",
   "seeAll": "عرض الكل",
   "allExpenses": "كل المصاريف",
-  "noExpensesYet": "لا توجد مصاريف بعد",
-  "noExpensesHint": "اضغط على + لإضافة أول مصروف",
+  "noExpensesYet": "صفحة جديدة نظيفة",
+  "noExpensesHint": "اكتب المبلغ واختر الصنف، وخلصت",
   "quickAdd": "إضافة سريعة",
   "addExpense": "مصروف",
   "newExpense": "مصروف جديد",
@@ -63,7 +63,7 @@
   "byCategory": "حسب الصنف",
   "dailySpending": "المصروف اليومي",
   "total": "المجموع",
-  "noDataForMonth": "لا توجد مصاريف في هذا الشهر",
+  "noDataForMonth": "شهر خفيف على جيبك",
   "dailyAverage": "المعدل اليومي",
   "topCategory": "الصنف الأعلى",
   "salaries": "الرواتب",
@@ -77,13 +77,13 @@
   "remaining": "المتبقي",
   "inDinar": "بالدينار العراقي",
   "inDollar": "بالدولار الأمريكي",
-  "noSalaries": "لم يُضف راتب لهذا الشهر",
+  "noSalaries": "بانتظار راتب هذا الشهر",
   "vaultBalance": "رصيد الادخار",
   "deposit": "إيداع",
   "withdraw": "سحب",
   "deductFromSalary": "الخصم من راتب الشهر",
   "returnToSalary": "الإرجاع إلى رصيد الشهر",
-  "noSavingsYet": "صندوق الادخار فارغ، ابدأ الادخار الآن",
+  "noSavingsYet": "الحصّالة تنتظر أول دينار",
   "notEnoughInVault": "رصيد الادخار غير كافٍ",
   "history": "السجل",
   "fromSalary": "من الراتب",
@@ -99,7 +99,7 @@
   "editPerson": "تعديل الشخص",
   "personName": "الاسم",
   "phoneOptional": "رقم الهاتف (اختياري)",
-  "noPeopleYet": "لم يُضف أي شخص بعد",
+  "noPeopleYet": "لا أحد هنا بعد، وهذا جميل",
   "noDebtsHint": "أضف شخصاً لتسجيل الديون بينكما",
   "noPurchasesHint": "أضف شخصاً لتسجيل مشترياته",
   "debtLent": "أقرضتُه",
@@ -111,7 +111,7 @@
   "youOwe": "أنت مدين له",
   "deletePerson": "حذف الشخص",
   "deletePersonConfirm": "سيُحذف هذا الشخص وجميع سجلاته. هل أنت متأكد؟",
-  "noEntries": "لا توجد سجلات بعد",
+  "noEntries": "صفحة نظيفة",
   "addPurchase": "إضافة مشتريات",
   "editPurchase": "تعديل المشتريات",
   "itemName": "ماذا اشترى؟",
@@ -146,7 +146,7 @@
   "typeName": "اسم النوع",
   "quantityOptional": "الكمية (اختياري)",
   "unitOptional": "الوحدة، مثل غرام (اختياري)",
-  "noInvestments": "لا توجد استثمارات بعد",
+  "noInvestments": "ازرع أول استثمار",
   "noInvestmentsHint": "سجّل الذهب والفضة وغيرها، وحدّد هل المبلغ من القاصة أو من الراتب.",
   "totalInvested": "مجموع الاستثمارات",
   "deleteInvestmentTypeConfirm": "هل تريد حذف هذا النوع؟ إذا كانت عليه استثمارات سيُخفى فقط.",
@@ -234,6 +234,35 @@
   "noEntriesHint": "ابدأ بأول سجل من الزر في الأعلى",
   "noSalariesHint": "أضف راتبك ليبدأ العدّ",
   "noSavingsHint": "كل دينار تدّخره اليوم يفرحك غداً",
+  "moodGreat": "ممتاز",
+  "moodGood": "جيد",
+  "moodCareful": "انتبه",
+  "moodAlmostOut": "قارب النفاد",
+  "moodNegative": "بالسالب",
+  "incomeSaved": "تم حفظ الدخل",
+  "depositSaved": "تم الإيداع في الحصّالة",
+  "withdrawSaved": "تم السحب من الحصّالة",
+  "debtSaved": "تم التسجيل",
+  "purchaseSaved": "تم حفظ المشترى",
+  "personSaved": "تمت إضافة الشخص",
+  "categorySaved": "تم حفظ الصنف",
+  "changesSaved": "تم حفظ التعديل",
+  "leftAfterExpense": "المتبقي بعد هذا المصروف: {amount}",
+  "@leftAfterExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "perDayLeft": "المتاح باليوم: {amount}",
+  "@perDayLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "salaryNumbered": "راتب {n}",
   "@salaryNumbered": {
     "placeholders": {

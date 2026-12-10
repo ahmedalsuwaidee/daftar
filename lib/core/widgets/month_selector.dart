@@ -33,7 +33,6 @@ class MonthSelector extends ConsumerWidget {
     Widget arrow(Key key, bool forward) => Pressable(
       key: key,
       onTap: () => go(forward),
-      scale: 0.85,
       child: SizedBox(
         width: 44,
         height: 44,

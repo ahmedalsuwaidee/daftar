@@ -78,7 +78,6 @@ class _Button extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    scale: 0.94,
     child: Container(
       height: 44,
       decoration: BoxDecoration(
@@ -156,7 +155,6 @@ class _Round extends StatelessWidget {
     message: tooltip,
     child: Pressable(
       onTap: onTap,
-      scale: 0.85,
       child: Container(
         width: 36,
         height: 36,

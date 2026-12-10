@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
@@ -22,6 +23,7 @@ import '../../categories/presentation/category_ui.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/expense_repository.dart';
 import 'category_tile.dart';
+import 'spend_preview.dart';
 
 /// Opens the add/edit sheet: amount → category → confirm button, which
 /// spells out what will be saved before anything is added.
@@ -56,6 +58,9 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   String? _categoryId;
   String? _amountError;
   bool _saving = false;
+  final _saveKey = GlobalKey();
+  final _noteFocus = FocusNode();
+  int _shake = 0;
   late bool _showGrid = widget.presetCategoryId == null;
 
   bool get _isEdit => widget.existing != null;
@@ -79,6 +84,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _noteFocus.dispose();
     super.dispose();
   }
 
@@ -108,7 +114,13 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   Future<void> _save() async {
     if (_saving) return;
     final amount = _validAmount();
-    if (amount == null || _categoryId == null) return;
+    if (amount == null || _categoryId == null) {
+      setState(() {
+        _shake++;
+        if (_categoryId == null) _showGrid = true;
+      });
+      return;
+    }
     _saving = true;
     final repo = ref.read(expenseRepositoryProvider);
     ExpenseRow result;
@@ -130,7 +142,21 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
         spentAt: _spentAt,
       );
     }
-    if (mounted) Navigator.pop(context, result);
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final cats = ref.read(categoriesProvider).value ?? const [];
+    final emoji = cats.where((c) => c.id == result.categoryId).firstOrNull?.emoji ?? '🧾';
+    celebrate(_saveKey, emoji);
+    final messenger = Navigator.of(context).context;
+    Navigator.pop(context, result);
+    final saved = result;
+    showSavedSnack(
+      // ignore: use_build_context_synchronously
+      messenger,
+      _isEdit ? l10n.changesSaved : l10n.expenseSaved,
+      emoji,
+      onUndo: _isEdit ? null : () => repo.delete(saved.id),
+    );
   }
 
   Future<void> _delete() async {
@@ -145,7 +171,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     final pageContext = Navigator.of(context).context;
     Navigator.pop(context);
     // ignore: use_build_context_synchronously
-    showUndoSnack(pageContext, l10n.deleted, () => repo.restore(e));
+    showUndoSnack(pageContext, l10n.deleted, () => repo.restore(e), emoji: '🗑️');
   }
 
   @override
@@ -159,190 +185,177 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     final ready = amount != null && amount > 0 && selected != null;
     final summary = ready ? '${formatMoney(amount, _currency, l10n)} · ${categoryName(selected, l10n)}' : null;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppSheet(
+      shake: _shake,
+      footerKey: _saveKey,
+      // Fixed confirm bar: nothing is saved until this is pressed.
+      footer: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        child: FilledButton(
+          key: Key(_isEdit ? 'saveExpense' : 'confirmExpense'),
+          onPressed: _save,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(_isEdit ? CupertinoIcons.check_mark : CupertinoIcons.add_circled_solid, size: 20),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  _isEdit
+                      ? l10n.save
+                      : summary == null
+                      ? (selected != null ? l10n.enterAmountFirst : l10n.pickCategoryToSave)
+                      : '${l10n.confirmAdd} · $summary',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        Row(
+          children: [
+            Expanded(child: Text(_isEdit ? l10n.editExpense : l10n.newExpense, style: t.headlineSmall)),
+            DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        CurrencySelector(
+          dense: false,
+          value: _currency,
+          onChanged: (c) => setState(() {
+            _currency = c;
+            _amount.clear();
+          }),
+        ),
+        const SizedBox(height: 8),
+        AmountInput(
+          controller: _amount,
+          currency: _currency,
+          autofocus: widget.presetCategoryId != null,
+          onSubmitted: (_) => _noteFocus.requestFocus(),
+          below: _isEdit ? null : SpendPreview(minor: amount ?? 0, currency: _currency),
+          errorText: _amountError,
+          // Rebuild so the confirm button follows the amount as it is typed.
+          onChanged: () => setState(() => _amountError = null),
+        ),
+        if (!_showGrid && selected != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Pressable(
+              key: const Key('changeCategory'),
+              onTap: () => setState(() => _showGrid = true),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: cardDecoration(context, radius: 16),
+                child: Row(
                   children: [
-                    Expanded(child: Text(_isEdit ? l10n.editExpense : l10n.newExpense, style: t.headlineSmall)),
-                    DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected.colorValue.withValues(alpha: 0.18),
+                      ),
+                      child: AppEmoji(selected.emoji, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        categoryName(selected, l10n),
+                        style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: selected.colorValue),
+                      ),
+                    ),
+                    Text(l10n.change, style: t.bodyMedium?.copyWith(color: p.accent)),
                   ],
                 ),
-                const SizedBox(height: 12),
-                CurrencySelector(
-                  dense: false,
-                  value: _currency,
-                  onChanged: (c) => setState(() {
-                    _currency = c;
-                    _amount.clear();
-                  }),
-                ),
-                const SizedBox(height: 8),
-                AmountInput(
-                  controller: _amount,
-                  currency: _currency,
-                  autofocus: widget.presetCategoryId != null,
-                  errorText: _amountError,
-                  // Rebuild so the confirm button follows the amount as it is typed.
-                  onChanged: () => setState(() => _amountError = null),
-                ),
-                if (!_showGrid && selected != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Pressable(
-                      key: const Key('changeCategory'),
-                      onTap: () => setState(() => _showGrid = true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: cardDecoration(context, radius: 16),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: selected.colorValue.withValues(alpha: 0.18),
-                              ),
-                              child: AppEmoji(selected.emoji, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                categoryName(selected, l10n),
-                                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: selected.colorValue),
-                              ),
-                            ),
-                            Text(l10n.change, style: t.bodyMedium?.copyWith(color: p.accent)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 8),
-                    child: Row(
+              ),
+            ),
+          )
+        else ...[
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 8),
+            child: Row(
+              children: [
+                Text(l10n.chooseCategory, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const Spacer(),
+                if (selected != null)
+                  Text.rich(
+                    TextSpan(
                       children: [
-                        Text(l10n.chooseCategory, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        const Spacer(),
-                        if (selected != null)
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                emojiSpan(selected.emoji, 18),
-                                TextSpan(text: ' ${categoryName(selected, l10n)}'),
-                              ],
-                            ),
-                            style: t.bodySmall?.copyWith(color: selected.colorValue, fontWeight: FontWeight.w700),
-                          ),
+                        emojiSpan(selected.emoji, 18),
+                        TextSpan(text: ' ${categoryName(selected, l10n)}'),
                       ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                    decoration: cardDecoration(context, radius: 18),
-                    child: GridView.count(
-                      crossAxisCount: 5,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 4,
-                      crossAxisSpacing: 2,
-                      childAspectRatio: 0.86,
-                      children: [
-                        for (final c in cats)
-                          CategoryTile(
-                            key: Key('cat_${c.builtInKey ?? c.id}'),
-                            emoji: c.emoji,
-                            label: categoryName(c, l10n),
-                            color: c.colorValue,
-                            selected: c.id == _categoryId,
-                            onTap: () => _onCategoryTap(c.id),
-                          ),
-                        CategoryTile(
-                          emoji: '+',
-                          label: l10n.addCategory,
-                          color: p.secondaryLabel,
-                          selected: false,
-                          onTap: () async {
-                            final id = await showCategoryEditor(context);
-                            if (id != null) setState(() => _categoryId = id);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('noteField'),
-                  controller: _note,
-                  maxLength: 120,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteOptional,
-                    prefixIcon: Icon(CupertinoIcons.text_bubble, color: p.secondaryLabel, size: 20),
-                    counterText: '',
-                  ),
-                ),
-                if (_isEdit)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: TextButton.icon(
-                      key: const Key('deleteExpense'),
-                      onPressed: _delete,
-                      icon: const Icon(CupertinoIcons.trash, size: 18),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.expense,
-                        minimumSize: const Size.fromHeight(44),
-                      ),
-                      label: Text(l10n.deleteExpense),
-                    ),
+                    style: t.bodySmall?.copyWith(color: selected.colorValue, fontWeight: FontWeight.w700),
                   ),
               ],
             ),
           ),
-        ),
-        // Fixed confirm bar: nothing is saved until this is pressed.
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            child: FilledButton(
-              key: Key(_isEdit ? 'saveExpense' : 'confirmExpense'),
-              onPressed: _isEdit || ready ? _save : null,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(_isEdit ? CupertinoIcons.check_mark : CupertinoIcons.add_circled_solid, size: 20),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      _isEdit
-                          ? l10n.save
-                          : summary == null
-                          ? (selected != null ? l10n.enterAmountFirst : l10n.pickCategoryToSave)
-                          : '${l10n.confirmAdd} · $summary',
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+            decoration: cardDecoration(context, radius: 18),
+            child: GridView.count(
+              crossAxisCount: 5,
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 2,
+              childAspectRatio: 0.86,
+              children: [
+                for (final c in cats)
+                  CategoryTile(
+                    key: Key('cat_${c.builtInKey ?? c.id}'),
+                    emoji: c.emoji,
+                    label: categoryName(c, l10n),
+                    color: c.colorValue,
+                    selected: c.id == _categoryId,
+                    onTap: () => _onCategoryTap(c.id),
                   ),
-                ],
-              ),
+                CategoryTile(
+                  emoji: '+',
+                  label: l10n.addCategory,
+                  color: p.secondaryLabel,
+                  selected: false,
+                  onTap: () async {
+                    final id = await showCategoryEditor(context);
+                    if (id != null) setState(() => _categoryId = id);
+                  },
+                ),
+              ],
             ),
           ),
+        ],
+        const SizedBox(height: 12),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          key: const Key('noteField'),
+          controller: _note,
+          focusNode: _noteFocus,
+          maxLength: 120,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            hintText: l10n.noteOptional,
+            prefixIcon: Icon(CupertinoIcons.text_bubble, color: p.secondaryLabel, size: 20),
+            counterText: '',
+          ),
         ),
+        if (_isEdit)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: TextButton.icon(
+              key: const Key('deleteExpense'),
+              onPressed: _delete,
+              icon: const Icon(CupertinoIcons.trash, size: 18),
+              style: TextButton.styleFrom(foregroundColor: AppColors.expense, minimumSize: const Size.fromHeight(44)),
+              label: Text(l10n.deleteExpense),
+            ),
+          ),
       ],
     );
   }

@@ -58,10 +58,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allExpenses => 'All expenses';
 
   @override
-  String get noExpensesYet => 'No expenses yet';
+  String get noExpensesYet => 'A fresh, clean page';
 
   @override
-  String get noExpensesHint => 'Tap + to add your first expense';
+  String get noExpensesHint => 'Type the amount, tap a category — done';
 
   @override
   String get quickAdd => 'Quick add';
@@ -199,7 +199,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get noDataForMonth => 'No expenses this month';
+  String get noDataForMonth => 'An easy month on your wallet';
 
   @override
   String get dailyAverage => 'Daily average';
@@ -241,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inDollar => 'In US dollar';
 
   @override
-  String get noSalaries => 'No salary added for this month';
+  String get noSalaries => 'Waiting for this month\'s salary';
 
   @override
   String get vaultBalance => 'Savings balance';
@@ -259,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnToSalary => 'Return to this month\'s balance';
 
   @override
-  String get noSavingsYet => 'Your savings box is empty';
+  String get noSavingsYet => 'Your piggy bank awaits its first coin';
 
   @override
   String get notEnoughInVault => 'Not enough in savings';
@@ -307,7 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneOptional => 'Phone (optional)';
 
   @override
-  String get noPeopleYet => 'No people yet';
+  String get noPeopleYet => 'Nobody here yet — that\'s nice';
 
   @override
   String get noDebtsHint => 'Add a person to track debts';
@@ -343,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePersonConfirm => 'This deletes the person and all their records. Continue?';
 
   @override
-  String get noEntries => 'No records yet';
+  String get noEntries => 'A clean page';
 
   @override
   String get addPurchase => 'Add purchase';
@@ -448,7 +448,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitOptional => 'Unit, e.g. grams (optional)';
 
   @override
-  String get noInvestments => 'No investments yet';
+  String get noInvestments => 'Plant your first investment';
 
   @override
   String get noInvestmentsHint => 'Record gold, silver and more, paid from your savings box or your salary.';
@@ -712,6 +712,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSavingsHint => 'What you save today makes tomorrow happier';
+
+  @override
+  String get moodGreat => 'Great';
+
+  @override
+  String get moodGood => 'Good';
+
+  @override
+  String get moodCareful => 'Careful';
+
+  @override
+  String get moodAlmostOut => 'Almost out';
+
+  @override
+  String get moodNegative => 'Below zero';
+
+  @override
+  String get incomeSaved => 'Income saved';
+
+  @override
+  String get depositSaved => 'Added to savings';
+
+  @override
+  String get withdrawSaved => 'Taken from savings';
+
+  @override
+  String get debtSaved => 'Recorded';
+
+  @override
+  String get purchaseSaved => 'Purchase saved';
+
+  @override
+  String get personSaved => 'Person added';
+
+  @override
+  String get categorySaved => 'Category saved';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String leftAfterExpense(String amount) {
+    return 'Left after this: $amount';
+  }
+
+  @override
+  String perDayLeft(String amount) {
+    return 'Per day: $amount';
+  }
 
   @override
   String salaryNumbered(String n) {

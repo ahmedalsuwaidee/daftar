@@ -17,7 +17,7 @@ class AppSettings {
     this.defaultCurrency = AppCurrency.iqd,
     this.themeMode = ThemeMode.system,
     this.lockEnabled = false,
-    this.font = AppFont.readex,
+    this.font = AppFont.plex,
   });
 
   final String languageCode;

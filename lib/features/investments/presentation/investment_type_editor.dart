@@ -9,6 +9,8 @@ import '../../../core/widgets/emoji.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/motion/motion.dart';
+import '../../../core/widgets/amount_input.dart' show WarnText;
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
 import '../data/investment_repository.dart';
@@ -33,6 +35,8 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
   final _unit = TextEditingController();
   late int _color;
   String? _nameError;
+  final _saveKey = GlobalKey();
+  int _shake = 0;
   bool _init = false;
 
   @override
@@ -63,7 +67,10 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
   Future<void> _save() async {
     final l10n = context.l10n;
     if (_name.text.trim().isEmpty) {
-      setState(() => _nameError = l10n.required);
+      setState(() {
+        _nameError = l10n.required;
+        _shake++;
+      });
       return;
     }
     final repo = ref.read(investmentRepositoryProvider);
@@ -82,7 +89,9 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
       );
       id = t.id;
     }
-    if (mounted) Navigator.pop(context, id);
+    if (!mounted) return;
+    celebrate(_saveKey, _emojiValue);
+    Navigator.pop(context, id);
   }
 
   Future<void> _delete() async {
@@ -98,124 +107,14 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
     final l10n = context.l10n;
     final t = Theme.of(context).textTheme;
     final p = context.palette;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      child: Column(
+    return AppSheet(
+      title: widget.type == null ? l10n.addInvestmentType : l10n.editInvestmentType,
+      shake: _shake,
+      footerKey: _saveKey,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.type == null ? l10n.addInvestmentType : l10n.editInvestmentType, style: t.headlineSmall),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              ValueListenableBuilder(
-                valueListenable: _emoji,
-                builder: (_, _, _) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 60,
-                  height: 60,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Color(_color).withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: AppEmoji(_emojiValue, size: 32),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('investmentTypeName'),
-                  controller: _name,
-                  autofocus: widget.type == null,
-                  maxLength: 30,
-                  decoration: InputDecoration(labelText: l10n.typeName, errorText: _nameError, counterText: ''),
-                  onChanged: (_) => setState(() => _nameError = null),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 70,
-                child: TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('investmentTypeEmoji'),
-                  controller: _emoji,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22),
-                  decoration: InputDecoration(labelText: l10n.emoji),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            inputFormatters: const [EnglishDigitsFormatter()],
-            scrollPadding: kFieldScrollPadding,
-            controller: _unit,
-            maxLength: 15,
-            decoration: InputDecoration(
-              labelText: l10n.unitOptional,
-              counterText: '',
-              prefixIcon: Icon(CupertinoIcons.cube_box, size: 20, color: p.secondaryLabel),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.emojiHint, style: t.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final e in investmentEmojis)
-                Pressable(
-                  haptic: false,
-                  scale: 0.85,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    setState(() => _emoji.text = e);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: _emoji.text == e ? Color(_color).withValues(alpha: 0.22) : p.fill,
-                    ),
-                    child: AppEmoji(e, size: 26),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.color, style: t.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final col in investmentColors)
-                GestureDetector(
-                  onTap: () => setState(() => _color = col),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Color(col),
-                      shape: BoxShape.circle,
-                      border: Border.all(width: _color == col ? 3 : 0, color: p.label),
-                    ),
-                    child: _color == col ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
           FilledButton(
             key: const Key('saveInvestmentType'),
             onPressed: _save,
@@ -230,6 +129,124 @@ class _InvestmentTypeEditorState extends ConsumerState<InvestmentTypeEditor> {
             ),
         ],
       ),
+      children: [
+        Row(
+          children: [
+            ValueListenableBuilder(
+              valueListenable: _emoji,
+              builder: (_, _, _) => AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Color(_color).withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: AppEmoji(_emojiValue, size: 32),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                inputFormatters: const [EnglishDigitsFormatter()],
+                scrollPadding: kFieldScrollPadding,
+                key: const Key('investmentTypeName'),
+                controller: _name,
+                autofocus: widget.type == null,
+                maxLength: 30,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.typeName,
+                  error: _nameError == null ? null : WarnText(_nameError!),
+                  counterText: '',
+                ),
+                onChanged: (_) => setState(() => _nameError = null),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 70,
+              child: TextField(
+                inputFormatters: const [EnglishDigitsFormatter()],
+                scrollPadding: kFieldScrollPadding,
+                key: const Key('investmentTypeEmoji'),
+                controller: _emoji,
+                textInputAction: TextInputAction.next,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 22),
+                decoration: InputDecoration(labelText: l10n.emoji),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          controller: _unit,
+          maxLength: 15,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l10n.unitOptional,
+            counterText: '',
+            prefixIcon: Icon(CupertinoIcons.cube_box, size: 20, color: p.secondaryLabel),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.emojiHint, style: t.labelLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final e in investmentEmojis)
+              Pressable(
+                haptic: false,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _emoji.text = e);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: _emoji.text == e ? Color(_color).withValues(alpha: 0.22) : p.fill,
+                  ),
+                  child: AppEmoji(e, size: 26),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.color, style: t.labelLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final col in investmentColors)
+              GestureDetector(
+                onTap: () => setState(() => _color = col),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: Color(col),
+                    shape: BoxShape.circle,
+                    border: Border.all(width: _color == col ? 3 : 0, color: p.label),
+                  ),
+                  child: _color == col ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

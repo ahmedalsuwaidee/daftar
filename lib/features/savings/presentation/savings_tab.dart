@@ -12,7 +12,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../debts/presentation/debt_ui.dart';
 import '../../investments/presentation/investment_ui.dart';
@@ -158,7 +158,7 @@ class SavingsTab extends ConsumerWidget {
                     onDelete: () {
                       final repo = ref.read(savingsRepositoryProvider);
                       repo.delete(r.id);
-                      showUndoSnack(context, l10n.deleted, () => repo.restore(r));
+                      showUndoSnack(context, l10n.deleted, () => repo.restore(r), emoji: '🗑️');
                     },
                     child: RowContent(
                       leading: _Badge(
@@ -276,52 +276,57 @@ class _GrowthChart extends StatelessWidget {
     final spots = [for (var i = 0; i < n; i++) FlSpot((rtl ? n - 1 - i : i).toDouble(), values[i].toDouble())]
       ..sort((a, b) => a.x.compareTo(b.x));
     final minV = values.reduce((a, b) => a < b ? a : b);
-    return SizedBox(
-      height: 130,
-      child: LineChart(
-        LineChartData(
-          minY: minV < 0 ? minV * 1.1 : 0,
-          gridData: const FlGridData(show: false),
-          borderData: FlBorderData(show: false),
-          titlesData: const FlTitlesData(show: false),
-          lineTouchData: LineTouchData(
-            touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => const Color(0xF21C1C1E),
-              tooltipBorderRadius: BorderRadius.circular(10),
-              getTooltipItems: (spots) => [
-                for (final s in spots)
-                  LineTooltipItem(
-                    formatMoney(s.y.round(), currency, l10n),
-                    const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+    return GrowIn(
+      builder: (context, t) => RevealX(
+        t: t,
+        child: SizedBox(
+          height: 130,
+          child: LineChart(
+            LineChartData(
+              minY: minV < 0 ? minV * 1.1 : 0,
+              gridData: const FlGridData(show: false),
+              borderData: FlBorderData(show: false),
+              titlesData: const FlTitlesData(show: false),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipColor: (_) => const Color(0xF21C1C1E),
+                  tooltipBorderRadius: BorderRadius.circular(10),
+                  getTooltipItems: (spots) => [
+                    for (final s in spots)
+                      LineTooltipItem(
+                        formatMoney(s.y.round(), currency, l10n),
+                        const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: true,
+                  preventCurveOverShooting: true,
+                  color: AppColors.savings,
+                  barWidth: 3,
+                  dotData: FlDotData(
+                    getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                      radius: 3.5,
+                      color: AppColors.savings,
+                      strokeWidth: 2,
+                      strokeColor: Colors.white,
+                    ),
                   ),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [AppColors.savings.withValues(alpha: 0.3), AppColors.savings.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: spots,
-              isCurved: true,
-              preventCurveOverShooting: true,
-              color: AppColors.savings,
-              barWidth: 3,
-              dotData: FlDotData(
-                getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                  radius: 3.5,
-                  color: AppColors.savings,
-                  strokeWidth: 2,
-                  strokeColor: Colors.white,
-                ),
-              ),
-              belowBarData: BarAreaData(
-                show: true,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.savings.withValues(alpha: 0.3), AppColors.savings.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

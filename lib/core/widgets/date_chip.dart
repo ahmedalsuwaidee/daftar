@@ -70,7 +70,6 @@ class DateChip extends StatelessWidget {
     final p = context.palette;
     return Pressable(
       onTap: () => _pick(context),
-      scale: 0.92,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(color: p.fill, borderRadius: BorderRadius.circular(18)),

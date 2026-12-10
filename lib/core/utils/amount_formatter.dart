@@ -28,7 +28,9 @@ class AmountInputFormatter extends TextInputFormatter {
         inFraction = true;
       }
     }
-    var i = intPart.toString().replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    // No leading zeros, ever: "05000" -> "5000", and a lone "0" is no amount
+    // (the grey 0 hint shows instead).
+    var i = intPart.toString().replaceFirst(RegExp(r'^0+'), '');
     if (i.isEmpty && inFraction) i = '0';
     return inFraction ? '$i.${frac.toString()}' : i;
   }
@@ -50,19 +52,37 @@ class AmountInputFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final text = newValue.text;
-    final formatted = group(normalize(text));
-    // Keep the caret after the same number of digits/decimal points.
-    final caret = newValue.selection.isValid ? newValue.selection.end.clamp(0, text.length) : text.length;
-    var significantBefore = 0;
-    for (var k = 0; k < caret; k++) {
-      if (_isSignificant(text[k])) significantBefore++;
+    var text = newValue.text;
+    var caret = newValue.selection.isValid ? newValue.selection.end.clamp(0, text.length) : text.length;
+
+    // Backspace right after a comma would only remove the comma (and it
+    // would come straight back): remove the digit before it instead.
+    final old = oldValue.text;
+    if (old.length == text.length + 1 && caret < old.length && old[caret] == ',' && caret > 0) {
+      if (old.substring(0, caret) + old.substring(caret + 1) == text) {
+        text = text.substring(0, caret - 1) + text.substring(caret);
+        caret -= 1;
+      }
     }
-    var pos = 0;
+
+    final formatted = group(normalize(text));
+    // Keep the caret the same number of digits from the END, so it never
+    // jumps into the middle when commas are added or removed.
+    var significantAfter = 0;
+    for (var k = caret; k < text.length; k++) {
+      if (_isSignificant(text[k])) significantAfter++;
+    }
+    var pos = formatted.length;
     var seen = 0;
-    while (pos < formatted.length && seen < significantBefore) {
+    while (pos > 0 && seen < significantAfter) {
+      pos--;
       if (formatted[pos] != ',') seen++;
-      pos++;
+    }
+    // Sit right after the last digit typed, not after a comma.
+    if (significantAfter > 0) {
+      while (pos > 0 && formatted[pos - 1] == ',') {
+        pos--;
+      }
     }
     return TextEditingValue(
       text: formatted,

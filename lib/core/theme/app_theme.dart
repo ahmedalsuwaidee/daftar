@@ -3,6 +3,8 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/motion.dart';
+
 /// Fonts the user can pick in Settings (all bundled, Arabic + Latin).
 enum AppFont {
   readex('Readex', 'Readex Pro'),
@@ -14,7 +16,7 @@ enum AppFont {
   final String family;
   final String label;
 
-  static AppFont fromName(String? n) => values.firstWhere((f) => f.name == n, orElse: () => readex);
+  static AppFont fromName(String? n) => values.firstWhere((f) => f.name == n, orElse: () => plex);
 }
 
 /// On the web, the emoji subset is a fallback because previews cannot reach
@@ -26,20 +28,25 @@ const kFontFallback = kIsWeb ? ['AppSans', 'AppEmoji'] : <String>[];
 bool get kUseBlur =>
     !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
 
-/// Brand and semantic colors.
+/// Brand and semantic colors: calm green, with blue for dollars and gold
+/// for the savings box.
 class AppColors {
-  static const accent = Color(0xFF4F46E5);
-  static const accentDark = Color(0xFF8B8CF6);
-  static const income = Color(0xFF10B981);
-  static const expense = Color(0xFFF43F5E);
-  static const savings = Color(0xFF0EA5E9);
-  static const warning = Color(0xFFF59E0B);
-  static const invest = Color(0xFFEAB308);
-  static const teal = Color(0xFF14B8A6);
-  static const pink = Color(0xFFEC4899);
+  static const accent = Color(0xFF0F8A63);
+  static const accentDark = Color(0xFF3CC48F);
+  static const income = Color(0xFF0F8A63);
+  static const expense = Color(0xFFE5484D);
+  static const savings = Color(0xFFA35F0A);
+  static const usd = Color(0xFF2F64C8);
+  static const warning = Color(0xFFE09B12);
+  static const invest = Color(0xFF7C5CD6);
+  static const teal = Color(0xFF14A39A);
+  static const pink = Color(0xFFDB4F8E);
 
-  /// Hero card gradient (indigo → violet).
-  static const heroGradient = [Color(0xFF4338CA), Color(0xFF6D28D9)];
+  /// Light red behind warnings (e.g. a balance going below zero).
+  static const dangerSoft = Color(0x1FE5484D);
+
+  /// Balance card gradient (deep green → green).
+  static const heroGradient = [Color(0xFF0B6E4F), Color(0xFF12A273)];
 }
 
 /// Surface colors that Material's scheme has no slot for (grouped
@@ -69,26 +76,26 @@ class Palette extends ThemeExtension<Palette> {
   final Color accent;
 
   static const light = Palette(
-    groupedBg: Color(0xFFF4F5F9),
+    groupedBg: Color(0xFFF2F3F5),
     card: Color(0xFFFFFFFF),
     cardRaised: Color(0xFFFFFFFF),
-    separator: Color(0x1F0F172A),
-    label: Color(0xFF0F172A),
-    secondaryLabel: Color(0xFF64748B),
-    tertiaryLabel: Color(0xFFA0AABB),
-    fill: Color(0x140F172A),
+    separator: Color(0xFFE3E6EA),
+    label: Color(0xFF14181F),
+    secondaryLabel: Color(0xFF6B7280),
+    tertiaryLabel: Color(0xFFA3AAB5),
+    fill: Color(0x0F14181F),
     accent: AppColors.accent,
   );
 
   static const dark = Palette(
-    groupedBg: Color(0xFF0B0B12),
-    card: Color(0xFF17171F),
-    cardRaised: Color(0xFF22222C),
-    separator: Color(0x26FFFFFF),
-    label: Color(0xFFF8FAFC),
-    secondaryLabel: Color(0xFF94A3B8),
-    tertiaryLabel: Color(0xFF5B6475),
-    fill: Color(0x1FFFFFFF),
+    groupedBg: Color(0xFF0E1211),
+    card: Color(0xFF171C1B),
+    cardRaised: Color(0xFF202625),
+    separator: Color(0xFF29302E),
+    label: Color(0xFFF1F4F3),
+    secondaryLabel: Color(0xFF9AA4A1),
+    tertiaryLabel: Color(0xFF5E6866),
+    fill: Color(0x1AFFFFFF),
     accent: AppColors.accentDark,
   );
 
@@ -130,8 +137,8 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 class AppTheme {
-  static ThemeData light([AppFont font = AppFont.readex]) => _build(Brightness.light, font);
-  static ThemeData dark([AppFont font = AppFont.readex]) => _build(Brightness.dark, font);
+  static ThemeData light([AppFont font = AppFont.plex]) => _build(Brightness.light, font);
+  static ThemeData dark([AppFont font = AppFont.plex]) => _build(Brightness.dark, font);
 
   static TextTheme _textTheme(Color label, String family) {
     TextStyle s(double size, FontWeight w, {double height = 1.35, double ls = 0}) => TextStyle(
@@ -142,6 +149,8 @@ class AppTheme {
       height: height,
       letterSpacing: ls,
       color: label,
+      // Digits keep the same width, so amounts don't jitter while counting.
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     // Roughly the iOS Dynamic Type scale.
     return TextTheme(
@@ -184,15 +193,17 @@ class AppTheme {
     final text = _textTheme(p.label, font.family);
     const transitions = PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        // New screens rise 10px while fading in. iPhone keeps its native
+        // slide so the edge swipe back still works.
+        TargetPlatform.android: FadeUpPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeUpPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeUpPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeUpPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: FadeUpPageTransitionsBuilder(),
       },
     );
-    final radius12 = BorderRadius.circular(12);
+    final radius12 = BorderRadius.circular(14);
     return ThemeData(
       useMaterial3: true,
       brightness: b,
@@ -242,7 +253,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         color: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: p.accent,
@@ -258,8 +269,14 @@ class AppTheme {
         labelStyle: text.bodyLarge?.copyWith(color: p.secondaryLabel),
         floatingLabelStyle: text.bodyMedium?.copyWith(color: p.accent),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(borderRadius: radius12, borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: radius12, borderSide: BorderSide.none),
+        border: OutlineInputBorder(
+          borderRadius: radius12,
+          borderSide: BorderSide(color: p.separator),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: radius12,
+          borderSide: BorderSide(color: p.separator),
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius12,
           borderSide: BorderSide(color: p.accent, width: 1.2),
@@ -284,8 +301,8 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: p.accent,
           foregroundColor: Colors.white,
-          minimumSize: const Size(64, 50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           textStyle: text.labelLarge,
         ),
       ),
@@ -293,6 +310,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: p.accent,
           textStyle: text.bodyLarge,
+          minimumSize: const Size(48, 48),
           overlayColor: Colors.transparent,
         ),
       ),
@@ -304,7 +322,7 @@ class AppTheme {
         showDragHandle: true,
         dragHandleColor: p.tertiaryLabel,
         dragHandleSize: const Size(36, 5),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

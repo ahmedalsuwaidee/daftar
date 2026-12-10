@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/amount_input.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/currency_selector.dart';
 import '../../../core/widgets/date_chip.dart';
@@ -47,6 +48,10 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
   late FundSource _source;
   String? _typeId;
   String? _amountError;
+  final _saveKey = GlobalKey();
+  final _qtyFocus = FocusNode();
+  final _noteFocus = FocusNode();
+  int _shake = 0;
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -71,6 +76,8 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
     _amount.dispose();
     _qty.dispose();
     _note.dispose();
+    _qtyFocus.dispose();
+    _noteFocus.dispose();
     super.dispose();
   }
 
@@ -89,10 +96,16 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
     final l10n = context.l10n;
     final amount = parseAmount(_amount.text, _currency);
     if (amount == null || amount <= 0) {
-      setState(() => _amountError = _amount.text.trim().isEmpty ? l10n.enterAmountFirst : l10n.invalidAmount);
+      setState(() {
+        _amountError = _amount.text.trim().isEmpty ? l10n.enterAmountFirst : l10n.invalidAmount;
+        _shake++;
+      });
       return;
     }
-    if (_typeId == null) return;
+    if (_typeId == null) {
+      setState(() => _shake++);
+      return;
+    }
     _saving = true;
     final repo = ref.read(investmentRepositoryProvider);
     final e = widget.existing;
@@ -119,8 +132,14 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
         ),
       );
     }
-    HapticFeedback.mediumImpact();
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    final types = ref.read(investmentTypesProvider).value ?? const [];
+    final emoji = types.where((t) => t.id == _typeId).firstOrNull?.emoji ?? '📈';
+    celebrate(_saveKey, emoji);
+    final messenger = Navigator.of(context).context;
+    Navigator.pop(context);
+    // ignore: use_build_context_synchronously
+    showSavedSnack(messenger, e == null ? l10n.investmentSaved : l10n.changesSaved, emoji);
   }
 
   Future<void> _delete() async {
@@ -134,7 +153,7 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
     final pageContext = Navigator.of(context).context;
     Navigator.pop(context);
     // ignore: use_build_context_synchronously
-    showUndoSnack(pageContext, l10n.deleted, () => repo.restore(e));
+    showUndoSnack(pageContext, l10n.deleted, () => repo.restore(e), emoji: '🗑️');
   }
 
   @override
@@ -149,133 +168,124 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
     final amount = parseAmount(_amount.text, _currency);
     final ready = amount != null && amount > 0 && type != null;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppSheet(
+      shake: _shake,
+      footerKey: _saveKey,
+      footer: FilledButton(
+        key: const Key('saveInvestment'),
+        onPressed: _save,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+        child: Text(
+          ready
+              ? '${_isEdit ? l10n.save : l10n.confirmAdd} · ${type.emoji} ${formatMoney(amount, _currency, l10n)}'
+              : l10n.save,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(_isEdit ? l10n.editInvestment : l10n.addInvestment, style: t.headlineSmall)),
-                    DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
-                  ],
+        Row(
+          children: [
+            Expanded(child: Text(_isEdit ? l10n.editInvestment : l10n.addInvestment, style: t.headlineSmall)),
+            DateChip(date: _date, onChanged: (d) => setState(() => _date = d)),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(l10n.investmentType, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 84,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            children: [
+              for (final ty in types)
+                _TypeChip(
+                  key: Key('invType_${ty.builtInKey ?? ty.id}'),
+                  emoji: ty.emoji,
+                  label: investmentTypeName(ty, l10n),
+                  color: ty.colorValue,
+                  selected: ty.id == _typeId,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _typeId = ty.id);
+                  },
+                  onLongPress: () => showInvestmentTypeEditor(context, type: ty),
                 ),
-                const SizedBox(height: 14),
-                Text(l10n.investmentType, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 84,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (final ty in types)
-                        _TypeChip(
-                          key: Key('invType_${ty.builtInKey ?? ty.id}'),
-                          emoji: ty.emoji,
-                          label: investmentTypeName(ty, l10n),
-                          color: ty.colorValue,
-                          selected: ty.id == _typeId,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _typeId = ty.id);
-                          },
-                          onLongPress: () => showInvestmentTypeEditor(context, type: ty),
-                        ),
-                      _TypeChip(
-                        key: const Key('invType_add'),
-                        emoji: '+',
-                        label: l10n.addInvestmentType,
-                        color: p.secondaryLabel,
-                        selected: false,
-                        onTap: () async {
-                          final id = await showInvestmentTypeEditor(context);
-                          if (id != null) setState(() => _typeId = id);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                CurrencySelector(
-                  value: _currency,
-                  onChanged: (c) => setState(() {
-                    _currency = c;
-                    _amount.clear();
-                  }),
-                ),
-                const SizedBox(height: 8),
-                AmountInput(
-                  controller: _amount,
-                  currency: _currency,
-                  errorText: _amountError,
-                  onChanged: () => setState(() => _amountError = null),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  key: const Key('investmentQty'),
-                  controller: _qty,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    labelText: l10n.quantityOptional,
-                    suffixText: type?.unit,
-                    prefixIcon: Icon(CupertinoIcons.cube_box, size: 20, color: p.secondaryLabel),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FundSourcePicker(
-                  value: _source,
-                  outgoing: true,
-                  vaultBalance: formatMoney(vault, _currency, l10n),
-                  onChanged: (s) => setState(() => _source = s),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  inputFormatters: const [EnglishDigitsFormatter()],
-                  scrollPadding: kFieldScrollPadding,
-                  controller: _note,
-                  maxLength: 120,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteOptional,
-                    counterText: '',
-                    prefixIcon: Icon(CupertinoIcons.text_bubble, size: 20, color: p.secondaryLabel),
-                  ),
-                ),
-                if (_isEdit)
-                  TextButton.icon(
-                    onPressed: _delete,
-                    icon: const Icon(CupertinoIcons.trash, size: 18),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.expense,
-                      minimumSize: const Size.fromHeight(44),
-                    ),
-                    label: Text(l10n.delete),
-                  ),
-              ],
-            ),
+              _TypeChip(
+                key: const Key('invType_add'),
+                emoji: '+',
+                label: l10n.addInvestmentType,
+                color: p.secondaryLabel,
+                selected: false,
+                onTap: () async {
+                  final id = await showInvestmentTypeEditor(context);
+                  if (id != null) setState(() => _typeId = id);
+                },
+              ),
+            ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-          child: FilledButton(
-            key: const Key('saveInvestment'),
-            onPressed: ready ? _save : null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-            child: Text(
-              ready
-                  ? '${_isEdit ? l10n.save : l10n.confirmAdd} · ${type.emoji} ${formatMoney(amount, _currency, l10n)}'
-                  : l10n.save,
-              overflow: TextOverflow.ellipsis,
-            ),
+        const SizedBox(height: 10),
+        CurrencySelector(
+          value: _currency,
+          onChanged: (c) => setState(() {
+            _currency = c;
+            _amount.clear();
+          }),
+        ),
+        const SizedBox(height: 8),
+        AmountInput(
+          controller: _amount,
+          currency: _currency,
+          errorText: _amountError,
+          onSubmitted: (_) => _qtyFocus.requestFocus(),
+          onChanged: () => setState(() => _amountError = null),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          key: const Key('investmentQty'),
+          controller: _qty,
+          focusNode: _qtyFocus,
+          textInputAction: TextInputAction.next,
+          onSubmitted: (_) => _noteFocus.requestFocus(),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: l10n.quantityOptional,
+            suffixText: type?.unit,
+            prefixIcon: Icon(CupertinoIcons.cube_box, size: 20, color: p.secondaryLabel),
           ),
         ),
+        const SizedBox(height: 16),
+        FundSourcePicker(
+          value: _source,
+          outgoing: true,
+          vaultBalance: formatMoney(vault, _currency, l10n),
+          onChanged: (s) => setState(() => _source = s),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          inputFormatters: const [EnglishDigitsFormatter()],
+          scrollPadding: kFieldScrollPadding,
+          key: const Key('investmentNote'),
+          controller: _note,
+          focusNode: _noteFocus,
+          textInputAction: TextInputAction.done,
+          maxLength: 120,
+          decoration: InputDecoration(
+            hintText: l10n.noteOptional,
+            counterText: '',
+            prefixIcon: Icon(CupertinoIcons.text_bubble, size: 20, color: p.secondaryLabel),
+          ),
+        ),
+        if (_isEdit)
+          TextButton.icon(
+            onPressed: _delete,
+            icon: const Icon(CupertinoIcons.trash, size: 18),
+            style: TextButton.styleFrom(foregroundColor: AppColors.expense, minimumSize: const Size.fromHeight(44)),
+            label: Text(l10n.delete),
+          ),
       ],
     );
   }
@@ -305,7 +315,6 @@ class _TypeChip extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Pressable(
         haptic: false,
-        scale: 0.9,
         onTap: onTap,
         onLongPress: onLongPress,
         child: AnimatedContainer(

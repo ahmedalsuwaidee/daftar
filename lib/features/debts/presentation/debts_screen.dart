@@ -10,7 +10,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/contact_buttons.dart';
 import '../../../core/widgets/ios.dart';
-import '../../../core/widgets/motion.dart';
+import '../../../core/motion/motion.dart';
 import '../../people/data/people_repository.dart';
 import '../../people/presentation/person_sheet.dart';
 import '../application/debt_providers.dart';
@@ -88,7 +88,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         PageBody(
           children: [
             Container(
-              decoration: cardDecoration(context, radius: 22),
+              decoration: cardDecoration(context),
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
               child: IntrinsicHeight(
                 child: Row(

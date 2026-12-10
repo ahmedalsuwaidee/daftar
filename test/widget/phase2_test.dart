@@ -19,12 +19,12 @@ void main() {
   testWidgets('quick amounts sit in two rows, smallest first', (tester) async {
     final db = await pumpApp(tester);
     final grid = tester.widget<QuickAmountGrid>(find.byType(QuickAmountGrid).first);
-    expect(grid.amounts.length, 8);
+    expect(grid.amounts, [250, 500, 1000, 5000, 10000, 25000]);
     final first = tester.getRect(find.byKey(const Key('homeQuick_250')));
+    final third = tester.getRect(find.byKey(const Key('homeQuick_1000')));
     final fourth = tester.getRect(find.byKey(const Key('homeQuick_5000')));
-    final fifth = tester.getRect(find.byKey(const Key('homeQuick_10000')));
-    expect(fourth.top, first.top); // same row
-    expect(fifth.top, greaterThan(first.bottom)); // next row
+    expect(third.top, first.top); // same row
+    expect(fourth.top, greaterThan(first.bottom)); // next row
     await disposeApp(tester, db);
   });
 

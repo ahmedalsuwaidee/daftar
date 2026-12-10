@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/l10n_ext.dart';
 import '../core/widgets/ios.dart';
-import '../core/widgets/motion.dart';
+import '../core/motion/motion.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/expenses/presentation/home_screen.dart';
 import '../features/income/presentation/wallet_screen.dart';
@@ -25,7 +25,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   // Each newly shown tab slides in softly.
-  late final _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: 1);
+  late final _enter = AnimationController(vsync: this, duration: Motion.enter, value: 1);
 
   @override
   void dispose() {
@@ -49,14 +49,17 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       (CupertinoIcons.person_2, CupertinoIcons.person_2_fill, l10n.navDebts),
       (CupertinoIcons.chart_pie, CupertinoIcons.chart_pie_fill, l10n.navReports),
     ];
+    // While typing, the tab bar steps aside so the keyboard has the room.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       extendBody: true,
+      resizeToAvoidBottomInset: true,
       // Pages see the tab bar as part of the bottom safe area, so their
       // content and floating buttons stay above it.
       body: Builder(
         builder: (context) {
           final mq = MediaQuery.of(context);
-          final pad = mq.padding.copyWith(bottom: mq.padding.bottom + kTabBarHeight);
+          final pad = mq.padding.copyWith(bottom: mq.padding.bottom + (typing ? 0 : kTabBarHeight));
           return MediaQuery(
             data: mq.copyWith(
               padding: pad,
@@ -65,11 +68,11 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
             child: AnimatedBuilder(
               animation: _enter,
               builder: (context, child) {
+                // Rises 10px into place while fading in.
                 final v = Curves.easeOutCubic.transform(_enter.value);
-                final dir = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
                 return Opacity(
-                  opacity: 0.4 + 0.6 * v,
-                  child: Transform.translate(offset: Offset(dir * 28 * (1 - v), 0), child: child),
+                  opacity: v,
+                  child: Transform.translate(offset: Offset(0, Motion.enterOffset * (1 - v)), child: child),
                 );
               },
               child: IndexedStack(
@@ -83,19 +86,21 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
           );
         },
       ),
-      bottomNavigationBar: _TabBar(
-        index: _index,
-        items: items,
-        onTap: (i) {
-          if (i == _index) return;
-          HapticFeedback.selectionClick();
-          setState(() {
-            _index = i;
-            _visited.add(i);
-          });
-          if (!reduceMotion(context)) _enter.forward(from: 0);
-        },
-      ),
+      bottomNavigationBar: typing
+          ? null
+          : _TabBar(
+              index: _index,
+              items: items,
+              onTap: (i) {
+                if (i == _index) return;
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _index = i;
+                  _visited.add(i);
+                });
+                if (!reduceMotion(context)) _enter.forward(from: 0);
+              },
+            ),
     );
   }
 }
@@ -162,17 +167,25 @@ class _TabItem extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // The chosen tab's icon rises and grows a little.
-        AnimatedSlide(
-          offset: Offset(0, selected ? -0.14 : 0),
-          duration: motion(context, const Duration(milliseconds: 300)),
-          curve: Curves.easeOutBack,
-          child: AnimatedScale(
-            scale: selected ? 1.18 : 1,
-            duration: motion(context, const Duration(milliseconds: 300)),
-            curve: Curves.easeOutBack,
-            child: Icon(icon, color: color, size: 26),
+        // A small line above the chosen tab, growing out from the middle.
+        AnimatedContainer(
+          duration: motion(context, const Duration(milliseconds: 320)),
+          curve: Curves.easeOutCubic,
+          width: selected ? 20 : 0,
+          height: 3,
+          margin: const EdgeInsets.only(bottom: 5),
+          decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(2)),
+        ),
+        // The chosen tab's icon rises 2px and grows with a springy bounce.
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: selected ? 1 : 0),
+          duration: motion(context, const Duration(milliseconds: 600)),
+          curve: Motion.spring,
+          builder: (context, v, child) => Transform.translate(
+            offset: Offset(0, -2 * v),
+            child: Transform.scale(scale: 1 + (Motion.selectedScale - 1) * v, child: child),
           ),
+          child: Icon(icon, color: color, size: 24),
         ),
         const SizedBox(height: 2),
         Text(
